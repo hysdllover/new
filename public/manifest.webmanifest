@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "어학 스터디",
-  "short_name": "어학",
-  "description": "JLPT · 토익 공부 — 시험 D-day · 점수 · 할 일 · 공부 시간",
+  "name": "진도 달력",
+  "short_name": "진도",
+  "description": "토익 · 토스 진도 달력 — 일별 계획 · 끝낸 날 · 모의고사 기록",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./",

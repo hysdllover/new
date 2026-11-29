@@ -2,16 +2,15 @@
 import { useSyncExternalStore } from 'react'
 
 export const TABS = [
-  ['home', '오늘', 'home'],
-  ['plan', '계획', 'plan'],
-  ['record', '기록', 'clock'],
-  ['exam', '시험', 'flag'],
+  ['cal', '달력', 'calendar'],
+  ['detail', '상세', 'plan'],
+  ['mock', '모의고사', 'chart'],
   ['settings', '설정', 'settings'],
 ]
 const KEY = 'x_nav'
 const L = new Set()
-let nav = (() => { try { return { tab: 'home', seg: {}, ...JSON.parse(localStorage.getItem(KEY) || '{}') } } catch { return { tab: 'home', seg: {} } } })()
-if (!TABS.some((t) => t[0] === nav.tab)) nav = { tab: 'home', seg: {} }
+let nav = (() => { try { return { tab: 'cal', seg: {}, ...JSON.parse(localStorage.getItem(KEY) || '{}') } } catch { return { tab: 'cal', seg: {} } } })()
+if (!TABS.some((t) => t[0] === nav.tab)) nav = { tab: 'cal', seg: {} }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(nav)) } catch {} L.forEach((f) => f()) }
 export function go(tab, seg) { nav = { ...nav, tab, seg: seg ? { ...nav.seg, [tab]: seg } : nav.seg }; save(); window.scrollTo?.({ top: 0 }) }
 export function setSeg(tab, seg) { nav = { ...nav, seg: { ...nav.seg, [tab]: seg } }; save() }

@@ -1,0 +1,33 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { mergeDays, detailOf, detailTotal, itemsOf, examsOf, studyDays, mockTotal, lowNum, noPages } from '../src/lib/plan.js'
+
+test('진도표: 기본 표 · 시험 · 하루 시간 배분', () => {
+  const D = mergeDays([])
+  assert.equal(D[0].k, '2026-11-23')
+  assert.deepEqual(examsOf(D).map((e) => e.k), ['2026-12-13', '2026-12-27'])
+  const tot = (k) => detailTotal(detailOf(D.find((d) => d.k === k), D))
+  assert.equal(tot('2026-11-30'), 150) // 토익 평일 2시간 30분
+  assert.equal(tot('2026-12-01'), 150) // 모의고사 날
+  assert.equal(tot('2026-12-12'), 100) // 시험 전날
+  assert.equal(tot('2026-12-15'), 180) // 토스 날 3시간
+  assert.equal(tot('2026-12-26'), 120)
+  assert.equal(tot('2026-11-28'), 0) // 쉬는 날
+  assert.ok(!studyDays(D).some((d) => d.k === '2026-11-28'))
+})
+
+test('진도표: 앱에서 고친 날이 덮어씀 · 지운 날 · 새 날', () => {
+  const D = mergeDays([{ id: '2026-11-30', lc: 'U9 (p.68–73)', note: '' }, { id: '2026-12-02', gone: true }, { id: '2026-12-28', ts: '복습', ty: '' }])
+  const d = D.find((x) => x.k === '2026-11-30')
+  assert.equal(d.lc, 'U9 (p.68–73)'); assert.ok(d.edited); assert.ok(d.rc) // 안 고친 칸은 그대로
+  assert.ok(!itemsOf(d).some(([l]) => l === '알림'))
+  assert.ok(!D.some((x) => x.k === '2026-12-02'))
+  assert.equal(D[D.length - 1].k, '2026-12-28')
+  assert.equal(noPages('U9 주제 (p.68–73) · U10 (p.74–79)'), 'U9 주제 · U10')
+})
+
+test('모의고사: 범위 점수는 낮은 쪽 · 총점 자동', () => {
+  assert.equal(lowNum('430~445'), 430)
+  assert.equal(mockTotal({ lc: '430', rc: '405' }), '835')
+  assert.equal(mockTotal({ lc: '430', rc: '405', tot: '835~850' }), '835~850')
+})
