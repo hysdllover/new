@@ -1,11 +1,7 @@
-// 진도표 불러오기: 시험 · 날짜별 할 일 · 교재를 한 번에 넣음 (같은 id 로 넣어서 두 번 눌러도 겹치지 않음)
-import { batch, put, find, list, remove, setSettings } from '../store/store.js'
-
-// 토익 · 토스 진도 달력 — ~12/12 토익 하루 2시간 30분 · 12/14~12/26 토스 하루 3시간
-// 토익: 단기공략 850+ LC · RC · ETS 기출보카 · 기출문제집 / 토스: 시계토끼 올인원 기본서
-// 하루: items [영역, 내용, 칸 번호] — 칸 번호가 할 일 id (빈 칸은 빼도 다른 칸 id 는 그대로) · 영역 '토스' 와 토익 시험 뒤의 할 일은 토스 시험에
-// 아티팩트 스크립트의 D 표를 그대로 옮김: [월-일, LC, RC, 보카, 토스, 기타, 'mock' | 'exam'] — 기타가 '!' 로 시작하면 알림(imp)
-// 수정본이 나오면 이 표만 바꾸면 됨 (칸 순서는 그대로 → 할 일 id 유지, 빈 칸은 할 일 없음)
+// 진도 데이터와 일별 상세 계획 규칙 (저장소 · 화면과 분리된 순수 모듈 — tests 에서도 씀)
+// 하루 한 줄: [월-일, LC, RC, 보카, 토스, 기타, 'mock' | 'exam'] — 기타가 '!' 로 시작하면 알림. 빈 칸은 그날 없음
+// 앱에서 고친 날은 'plan' 컬렉션(id 날짜)에 같은 칸으로 저장되어 이 표 위에 덮어씀
+export const YEAR = '2026'
 const ROWS = [
   ['11-23', '단기공략 모의고사 LC', '단기공략 모의고사 RC', 'Day 01–02', 'Part 1 소개·전략·기초 (p.16–24)', '모의고사 오답 정리 (860점)', 'mock'],
   ['11-24', 'U5 Why/How 의문문 (p.44–47)', 'P6 INTRO (p.220–221) · U12 문법 문제 (p.222–227)', 'Day 03–04', '', '단어 정리 및 오답'],
@@ -43,10 +39,10 @@ const ROWS = [
   ['12-26', '', '', '', '약한 회차 다시 풀기 · 포켓북', '!시험 전날 · 일찍 자기'],
   ['12-27', '토익스피킹 시험', '', '', '', '', 'exam'],
 ]
-// 아티팩트의 NOTE: 기타와 따로 붙는 알림 (할 일 '알림' 한 줄 추가 · 상세 계획 알림)
-const NOTE = { '11-30': '정기접수 마감 오전 10시' }
-// 아티팩트의 MK 표(모의고사 기록) 그대로: 점수가 범위면 낮은 쪽을 점수로, 범위 · 오답 · 분석은 메모로 → 시험 탭 점수 기록
-const MOCKS = [
+// 기타와 따로 붙는 알림
+export const NOTE = { '11-30': '정기접수 마감 오전 10시' }
+// 모의고사 기록 처음 값 (앱에서 더하고 고침 · 'mocks' 컬렉션)
+export const MOCKS = [
   { d: '11-23', b: 'YBM 단기공략 850+ 실전 모의고사', lc: '435', rc: '435~440', tot: '870~875', lw: 12, rw: 11, time: '-', p: [100, 88, 89, 83, 100, 81, 85],
     lwn: 'P2 12·16·26 / P3 34·37·40·64 / P4 76·79·80·84·88', rwn: 'P6 132·134·139 / P7 147·167·168·172·190·196·199·200',
     a: ['앱 채점 860점, 답 입력 실수 3개(121·126·191번) 정정', '실수형 오답(정답률 75% 이상) 9개', '190번대 오답 4개: 3중 지문 약점'] },
@@ -54,49 +50,30 @@ const MOCKS = [
     lwn: 'P1 1 / P2 13·21·30 / P3 63·66·70 / P4 84·89·94·96·97', rwn: 'P5 108 / P6 134·140·143·144 / P7 149·157·167·177·178·179·185·188·189·196·198·199·200',
     a: ['LC 오답 5개가 시각 정보 세트(P3 62~70, P4 95~100)', 'P7 오답 13개 중 10개가 이중·삼중 지문(176~200)', '시간은 남았는데 풀고 틀림 → 속도보다 정확도', '실수형 오답 8개(LC 21·63·66·70·97, RC 140·167·178)'] },
 ]
-const low = (x) => +String(x).split('~')[0]
-const fromMocks = (list) => list.map((m) => ({
-  id: m.d.replace('-', ''), exam: 'toeic', date: '2026-' + m.d, kind: 'mock', parts: { lc: low(m.lc), rc: low(m.rc) },
-  memo: [`${m.b} · 총 ${m.tot} (LC ${m.lc} · RC ${m.rc})`, `LC 오답 ${m.lw}개: ${m.lwn}`, `RC 오답 ${m.rw}개: ${m.rwn}`, m.time && m.time !== '-' ? `시간: ${m.time}` : '', `파트별 정답률: ${m.p.map((v, i) => `P${i + 1} ${v}%`).join(' · ')}`, ...m.a.map((x) => '· ' + x)].filter(Boolean).join('\n'),
-}))
-// 표 → 날짜별 할 일: 토익 시험 날까지는 LC · RC · 보카 · 토스 · 기타 (+ 알림) 칸, 그 뒤는 토스 · 기타 칸(토스 시험), 시험 날은 한 칸 — 빈 칸은 뺌
-const TOEIC_DAY = '2026-12-13'
-const slots = (list) => list.map(([a, t], i) => [a, t, i]).filter(([, t]) => t)
-function fromRows(rows) {
-  const days = {}
-  for (const [md, lc, rc, vo, ts, et0, ty] of rows) {
-    const k = '2026-' + md, imp = et0.startsWith('!'), et = et0.replace(/^!/, '')
-    if (ty === 'exam') { days[k] = { items: [['시험', lc, 0]], examDay: k === TOEIC_DAY ? 'toeic' : 'tos' }; continue }
-    const o = { ...(ty === 'mock' ? { mock: true } : null), ...(imp ? { imp: true } : null) }
-    if (k > TOEIC_DAY) days[k] = { items: slots([['토스', ts], ['기타', et]]), exam: 'tos', ...o }
-    else days[k] = { items: slots([['LC', lc], ['RC', rc], ['보카', vo], ['토스', ts], ['기타', et], ['알림', NOTE[md] || '']]), ...o, ...(NOTE[md] ? { note: NOTE[md] } : null), ...(k === '2026-12-12' ? { light: true } : null) }
-  }
-  return days
-}
-// 원본: claude.ai 아티팩트 '토익 · 토스 진도 달력' — 수정본이 나오면 ROWS(아티팩트 D 표 그대로) · 상세 계획 규칙을 맞추고 version 을 갱신 (진도표 id 는 그대로 → '바뀐 내용 반영하기')
-export const PLAN_SOURCE = { artifact: 'https://claude.ai/artifact/4RjQDMJsFFjcN9iHR6UjFG', version: '1795949930-ca1c' }
-export const PLANS = [{
-  id: 'toeic-tos-1220e',
-  replaces: ['toeic-1213', 'toeic-1213b', 'toeic-tos-1220', 'toeic-tos-1220b', 'toeic-tos-1220c', 'toeic-tos-1220d'], // 예전 진도표의 끝내지 않은 할 일은 지우고 이걸로 바꿈 (끝낸 건 기록으로 남김)
-  title: '토익 · 토스 진도 달력',
-  note: '~12/12 토익 하루 2시간 30분 · 12/14~12/26 토스 하루 3시간 · 토익은 YBM 단기공략 850+, 토스는 시계토끼 올인원 기본서 기준',
-  goalDaily: 150,
-  exams: {
-    toeic: { kind: 'toeic', date: '2026-12-13', name: '12/13 정기', areas: ['LC', 'RC', '보카', '기타'], color: '#7a8660', legacyId: 'plan-toeic-1213' },
-    tos: { kind: 'custom', name: '토익스피킹', date: '2026-12-27', sections: [{ id: 's', name: '점수', max: 200 }], areas: ['토스', '기타'], color: '#a99bc4' },
-  },
-  materials: [
-    { id: 'lc', exam: 'toeic', title: '단기공략 850+ LC', unit: 'U', total: 16 },
-    { id: 'rc', exam: 'toeic', title: '단기공략 850+ RC', unit: 'U', total: 23 },
-    { id: 'voca', exam: 'toeic', title: 'ETS 기출보카', unit: 'Day', total: 30 },
-    { id: 'mock', exam: 'toeic', title: 'ETS 기출문제집', unit: '회', total: 10 },
-    { id: 'tos', exam: 'tos', title: '시계토끼 올인원 기본서', unit: 'Part', total: 5 },
-  ],
-  days: fromRows(ROWS),
-  scores: fromMocks(MOCKS),
-}]
+export const BOOKS = '토익은 YBM 단기공략 850+, 토스는 시계토끼 올인원 기본서 기준'
+export const HEAD = '~12/12 토익 하루 2시간 30분 · 12/14~12/26 토스 하루 3시간'
 
-// 일별 상세 계획: 그날 할 일을 순서 · 시간 배분(계획) · 팁으로 풀어 씀 — [{ label, min, items: [{ h, steps[], tip }] }]
+// 표 한 줄 → 날 { k, lc, rc, vo, ts, et, ty, note }
+export const rowOf = ([md, lc, rc, vo, ts, et, ty]) => ({ k: YEAR + '-' + md, lc, rc, vo, ts, et, ty: ty || '', note: NOTE[md] || '' })
+export const BASE = ROWS.map(rowOf)
+const F = ['lc', 'rc', 'vo', 'ts', 'et', 'ty', 'note']
+// 기본 표 + 앱에서 고친 날(덮어쓰기 · 새 날 · 지운 날)
+export function mergeDays(over = []) {
+  const m = new Map(BASE.map((d) => [d.k, d]))
+  for (const o of over) { if (o.gone) m.delete(o.id); else m.set(o.id, { ...(m.get(o.id) || { k: o.id }), ...Object.fromEntries(F.filter((f) => o[f] != null).map((f) => [f, o[f]])), k: o.id, edited: true }) }
+  return [...m.values()].sort((a, b) => a.k.localeCompare(b.k))
+}
+export const isImp = (s) => String(s || '').startsWith('!')
+export const clean = (s) => String(s || '').replace(/^!/, '')
+export const noPages = (s) => clean(s).replace(/\s*\(p\.[^)]*\)/g, '')
+// 달력 칸에 쓰는 줄: [라벨, 내용, 알림?]
+export function itemsOf(d) {
+  if (d.ty === 'exam') return [['시험', d.lc, false]]
+  return [['LC', d.lc], ['RC', d.rc], ['보카', d.vo], ['토스', d.ts], ['기타', clean(d.et), isImp(d.et)], ['알림', d.note, true]].filter(([, t]) => t)
+}
+export const examsOf = (days) => days.filter((d) => d.ty === 'exam').map((d) => ({ k: d.k, name: clean(d.lc).replace(/ 시험$/, '') }))
+export const studyDays = (days) => days.filter((d) => d.ty !== 'exam' && itemsOf(d).length)
+
 export const GUIDE = [
   ['받아쓰기', '틀린 문장을 한 문장씩 멈춰 들으며 그대로 적고, 스크립트와 비교해요.'],
   ['쉐도잉', '음원을 0.5초쯤 늦게 그림자처럼 따라 말해요. 발음 · 속도에 익숙해져요.'],
@@ -147,15 +124,18 @@ const VM = (v) => ({ s: 'MP3 들으며 Day 단어 한 번 훑기 → 뜻 가리�
 const IT = (t, f) => t.split(' · ').filter(Boolean).map((h) => ({ h, ...f(h) }))
 // 단계는 ' → ' 로 나눔 (괄호 안 화살표는 나누지 않음)
 const split = (s) => { const out = []; let depth = 0, cur = ''; for (let i = 0; i < s.length; i++) { const c = s[i]; if (c === '(') depth++; if (c === ')') depth--; if (!depth && s.startsWith(' → ', i)) { out.push(cur); cur = ''; i += 2; continue } cur += c } out.push(cur); return out }
-export function planDetail(p, due) {
-  const d = p?.days[due]; if (!d) return []
+// 일별 상세 계획: [{ label, min, items: [{ h, steps[], tip }] }] — 토익 시험 뒤는 토스 날
+export function detailOf(d, days) {
   const out = [], add = (label, items, min = 0) => out.push({ label, min, items: items.map((o) => ({ h: o.h || '', steps: split(o.s), tip: o.tip || '' })) })
-  const get = (a) => d.items.find((x) => x[0] === a)?.[1] || ''
-  const lc = get('LC'), rc = get('RC'), vo = get('보카'), ts = get('토스'), note = d.imp ? get('기타') : d.note || ''
-  if (d.examDay === 'toeic') { add('시험', [{ s: '토익 시험 (LC → RC) → 신분증 · 수험표 · 연필 확인' }]); add('휴식', [{ s: '시험 끝나면 푹 쉬기 → 토스는 내일부터' }]); return out }
-  if (d.examDay) { add('시험', [{ s: '시험 전 포켓북 만능문장 소리 내어 읽기 → 토익스피킹 시험 → 신분증 · 수험표 확인' }]); return out }
-  if (d.exam === 'tos') {
-    if (d.mock) {
+  const ex = examsOf(days), first = ex[0]?.k || '9999', last = ex[ex.length - 1]?.k
+  const lc = d.lc || '', rc = d.rc || '', vo = d.vo || '', ts = d.ts || '', note = isImp(d.et) ? clean(d.et) : d.note || ''
+  if (d.ty === 'exam') {
+    if (d.k !== last || ex.length === 1) { add('시험', [{ s: `${clean(lc)} (LC → RC) → 신분증 · 수험표 · 연필 확인` }]); add('휴식', [{ s: '시험 끝나면 푹 쉬기 → 토스는 내일부터' }]) }
+    else add('시험', [{ s: `시험 전 포켓북 만능문장 소리 내어 읽기 → ${clean(lc)} → 신분증 · 수험표 확인` }])
+    return out
+  }
+  if (d.k > first) {
+    if (d.ty === 'mock') {
       const weak = ts.includes('약한')
       for (const h of ts.split(' · ')) {
         if (h.startsWith('실전')) add('모의고사', [{ h, s: '실제 준비·답변 시간대로 응시하며 녹음 → 모범 답안과 비교 → 막힌 문항과 시간 부족 문항 표시' }], weak ? 60 : 55)
@@ -167,16 +147,17 @@ export function planDetail(p, due) {
       add('모의고사', [{ h: '약한 회차 다시 풀기', s: '가장 막혔던 회차를 다시 응시하며 녹음 → 처음 녹음과 비교' }], 60)
       add('포켓북', [{ s: 'Part별 템플릿과 만능문장 소리 내어 읽기' }], 40)
       add('스크립트', [{ s: '나만의 답변 스크립트 최종 점검' }], 20)
-    } else {
+    } else if (ts) {
       add('토스', IT(ts, TM), 100)
       add('포켓북', [{ s: 'Part별 템플릿 · 만능문장 소리 내어 읽기 → 보지 않고 말하기' }], 40)
       add('녹음', [{ s: '오늘 배운 유형 문제를 실제 시간에 맞춰 답하고 녹음 → 다시 듣고 고쳐서 재녹음' }], 40)
     }
-    if (note) add('알림', [{ s: note }]); return out
+    if (note) add('알림', [{ s: note }])
+    return out
   }
-  if (d.light) { add('오답', [{ s: 'LC · RC 오답노트 훑어보기 → 틀린 이유만 다시 확인' }], 50); add('보카', [{ s: '체크한 단어만 빠르게 보기' }], 25); add('LC', [{ s: '기출 LC 음원 한 세트 가볍게 듣기' }], 25); if (note) add('알림', [{ s: note }]); return out }
-  if (!d.mock && vo) add('보카', [{ h: vo, ...VM(vo) }], 25)
-  if (d.mock) {
+  if (lc === '오답노트 가볍게') { add('오답', [{ s: 'LC · RC 오답노트 훑어보기 → 틀린 이유만 다시 확인' }], 50); add('보카', [{ s: '체크한 단어만 빠르게 보기' }], 25); add('LC', [{ s: '기출 LC 음원 한 세트 가볍게 듣기' }], 25); if (note) add('알림', [{ s: note }]); return out }
+  if (d.ty !== 'mock' && vo) add('보카', [{ h: vo, ...VM(vo) }], 25)
+  if (d.ty === 'mock') {
     add('모의고사', [{ h: lc.replace(/ LC$/, ''), s: '실제 시험처럼 LC 45분 → RC 75분 쉬지 않고 이어서 → RC는 P5 10분, P6 10분, P7 단일 지문 20분, 이중·3중 지문 35분 이상으로 나누기(시간이 남지 않게 다지문을 천천히) → 문제지에는 밑줄·메모 등 표시하지 않기(소거법은 머릿속으로) → 모르는 문제는 바로 찍고 넘어가되 답은 꼭 마킹', tip: '공식 규정상 문제지에 표시하는 건 금지예요. 오전에, 표시 없이 푸는 연습을 해 두면 시험장에서 흔들리지 않아요.' }], 120)
     add('채점 · 오답', [{ s: '채점하고 파트별 틀린 개수 기록 → 틀린 문제만 다시 듣기·다시 풀기 → 해설로 근거 확인 → 오답노트에 번호·유형·틀린 이유(개념·실수·시간) 적기', tip: '시간이 모자라면 응시자 정답률 75% 이상인데 틀린 문제부터 해요.' }], 30)
   } else {
@@ -188,74 +169,8 @@ export function planDetail(p, due) {
   if (note) add('알림', [{ s: note }])
   return out
 }
-// 할 일들 중 불러온 진도표에서 그날 상세 계획 찾기
-export const detailFor = (tasks, due) => { for (const t of tasks) if (t.plan && t.due === due) { const p = planOf(t.plan); if (p?.days[due]) return planDetail(p, due) } return [] }
+export const detailTotal = (rows) => rows.reduce((a, r) => a + (r.min || 0), 0)
 
-export const planCount = (p) => Object.values(p.days).reduce((a, d) => a + d.items.length, 0)
-export const planDays = (p) => Object.values(p.days).filter((d) => !d.examDay).length
-const planOf = (id) => PLANS.find((p) => p.id === id)
-export const planTitle = (id) => planOf(id)?.title || '진도표'
-
-// 넣기 (다시 누르면 바뀐 내용 반영): 같은 종류 · 같은 날 시험이 있으면 그 시험에 연결 · 할 일 · 교재는 고정 id (다시 넣으면 건너뜀)
-export function importPlan(p, { goal = true, books = true } = {}) {
-  let added = 0, removed = 0, fixed = 0, scored = 0
-  batch(() => {
-    const olds = p.replaces || []
-    for (const t of list('tasks')) if (olds.includes(t.plan) && !t.done) { remove('tasks', t.id); removed++ }
-    const ids = {}
-    for (const [k, e] of Object.entries(p.exams)) {
-      const { legacyId, ...rec } = e
-      // 직접 만든 시험(토스)은 이름으로 찾아 날짜가 바뀌면 옮김 · 토익은 같은 날
-      const same = find('exams', `plan-${p.id}-${k}`) || list('exams').find((x) => x.kind === e.kind && (e.kind === 'custom' ? x.name === e.name : x.date === e.date))
-      ids[k] = same?.id || `plan-${p.id}-${k}`
-      if (!same) put('exams', { id: ids[k], ...rec })
-      else if (same.date !== e.date || String(same.areas) !== String(e.areas)) put('exams', { ...same, areas: e.areas, date: e.date })
-    }
-    let n = 0
-    const keep = new Set()
-    for (const [due, d] of Object.entries(p.days)) d.items.forEach(([area, title, slot], i) => {
-      const id = `plan-${p.id}-${due}-${slot ?? i}`
-      n++; keep.add(id)
-      const ex = d.examDay || d.exam || (area === '토스' ? 'tos' : 'toeic')
-      const want = { title, examId: ids[ex], area: area === '시험' ? null : area, mock: !!d.mock, imp: (d.imp && area === '기타') || area === '알림', examDay: !!d.examDay }
-      const had = find('tasks', id)
-      // 진도표 내용이 바뀌면 안 끝낸 할 일만 고침 (제목 · 시험 · 영역 · 표시)
-      if (had) { if (!had.done && Object.keys(want).some((f) => (f === 'title' || f === 'examId' || f === 'area' ? had[f] ?? null : !!had[f]) !== want[f])) { put('tasks', { ...had, ...want }); fixed++ } return }
-      put('tasks', { id, due, done: false, order: n, plan: p.id, ...want })
-      added++
-    })
-    // 진도표에서 빠진 칸의 안 끝낸 할 일은 지움 (끝낸 건 기록으로 남김)
-    for (const t of list('tasks')) if (t.plan === p.id && !t.done && !keep.has(t.id)) { remove('tasks', t.id); removed++ }
-    // 교재: 예전 진도표로 넣은 것은 이어 씀 (진도 유지)
-    // 모의고사 기록 → 시험 점수 (진도표가 관리: 없으면 넣고, 표가 바뀌면 고침)
-    for (const sc of p.scores || []) {
-      const id = `plan-${p.id}-score-${sc.id}`, had = find('scores', id)
-      const rec = { examId: ids[sc.exam], date: sc.date, kind: sc.kind, parts: sc.parts, memo: sc.memo }
-      if (!had) { put('scores', { id, ...rec }); scored++ }
-      else if (JSON.stringify([had.examId, had.date, had.parts, had.memo]) !== JSON.stringify([rec.examId, rec.date, rec.parts, rec.memo])) { put('scores', { ...had, ...rec }); scored++ }
-    }
-    if (books) for (const m of p.materials || []) {
-      const old = list('materials').find((x) => x.title === m.title)
-      if (old) { if (old.examId !== ids[m.exam]) put('materials', { ...old, examId: ids[m.exam] }); continue }
-      put('materials', { id: `plan-${p.id}-${m.id}`, title: m.title, unit: m.unit, total: m.total, current: 0, examId: ids[m.exam] })
-    }
-    if (goal && p.goalDaily) setSettings({ goalDaily: p.goalDaily })
-  })
-  return { added, removed, fixed, scored }
-}
-
-// 수정본 자동 반영: 이미 넣은 진도표가 있고, 이 기기에서 아직 이 버전을 반영하지 않았으면 안 끝낸 할 일 제목을 고치고 새 날짜를 넣음
-// (하루 목표 · 교재는 건드리지 않음 · 기기마다 버전당 한 번)
-export function autoApplyPlans() {
-  const out = []
-  for (const p of PLANS) {
-    if (!list('tasks').some((t) => t.plan === p.id)) continue
-    const key = 'x_plan_ver_' + p.id
-    let seen = null; try { seen = localStorage.getItem(key) } catch {}
-    if (seen === PLAN_SOURCE.version) continue
-    const r = importPlan(p, { goal: false, books: false })
-    try { localStorage.setItem(key, PLAN_SOURCE.version) } catch {}
-    if (r.fixed || r.added || r.removed || r.scored) out.push(r)
-  }
-  return out
-}
+// 모의고사 기록: 점수가 범위면 낮은 쪽으로 계산
+export const lowNum = (x) => { const n = parseInt(String(x ?? '').split('~')[0], 10); return Number.isFinite(n) ? n : null }
+export const mockTotal = (m) => m.tot || (lowNum(m.lc) != null && lowNum(m.rc) != null ? String(lowNum(m.lc) + lowNum(m.rc)) : '')

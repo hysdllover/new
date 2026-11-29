@@ -1,4 +1,4 @@
-// 설정: 공부 목표 · 디자인 · 동기화 · 백업 · 위젯 · 데이터 · 정보
+// 설정: 디자인 · 동기화 · 백업 · 위젯 · 데이터 · 정보
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { useSettings, setSettings, useColl, exportJSON, importJSON, resetAll, deviceId } from '../store/store.js'
 import { Card, Seg, Toggle, Field, Icon, confirmSheet } from '../components/ui.jsx'
@@ -9,7 +9,7 @@ import { WidgetPreview } from './WidgetPreview.jsx'
 import { CHANGES } from '../lib/whatsnew.js'
 import { fontInfo, onFont, addFont, removeFont, textScale, setTextScale } from '../lib/fonts.js'
 import { PALETTE } from '../store/schema.js'
-import { hm, fmtDate, tsYmd } from '../lib/date.js'
+import { fmtDate, tsYmd } from '../lib/date.js'
 
 const APP_URL = () => location.origin + location.pathname.replace(/index\.html$/, '')
 const download = (name, text, type = 'application/json') => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000) }
@@ -21,16 +21,6 @@ export default function Settings() {
     <>
       <header className="page-h"><h1>설정</h1></header>
       <div className="grid two">
-        <Card title="공부">
-          <div className="form">
-            <Field label={`하루 목표 · ${hm(st.goalDaily)}`}><Seg small value={st.goalDaily} onChange={(v) => setSettings({ goalDaily: v })} options={[60, 90, 120, 180, 240, 300].map((m) => [m, hm(m)])} /></Field>
-            <div className="fields hm">
-              <Field label="직접 · 시간"><input className="input num" type="number" inputMode="numeric" min="0" step="1" placeholder="0" value={Math.floor(st.goalDaily / 60) || ''} onChange={(e) => setSettings({ goalDaily: Math.max(10, (Math.floor(+e.target.value) || 0) * 60 + (st.goalDaily % 60)) })} /></Field>
-              <Field label="분"><input className="input num" type="number" inputMode="numeric" min="0" max="59" step="5" placeholder="0" value={st.goalDaily % 60 || ''} onChange={(e) => setSettings({ goalDaily: Math.max(10, Math.floor(st.goalDaily / 60) * 60 + Math.min(59, Math.floor(+e.target.value) || 0)) })} /></Field>
-            </div>
-            <Field label="주 시작"><Seg small value={st.weekStart} onChange={(v) => setSettings({ weekStart: v })} options={[[1, '월요일'], [0, '일요일']]} /></Field>
-          </div>
-        </Card>
         <Card title="디자인">
           <div className="form">
             <Field label="테마"><Seg small value={st.theme} onChange={(v) => setSettings({ theme: v })} options={[['basic', '기본'], ['pencil', '연필 아날로그']]} /></Field>
@@ -46,7 +36,7 @@ export default function Settings() {
         <DataCard />
         <Card title="새로워진 점" className="span2">
           {CHANGES.slice(0, 10).map((c) => <div key={c.v} style={{ marginBottom: 8 }}><div className="tiny soft">{c.v}</div>{c.items.map((x, i) => <div key={i} className="small">{x}</div>)}</div>)}
-          <div className="tiny soft" style={{ marginTop: 8 }}>예전 스터디 대시보드 코드는 저장소의 backup/study-dashboard-v1 브랜치에 그대로 있어요. 예전 동기화 데이터(gist ‘study-dashboard-sync’)도 지우지 않았어요.</div>
+          <div className="tiny soft" style={{ marginTop: 8 }}>예전 어학 스터디 앱(할 일 · 시험 · 기록)은 저장소의 backup/exam-study-v2 브랜치에, 그 전 스터디 대시보드는 backup/study-dashboard-v1 브랜치에 그대로 있어요. 예전 데이터도 동기화 · 백업에서 지우지 않았어요.</div>
         </Card>
       </div>
     </>
@@ -138,7 +128,7 @@ function WidgetCard() {
   return (
     <Card title="Scriptable 위젯" className="span2">
       <div className="form">
-        <div className="small muted">1. App Store 에서 Scriptable 설치 › 2. 아래 ‘로더 복사’ › Scriptable 에서 새 스크립트에 붙여 넣고 이름을 ‘어학’으로 › 3. 홈 화면에 Scriptable 위젯 추가 › 위젯 편집에서 Script ‘어학’, Parameter 에 아래 이름. 잠금 화면 위젯도 같아요.</div>
+        <div className="small muted">1. App Store 에서 Scriptable 설치 › 2. 아래 ‘로더 복사’ › Scriptable 에서 새 스크립트에 붙여 넣고 이름을 ‘진도’로 › 3. 홈 화면에 Scriptable 위젯 추가 › 위젯 편집에서 Script ‘진도’, Parameter 에 아래 이름. 잠금 화면 위젯도 같아요.</div>
         <div className="row wrap">
           <button className="btn primary" disabled={!raw} onClick={() => copy(buildLoader({ widgetRaw: raw, appUrl: APP_URL() }), '로더를 복사했어요 · Scriptable 에 붙여 넣으세요')}><Icon name="copy" size={15} />로더 복사</button>
           {!raw && <span className="small soft">먼저 동기화를 연결해 주세요 (위젯은 동기화된 요약을 읽어요)</span>}
@@ -160,10 +150,10 @@ function DataCard() {
     <Card title="데이터">
       <div className="form">
         <div className="row wrap">
-          <button className="btn" onClick={() => download(`exam-study-${tsYmd(Date.now())}.json`, exportJSON())}><Icon name="down" size={15} />내보내기</button>
+          <button className="btn" onClick={() => download(`study-calendar-${tsYmd(Date.now())}.json`, exportJSON())}><Icon name="down" size={15} />내보내기</button>
           <button className="btn" onClick={() => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json'; i.onchange = async () => { const f = i.files[0]; if (!f) return; try { const n = importJSON(await f.text()); toast(`합쳤어요 · ${n}개`) } catch (e) { toast(e.message) } }; i.click() }}><Icon name="up" size={15} />가져와 합치기</button>
         </div>
-        <button className="btn danger" onClick={() => confirmSheet('모두 지우기', '이 기기의 시험 · 할 일 · 기록을 모두 지울까요? 동기화가 연결돼 있으면 다른 기기의 데이터가 다시 내려올 수 있어요.', () => { resetAll(); toast('지웠어요') }, '모두 지우기')}><Icon name="trash" size={15} />이 기기 데이터 모두 지우기</button>
+        <button className="btn danger" onClick={() => confirmSheet('모두 지우기', '이 기기의 체크 · 고친 날 · 모의고사 기록을 모두 지울까요? 동기화가 연결돼 있으면 다른 기기의 데이터가 다시 내려올 수 있어요.', () => { resetAll(); toast('지웠어요') }, '모두 지우기')}><Icon name="trash" size={15} />이 기기 데이터 모두 지우기</button>
       </div>
     </Card>
   )
