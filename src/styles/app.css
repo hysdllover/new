@@ -279,3 +279,4 @@ input.input[type="date"]::-webkit-date-and-time-value { text-align: left; }
 .pdl-ol li { padding: 1px 0; }
 .pdl-ol li::marker { color: var(--soft); font-size: .9em; }
 .tip-k { margin-right: 6px; color: var(--accent); }
+.tbl .memo-row td { white-space: pre-line; text-align: left; font-size: calc(11.5px * var(--ts, 1)); color: var(--muted); line-height: 1.55; padding-top: 0; font-variant-numeric: normal; }

@@ -39,13 +39,13 @@ function ExamCard({ exam, scores }) {
         <div className="tbl-wrap">
           <table className="tbl num">
             <thead><tr><th>날짜</th>{S.map((s) => <th key={s.id}>{s.name}</th>)}<th>합계</th></tr></thead>
-            <tbody>{[...L].reverse().map((s) => { const j = judge(exam, s); return (
+            <tbody>{[...L].reverse().flatMap((s) => { const j = judge(exam, s); return [
               <tr key={s.id} onClick={() => openScore(exam.id, s.id)}>
                 <td>{fmtShort(s.date)}<span className="soft">{s.kind === 'real' ? ' 시험' : ' 모의'}</span></td>
                 {S.map((x) => { const v = s.parts?.[x.id]; return <td key={x.id} className={x.min != null && v !== '' && v != null && +v < x.min ? 'bad-t' : ''}>{v === '' || v == null ? '—' : v}</td> })}
                 <td><b>{j.total ?? '—'}</b>{j.pass != null && <span className={'tiny ' + (j.pass ? 'ok-t' : 'bad-t')}> {j.pass ? '합격' : '불합격'}</span>}</td>
-              </tr>
-            ) })}</tbody>
+              </tr>,
+            ].concat(s.memo ? [<tr key={s.id + '-m'} className="memo-row" onClick={() => openScore(exam.id, s.id)}><td colSpan={S.length + 2}>{s.memo}</td></tr>] : []) })}</tbody>
           </table>
         </div>
       )}
