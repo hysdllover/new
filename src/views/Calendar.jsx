@@ -1,12 +1,14 @@
 // 달력: 머리(시험 D-day · 끝낸 날) + 주마다 7칸(아이패드 · 인쇄) / 날짜 목록(아이폰 · 지난 날은 접기)
 import { useEffect, useState } from 'react'
 import { useDays, useChecks, toggleDay } from '../lib/data.js'
-import { itemsOf, examsOf, studyDays, noPages, HEAD, BOOKS } from '../lib/plan.js'
+import { itemsOf, examsOf, examParts, studyDays, noPages, HEAD, BOOKS } from '../lib/plan.js'
 import { Check, Line } from '../components/ui.jsx'
 import { today, addDays, parseYmd, WD, dday, fmtShort } from '../lib/date.js'
 import { go } from '../lib/nav.js'
 
 export const AREA_C = { LC: 'lc', RC: 'rc', 보카: 'vo', 토스: 'ts', 기타: 'et', 알림: 'et', 시험: 'et' }
+
+function ExamBig({ lc }) { const [name, tm] = examParts(noPages(lc)); return <div className="cal-big">{name}{tm && <small>{tm}</small>}</div> }
 
 export function CalHead({ days, checks }) {
   const ex = examsOf(days), S = studyDays(days), n = S.filter((d) => checks[d.k]).length
@@ -59,7 +61,7 @@ function Day({ d, done, t0 }) {
         {tag && <span className="cal-tag">{tag}</span>}
         {d.ty !== 'exam' && it.length > 0 && <Check on={done} onClick={() => toggleDay(d.k)} label={done ? '끝냄 취소' : '이 날 끝냄'} />}
       </div>
-      {d.ty === 'exam' ? <div className="cal-big">{noPages(d.lc)}</div>
+      {d.ty === 'exam' ? <ExamBig lc={d.lc} />
         : it.map(([l, t, imp], i) => <div key={i} className={'cal-i' + (imp ? ' imp' : '')}><em className={'a-' + AREA_C[l]}>{l}</em><span>{noPages(t)}</span></div>)}
     </div>
   )

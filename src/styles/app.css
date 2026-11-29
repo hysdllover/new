@@ -313,6 +313,7 @@ input.input[type="date"]::-webkit-date-and-time-value { text-align: left; }
 .cal-d.mock .cal-i em { background: var(--surface); }
 .cal-i.imp span { color: color-mix(in srgb, #c9a0a8 75%, var(--text)); }
 .cal-big { margin: auto 0; text-align: center; font-size: calc(15px * var(--ts, 1)); color: var(--accent); }
+.cal-big small { display: block; margin-top: 2px; font-size: calc(11px * var(--ts, 1)); color: var(--soft); }
 .foot { margin-top: 12px; }
 .only-phone { display: none; }
 @media (max-width: 759px) {
