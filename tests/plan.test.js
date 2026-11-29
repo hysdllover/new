@@ -9,15 +9,18 @@ test('진도표: 기본 표 · 시험 · 하루 시간 배분', () => {
   const tot = (k) => detailTotal(detailOf(D.find((d) => d.k === k), D))
   assert.equal(tot('2026-11-30'), 180) // 토익 2시간 30분 + 토스 30분
   assert.equal(tot('2026-12-01'), 180) // 모의고사 날 + 토스
-  assert.equal(tot('2026-12-12'), 120) // 시험 전날
+  assert.equal(tot('2026-12-12'), 100) // 시험 전날 (토익만)
   assert.equal(tot('2026-12-15'), 240) // 토스 날 4시간
   assert.equal(tot('2026-12-19'), 240) // 토스 모의고사 날
   assert.equal(tot('2026-12-20'), 240)
   assert.equal(tot('2026-12-26'), 120)
+  assert.ok(detailOf(D.find((d) => d.k === '2026-12-26'), D).some((r) => r.label === '기출'))
   assert.equal(tot('2026-12-25'), 240) // 기출 2회
   assert.equal(tot('2026-12-14'), 240) // 토스 + 기출 한 회
   assert.deepEqual(detailOf(D.find((d) => d.k === '2026-12-14'), D).map((r) => [r.label, r.min]), [['토스', 120], ['기출', 60], ['포켓북', 30], ['녹음', 30]])
-  assert.equal(tot('2026-12-10'), 180) // 토익 모의고사 + 토스 기출 30분
+  assert.equal(tot('2026-12-10'), 150) // 12/6~12/12 토익만
+  assert.equal(tot('2026-12-05'), 180) // 토익 모의고사 + 토스 30분
+  assert.ok(D.filter((d) => d.k >= '2026-12-06' && d.k <= '2026-12-12').every((d) => !d.ts))
   assert.ok(D.filter((d) => /기출 TEST/.test(d.ts)).flatMap((d) => d.ts.match(/TEST \d+/g)).length === 12)
   assert.ok(detailOf(D.find((d) => d.k === '2026-12-25'), D)[0].items[0].tip.includes('ETS'))
   assert.equal(examsOf(D)[1].name, '토익스피킹')
