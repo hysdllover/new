@@ -14,6 +14,8 @@ test('진도표: 기본 표 · 시험 · 하루 시간 배분', () => {
   assert.equal(tot('2026-12-19'), 240) // 토스 모의고사 날
   assert.equal(tot('2026-12-20'), 240)
   assert.equal(tot('2026-12-26'), 120)
+  assert.equal(tot('2026-12-25'), 240) // 기출 2회
+  assert.ok(detailOf(D.find((d) => d.k === '2026-12-25'), D)[0].items[0].tip.includes('ETS'))
   assert.equal(examsOf(D)[1].name, '토익스피킹')
   assert.equal(tot('2026-11-23'), 180)
   assert.equal(tot('2026-11-28'), 0) // 쉬는 날
