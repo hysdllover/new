@@ -29,6 +29,8 @@ test('진도표: 기본 표 · 시험 · 하루 시간 배분', () => {
   assert.equal(examsOf(D)[1].name, '토익스피킹')
   assert.equal(tot('2026-11-23'), 180)
   assert.equal(tot('2026-11-28'), 0) // 쉬는 날
+  assert.ok(D.filter((d) => d.ty === 'mock' && d.k >= '2026-12-01' && d.k < '2026-12-13').every((d) => !d.ts)) // 12/1부터 토익 모의고사 날은 토스 없음
+  assert.deepEqual(['2026-12-02', '2026-12-04'].map((k) => detailOf(D.find((d) => d.k === k), D).find((r) => r.label === '토스').min), [100, 85])
   assert.equal(tot('2026-11-29'), 150) // 12/1 전은 그대로
   assert.deepEqual(detailOf(D.find((d) => d.k === '2026-12-07'), D).map((r) => r.label), ['모의고사', '채점 · 오답', '보카 복습', 'P7 보강', 'LC 보강', '알림'])
   assert.ok(!studyDays(D).some((d) => d.k === '2026-11-28'))
@@ -69,7 +71,7 @@ test('템플릿: 한 번 고치면 쓰는 날이 모두 바뀜 · 시간 배분'
   assert.equal(lcRow.min, 40 + 50) // 옮겨 온 50분은 그대로 더함
   const u14 = lcRow.items.find((o) => o.h.startsWith('U14'))
   assert.deepEqual(u14.steps, ['개념 읽기', '문제 풀기']); assert.equal(u14.tip, '바뀌는 것')
-  assert.equal(detailTotal(r), 280) // 하루 목표를 바꾸면 보강이 맞춰짐
+  assert.equal(detailTotal(detailOf(day('2026-12-06'), D, U)), 280) // 하루 목표를 바꾸면 보강이 맞춰짐
   const use = tplUse(D, U)
   assert.ok(use['lc.p34'].includes('2026-12-02')); assert.ok(use['gi'].length >= 10); assert.ok(use['exam.last'].includes('2026-12-27'))
   assert.equal(detailOf(day('2026-12-27'), D)[0].items[0].steps.at(-1), '오후 3시 30분 토익스피킹 시험')
