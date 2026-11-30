@@ -22,6 +22,15 @@ async function boot() {
   if (/^\d{4}-\d{2}-\d{2}$/.test(dn || '')) { const on = toggleDay(dn, { quiet: true }); setTimeout(() => toast(`${+dn.slice(5, 7)}/${+dn.slice(8)} ${on ? '끝냄' : '끝냄 취소'}`, { label: '되돌리기', fn: () => toggleDay(dn, { quiet: true }) }), 400) }
   if (q.toString()) history.replaceState(null, '', location.pathname)
   createRoot(document.getElementById('root')).render(<App />)
-  if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register('./sw.js').catch(() => {})
+  if ('serviceWorker' in navigator && import.meta.env.PROD) {
+    // 새 버전: 홈 화면 앱을 다시 볼 때마다 확인 → 새 서비스 워커가 켜지면 새로 고침 (고치는 중이면 다음에 앱을 다시 볼 때)
+    const had = !!navigator.serviceWorker.controller
+    let pending = false
+    const reload = () => { if (document.querySelector('.sheet')) pending = true; else location.reload() }
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) reload() })
+    navigator.serviceWorker.register('./sw.js').then((reg) => {
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') return; if (pending) return location.reload(); reg.update().catch(() => {}) })
+    }).catch(() => {})
+  }
 }
 boot()
