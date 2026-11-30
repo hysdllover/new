@@ -393,3 +393,6 @@ input.input[type="date"]::-webkit-date-and-time-value { text-align: left; }
 .min-grid { display: flex; flex-direction: column; gap: 6px; }
 .min-r { display: grid; grid-template-columns: minmax(0, 1fr) 84px; gap: 10px; align-items: center; font-size: calc(12.5px * var(--ts, 1)); }
 .link { padding: 0; background: none; border: 0; color: var(--accent); text-decoration: underline; font: inherit; }
+
+/* 직접 고친 날 안내 */
+.pd-ed { display: flex; flex-direction: column; gap: 3px; margin: 8px 0 2px; padding: 6px 9px; border-left: 2px solid color-mix(in srgb, #c9a0a8 70%, var(--line)); background: color-mix(in srgb, #c9a0a8 8%, var(--surface)); font-size: calc(11.5px * var(--ts, 1)); color: var(--muted); line-height: 1.5; }
