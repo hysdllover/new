@@ -54,7 +54,7 @@ export const MOCKS = [
     a: ['LC 오답 5개가 시각 정보 세트(P3 62~70, P4 95~100)', 'P7 오답 13개 중 10개가 이중·삼중 지문(176~200)', '시간은 남았는데 풀고 틀림 → 속도보다 정확도', '실수형 오답 8개(LC 21·63·66·70·97, RC 140·167·178)'] },
 ]
 export const BOOKS = '토익은 YBM 단기공략 850+, 토스는 시계토끼 올인원 기본서 · ETS 토익스피킹 기출문제집 기준'
-export const HEAD = '~12/5 토익 2시간 30분 + 토스 30분 · 12/6~12/12 토익만 · 12/14~12/26 토스 하루 4시간'
+export const HEAD = '12/1부터 하루 5시간 · ~12/5 토익 + 토스 30분 · 12/6~12/12 토익만 · 12/14~12/26 토스 · 시험 전날은 가볍게'
 
 // 표 한 줄 → 날 { k, lc, rc, vo, ts, et, ty, note }
 export const rowOf = ([md, lc, rc, vo, ts, et, ty]) => ({ k: YEAR + '-' + md, lc, rc, vo, ts, et, ty: ty || '', note: NOTE[md] || '' })
@@ -134,7 +134,7 @@ const IT = (t, f) => t.split(' · ').filter(Boolean).map((h) => ({ h, ...f(h) })
 // 단계는 ' → ' 로 나눔 (괄호 안 화살표는 나누지 않음)
 const split = (s) => { const out = []; let depth = 0, cur = ''; for (let i = 0; i < s.length; i++) { const c = s[i]; if (c === '(') depth++; if (c === ')') depth--; if (!depth && s.startsWith(' → ', i)) { out.push(cur); cur = ''; i += 2; continue } cur += c } out.push(cur); return out }
 // 일별 상세 계획: [{ label, min, items: [{ h, steps[], tip }] }] — 토익 시험 뒤는 토스 날
-export function detailOf(d, days) {
+function planOf(d, days) {
   const out = [], add = (label, items, min = 0) => out.push({ label, min, items: items.map((o) => ({ h: o.h || '', steps: split(o.s), tip: o.tip || '' })) })
   const ex = examsOf(days), first = ex[0]?.k || '9999', last = ex[ex.length - 1]?.k
   const mx = (!d.edited && MORE[d.k.slice(5)]) || {}
@@ -182,6 +182,27 @@ export function detailOf(d, days) {
   return out
 }
 export const detailTotal = (rows) => rows.reduce((a, r) => a + (r.min || 0), 0)
+
+// 12/1부터 하루 5시간: 모자란 시간을 약점 보강으로 채움 (시험 · 시험 전날 · 쉬는 날은 그대로)
+export const GOAL = { from: '12-01', min: 300 }
+const r5 = (n) => Math.round(n / 5) * 5
+const row = (label, s, min, tip) => ({ label, min, items: [{ h: '', steps: split(s), tip: tip || '' }] })
+export function detailOf(d, days) {
+  const out = planOf(d, days), have = detailTotal(out), gap = GOAL.min - have
+  const light = d.lc === '오답노트 가볍게' || String(d.ts || '').startsWith('약한 회차')
+  if (d.ty === 'exam' || light || !have || gap <= 0 || d.k.slice(5) < GOAL.from || d.k.slice(0, 4) !== YEAR) return out
+  const first = examsOf(days)[0]?.k || '9999', add = []
+  if (d.k > first) add.push(row('기출 복습', '지난 기출 · 모의고사 녹음 다시 듣기 → 막힌 문항을 템플릿으로 고쳐 다시 녹음 → 고친 답변을 나만의 스크립트에 추가', gap, '점수는 막히지 않고 끝까지 말하는 데서 갈려요. 완벽한 문장보다 시간 안에 끝내는 연습이에요.'))
+  else {
+    let g = gap
+    if (g >= 120) { add.push(row('보카 복습', 'MP3로 지난 Day 훑기 → 체크해 둔 단어만 뜻 가리고 말하기 → 또 틀린 단어는 단어장에 표시', 30)); g -= 30 }
+    const rc = r5(g * 0.55)
+    add.push(row('P7 보강', '이중 · 3중 지문(176–200) 세트를 타이머 재고 풀기(세트당 5분) → 질문마다 근거가 어느 지문에 있는지 표시 → 채점 → 틀린 문제 근거 문장 해석해 적기', rc, '모의고사에서 P7 오답 대부분이 이중 · 3중 지문이었어요. 지문끼리 겹치는 이름 · 날짜 · 숫자를 먼저 찾아요.'))
+    add.push(row('LC 보강', '시각 정보 세트(P3 62–70 · P4 95–100) 듣고 풀기 → 음원 전에 표를 보고 질문에 없는 항목 표시 → 채점 → 틀린 세트 받아쓰기 · 쉐도잉', g - rc, '시각 정보 문제는 표에 있는데 질문에 없는 항목이 답의 단서예요.'))
+  }
+  const i = out.findIndex((r) => r.label === '알림')
+  return i < 0 ? [...out, ...add] : [...out.slice(0, i), ...add, ...out.slice(i)]
+}
 
 // 모의고사 기록: 점수가 범위면 낮은 쪽으로 계산
 export const lowNum = (x) => { const n = parseInt(String(x ?? '').split('~')[0], 10); return Number.isFinite(n) ? n : null }
