@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mergeDays, detailOf, detailTotal, itemsOf, examsOf, studyDays, mockTotal, lowNum, noPages } from '../src/lib/plan.js'
+import { mergeDays, detailOf, itemsToText, textToItems, detailTotal, itemsOf, examsOf, studyDays, mockTotal, lowNum, noPages } from '../src/lib/plan.js'
 
 test('진도표: 기본 표 · 시험 · 하루 시간 배분', () => {
   const D = mergeDays([])
@@ -48,4 +48,16 @@ test('모의고사: 범위 점수는 낮은 쪽 · 총점 자동', () => {
   assert.equal(lowNum('430~445'), 430)
   assert.equal(mockTotal({ lc: '430', rc: '405' }), '835')
   assert.equal(mockTotal({ lc: '430', rc: '405', tot: '835~850' }), '835~850')
+})
+
+test('상세 계획 직접 고치기: 덮어씀 · 글 ↔ 내용', () => {
+  const rows = [{ label: 'LC', min: 40, items: [{ h: 'U12 (p.86–92)', steps: ['개념 읽기', '문제 풀기 → 채점'], tip: '앞뒤 흐름' }, { h: '', steps: ['받아쓰기'], tip: '' }] }]
+  const D = mergeDays([{ id: '2026-12-02', detail: rows }])
+  const d = D.find((x) => x.k === '2026-12-02')
+  assert.ok(!d.edited) // 진도 칸은 그대로
+  assert.deepEqual(detailOf(d, D), rows)
+  assert.deepEqual(textToItems(itemsToText(rows[0].items)), rows[0].items)
+  assert.deepEqual(textToItems('1. 하나\n2) 둘\n팁: 조심'), [{ h: '', steps: ['하나', '둘'], tip: '조심' }])
+  const R = mergeDays([{ id: '2026-12-02', detail: null }])
+  assert.equal(detailTotal(detailOf(R.find((x) => x.k === '2026-12-02'), R)), 300) // 되돌리면 자동 계획
 })

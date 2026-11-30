@@ -41,7 +41,7 @@ const ROWS = [
   ['12-27', '토익스피킹 시험 (오후 3시 30분)', '', '', '', '!오전에 포켓북으로 입 풀기', 'exam'],
 ]
 // 기타와 따로 붙는 알림
-export const NOTE = { '11-30': '정기접수 마감 오전 10시' }
+export const NOTE = {}
 // 다른 날에서 옮겨 온 진도만큼 늘린 시간(분) — 11/30 보카만 한 날의 LC · RC · 토스. 앱에서 고친 날은 적용 안 함
 const MORE = { '12-01': { ts: 30 }, '12-02': { lc: 50 }, '12-04': { rc: 65 } }
 // 모의고사 기록 처음 값 (앱에서 더하고 고침 · 'mocks' 컬렉션)
@@ -63,7 +63,12 @@ const F = ['lc', 'rc', 'vo', 'ts', 'et', 'ty', 'note']
 // 기본 표 + 앱에서 고친 날(덮어쓰기 · 새 날 · 지운 날)
 export function mergeDays(over = []) {
   const m = new Map(BASE.map((d) => [d.k, d]))
-  for (const o of over) { if (o.gone) m.delete(o.id); else m.set(o.id, { ...(m.get(o.id) || { k: o.id }), ...Object.fromEntries(F.filter((f) => o[f] != null).map((f) => [f, o[f]])), k: o.id, edited: true }) }
+  for (const o of over) {
+    if (o.gone) { m.delete(o.id); continue }
+    const set = F.filter((f) => o[f] != null), b = m.get(o.id)
+    if (!b && !set.length) continue // 기본 표에 없는 날인데 칸이 없으면 건너뜀
+    m.set(o.id, { ...(b || { k: o.id }), ...Object.fromEntries(set.map((f) => [f, o[f]])), k: o.id, edited: set.length > 0 || !b, detail: Array.isArray(o.detail) ? o.detail : undefined })
+  }
   return [...m.values()].sort((a, b) => a.k.localeCompare(b.k))
 }
 export const isImp = (s) => String(s || '').startsWith('!')
@@ -181,6 +186,20 @@ function planOf(d, days) {
   if (note) add('알림', [{ s: note }])
   return out
 }
+// 상세 계획 한 줄의 내용 ↔ 글 (고치기 화면): '# 제목' 은 새 묶음, '팁 …' 은 팁, 빈 줄은 묶음 나눔, 나머지는 순서
+export const itemsToText = (items = []) => items.map((o) => [o.h && '# ' + o.h, ...(o.steps || []), o.tip && '팁 ' + o.tip].filter(Boolean).join('\n')).join('\n\n')
+export function textToItems(text) {
+  const out = []; let cur = null
+  const open = () => (cur = cur || (out.push({ h: '', steps: [], tip: '' }), out[out.length - 1]))
+  for (const raw of String(text || '').split('\n')) {
+    const l = raw.trim()
+    if (!l) { cur = null; continue }
+    if (/^#\s*/.test(l)) { cur = null; open().h = l.replace(/^#\s*/, ''); continue }
+    if (/^팁[\s:]/.test(l)) { const c = open(); c.tip = (c.tip ? c.tip + ' ' : '') + l.replace(/^팁[\s:]+/, ''); continue }
+    open().steps.push(l.replace(/^\d+[.)]\s*/, ''))
+  }
+  return out.filter((o) => o.h || o.steps.length || o.tip)
+}
 export const detailTotal = (rows) => rows.reduce((a, r) => a + (r.min || 0), 0)
 
 // 12/1부터 하루 5시간: 모자란 시간을 약점 보강으로 채움 (시험 · 시험 전날 · 쉬는 날은 그대로)
@@ -188,6 +207,7 @@ export const GOAL = { from: '12-01', min: 300 }
 const r5 = (n) => Math.round(n / 5) * 5
 const row = (label, s, min, tip) => ({ label, min, items: [{ h: '', steps: split(s), tip: tip || '' }] })
 export function detailOf(d, days) {
+  if (Array.isArray(d.detail)) return d.detail // 사용자가 직접 고친 상세 계획
   const out = planOf(d, days), have = detailTotal(out), gap = GOAL.min - have
   const light = d.lc === '오답노트 가볍게' || String(d.ts || '').startsWith('약한 회차')
   if (d.ty === 'exam' || light || !have || gap <= 0 || d.k.slice(5) < GOAL.from || d.k.slice(0, 4) !== YEAR) return out

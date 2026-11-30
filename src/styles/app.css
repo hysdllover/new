@@ -373,3 +373,9 @@ input.input[type="date"]::-webkit-date-and-time-value { text-align: left; }
   .only-phone, .legend .btn { display: none !important; }
   .plist, .mkg { grid-template-columns: 1fr 1fr; } .pd, .mc { break-inside: avoid; }
 }
+
+/* 상세 계획 고치기 */
+.dt-row { display: flex; flex-direction: column; gap: 6px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.dt-top { display: grid; grid-template-columns: minmax(0, 1fr) 72px 34px 34px 34px; gap: 4px; align-items: center; }
+.dt-top .icon-btn:disabled { opacity: .3; }
+.dt-ta { min-height: 72px; line-height: 1.5; }
