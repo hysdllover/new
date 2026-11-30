@@ -8,27 +8,29 @@ test('진도표: 기본 표 · 시험 · 하루 시간 배분', () => {
   assert.deepEqual(examsOf(D).map((e) => e.k), ['2026-12-13', '2026-12-27'])
   const tot = (k) => detailTotal(detailOf(D.find((d) => d.k === k), D))
   assert.equal(tot('2026-11-30'), 25) // 보카만
-  assert.equal(tot('2026-12-01'), 210) // 모의고사 + 토스 Part 2 기초 · 유형
-  assert.equal(tot('2026-12-02'), 230) // LC U12~U15
-  assert.equal(tot('2026-12-04'), 245) // RC U23 · U19 · U22 · 근거 연결
-  assert.equal(tot('2026-12-03'), 180)
+  assert.equal(tot('2026-12-01'), 300) // 하루 5시간
+  assert.equal(tot('2026-12-02'), 300) // 하루 5시간
+  assert.equal(tot('2026-12-04'), 300) // 하루 5시간
+  assert.equal(tot('2026-12-03'), 300) // 하루 5시간
   assert.equal(tot('2026-12-12'), 100) // 시험 전날 (토익만)
-  assert.equal(tot('2026-12-15'), 240) // 토스 날 4시간
-  assert.equal(tot('2026-12-19'), 240) // 토스 모의고사 날
-  assert.equal(tot('2026-12-20'), 240)
+  assert.equal(tot('2026-12-15'), 300) // 하루 5시간
+  assert.equal(tot('2026-12-19'), 300) // 하루 5시간
+  assert.equal(tot('2026-12-20'), 300) // 하루 5시간
   assert.equal(tot('2026-12-26'), 120)
   assert.ok(detailOf(D.find((d) => d.k === '2026-12-26'), D).some((r) => r.label === '기출'))
-  assert.equal(tot('2026-12-25'), 240) // 기출 2회
-  assert.equal(tot('2026-12-14'), 240) // 토스 + 기출 한 회
-  assert.deepEqual(detailOf(D.find((d) => d.k === '2026-12-14'), D).map((r) => [r.label, r.min]), [['토스', 120], ['기출', 60], ['포켓북', 30], ['녹음', 30]])
-  assert.equal(tot('2026-12-10'), 150) // 12/6~12/12 토익만
-  assert.equal(tot('2026-12-05'), 180) // 토익 모의고사 + 토스 30분
+  assert.equal(tot('2026-12-25'), 300) // 하루 5시간
+  assert.equal(tot('2026-12-14'), 300) // 하루 5시간
+  assert.deepEqual(detailOf(D.find((d) => d.k === '2026-12-14'), D).map((r) => [r.label, r.min]), [['토스', 120], ['기출', 60], ['포켓북', 30], ['녹음', 30], ['기출 복습', 60]])
+  assert.equal(tot('2026-12-10'), 300) // 하루 5시간
+  assert.equal(tot('2026-12-05'), 300) // 하루 5시간
   assert.ok(D.filter((d) => d.k >= '2026-12-06' && d.k <= '2026-12-12').every((d) => !d.ts))
   assert.ok(D.filter((d) => /기출 TEST/.test(d.ts)).flatMap((d) => d.ts.match(/TEST \d+/g)).length === 12)
   assert.ok(detailOf(D.find((d) => d.k === '2026-12-25'), D)[0].items[0].tip.includes('ETS'))
   assert.equal(examsOf(D)[1].name, '토익스피킹')
   assert.equal(tot('2026-11-23'), 180)
   assert.equal(tot('2026-11-28'), 0) // 쉬는 날
+  assert.equal(tot('2026-11-29'), 150) // 12/1 전은 그대로
+  assert.deepEqual(detailOf(D.find((d) => d.k === '2026-12-07'), D).map((r) => r.label), ['모의고사', '채점 · 오답', '보카 복습', 'P7 보강', 'LC 보강', '알림'])
   assert.ok(!studyDays(D).some((d) => d.k === '2026-11-28'))
 })
 
