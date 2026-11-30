@@ -92,99 +92,177 @@ export const GUIDE = [
   ['실전 문제', '각 Unit 끝의 ETS 고득점 실전 문제는 개념을 읽은 뒤 시간을 재고 풀어요. 채점 후 틀린 문제는 오답노트로 옮겨요.'],
   ['오답노트', '번호 · 유형 · 틀린 이유 · 근거 문장 · 다음엔 이렇게, 다섯 칸으로 적어요.'],
 ]
+// ── 상세 계획 템플릿 ── 여러 날에 같이 쓰는 순서(' → ' 로 나눔) · 팁. 앱의 '템플릿'에서 고치면 그 템플릿을 쓰는 날이 모두 바뀜
+// 사용자 수정은 'tpl' 컬렉션: { id: 템플릿 id, st: [단계], tip } · { id: 'min', v: { 시간 키: 분 } }
+export const TPL = {
+  'lc.p2': { g: '토익 LC', n: '질의응답 단원 (U3–U8)', s: '개념에서 질문 유형별로 자주 나오는 정답 패턴 읽기 → 예제 음원 듣기(질문 앞부분 2~3단어에 집중) → ETS 고득점 실전 문제 풀기: 보기마다 ○△× 표시하며 오답 지우기 → 채점 → 스크립트 보며 다시 듣기 → 틀린 문장 받아쓰기 → 쉐도잉 3번' },
+  'lc.p34': { g: '토익 LC', n: '대화 · 담화 단원 (U9~)', s: '개념·전략 읽기 → ETS 고득점 실전 문제 풀기: 음원 전에 질문 3개를 먼저 읽고 키워드에 밑줄 → 들으면서 바로 답 표시(끝까지 기다리지 않기) → 채점 → 스크립트에서 정답 근거 문장 표시 → 근거 문장 받아쓰기 → 대화 하나 골라 쉐도잉' },
+  'lc.intro': { g: '토익 LC', n: 'LC INTRO', s: '파트 구성과 문제 수 확인 → 문제 푸는 순서(전략) 읽기 → 예제 음원 한 번 듣기' },
+  'lc.expr': { g: '토익 LC', n: '만점 빈출 표현', s: '표현 소리 내어 읽기 → 음원 듣고 따라 말하기 → 뜻 가리고 말해 보기 → 모르는 표현은 단어장에 옮기기', tip: "외웠는지보다 '들으면 바로 뜻이 떠오르는지'가 기준이에요." },
+  'lc.review': { g: '토익 LC', n: '오답 정리 · 다시 듣기', s: '틀린 문제만 다시 듣고 답 고르기 → 스크립트에서 정답 근거 문장 찾기 → 틀린 이유 표시(못 들음·해석 실수·함정 보기) → 근거 문장 받아쓰기 → 음원 따라 말하기(쉐도잉) 3번' },
+  'lc.gichul': { g: '토익 LC', n: '기출문제집 P3 · P4', s: '음원 그대로 P3·P4만 실전처럼 풀기(문항마다 질문 먼저 읽기) → 채점 → 해설집 스크립트로 정답 근거 확인 → 틀린 문장 받아쓰기 → 쉐도잉 3번', tip: '기출문제집은 개념 설명이 없어요. 틀린 유형은 단기공략 해당 Unit을 찾아 다시 보면 돼요.' },
+  'lc.only': { g: '토익 LC', n: '문제만 풀기', s: '개념 설명은 건너뛰고 ETS 고득점 실전 문제 바로 풀기 → 채점 → 틀린 문제만 그 Unit 개념 부분 찾아 읽기 → 틀린 문장 받아쓰기' },
+  'lc.etc': { g: '토익 LC', n: '그 밖의 LC', s: '개념·전략 읽기 → 문제 풀기 → 채점 → 스크립트 확인 → 받아쓰기' },
+  'rc.p6': { g: '토익 RC', n: 'P6 단원 (U12–U15)', s: '개념 읽기 → ETS 고득점 실전 문제 풀기(지문당 2분): 지문을 처음부터 읽으며 빈칸에서 멈추기(빈칸 문장만 보지 않기) → 채점 → 정답 근거 문장 밑줄' },
+  'rc.p7': { g: '토익 RC', n: 'P7 단원 (U16~)', s: '개념·전략 읽기 → ETS 고득점 실전 문제 풀기(문항당 1분): 질문을 먼저 읽고 유형 확인 → 지문에서 근거 문장 찾아 밑줄 + 문제 번호 적기 → 채점 → 틀린 문제는 근거 문장 해석해 보기' },
+  'rc.intro': { g: '토익 RC', n: 'RC INTRO', s: '파트 구성과 문제 수 확인 → 문제 푸는 순서(전략) 읽기 → 예제 한 세트 풀어 보기' },
+  'rc.link': { g: '토익 RC', n: '이중 · 3중 지문 근거 연결', s: '시간 제한 없이 다시 풀기 → 질문마다 근거가 몇 번째 지문, 몇째 줄인지 표시 → 두 지문 정보를 합쳐야 하는 연계 문제 따로 표시 → 내 답이 왜 틀렸는지 한 줄 적기(근거 잘못 찾음·한 지문만 봄·보기 함정)', tip: '연계 문제는 세트마다 1~2개예요. 한 지문에서 답이 애매하면 다른 지문의 조건(날짜·할인·인원·장소)을 확인해요.' },
+  'rc.review': { g: '토익 RC', n: '오답 다시 풀기', s: '틀린 문제를 시간 재지 말고 다시 풀기 → 해설로 정답 근거 확인 → 틀린 이유 표시(어휘·문법·근거 못 찾음·시간 부족) → P7은 근거 문장을 해석해서 적기' },
+  'rc.3': { g: '토익 RC', n: '3중 지문 시간 재기', s: '타이머 켜기(3중 지문 1세트 5분 목표) → 질문 5개를 먼저 읽고 어느 지문에서 찾을지 표시 → 지문끼리 겹치는 이름·날짜·숫자에 동그라미 → 채점 → 시간을 넘긴 세트는 어디서 막혔는지 적기', tip: '처음엔 5분을 넘겨도 괜찮아요. 걸린 시간을 기록해서 줄어드는지 보세요.' },
+  'rc.4': { g: '토익 RC', n: 'P6 4지문', s: '타이머 8분 → 지문을 처음부터 읽으며 빈칸에서 멈추기 → 채점 → 틀린 문제의 근거 문장 밑줄' },
+  'rc.20': { g: '토익 RC', n: 'P5 · P6 20분', s: 'P5 30문항 + P6 16문항을 20분 안에 풀기 → 채점 → 시간이 오래 걸린 문제 표시' },
+  'rc.p67': { g: '토익 RC', n: 'P6 · P7 실전', s: '타이머 켜기(P6 4지문 8분 → P7 문항당 1분) → 실전처럼 문제지에 표시 없이 풀기 → 채점 → 해설집으로 틀린 문제 근거 문장 확인 → 오답노트 정리', tip: 'P7에서 한 문제에 2분 넘게 막히면 찍고 넘어가는 연습도 해요.' },
+  'rc.only': { g: '토익 RC', n: '문제만 풀기 (P5)', s: 'U1–10의 ETS 고득점 실전 문제에서 30문항 골라 타이머 10분(문항당 20초) → 빈칸 앞뒤만 보고 품사·문법 판단 → 채점 → 틀린 문제만 해당 Unit 개념 찾아 읽기' },
+  'rc.vocab': { g: '토익 RC', n: '어휘 (U11)', s: '어휘 목록에서 뜻 가리고 아는 단어 체크 → 모르는 단어는 예문과 함께 읽기 → ETS 고득점 실전 문제 풀기(문항당 20초) → 채점 → 틀린 단어는 기출보카에서 같이 복습', tip: '단어 하나보다 함께 쓰이는 짝(예: comply with)으로 외워요.' },
+  'rc.etc': { g: '토익 RC', n: '그 밖의 RC', s: '개념 정리 → 문제 풀기 → 채점 → 오답 이유 적기' },
+  'vo.day': { g: '토익 보카 · 정리', n: '보카 Day', s: 'MP3 들으며 Day 단어 한 번 훑기 → 뜻 가리고 아는 단어 체크 → 모르는 단어만 3번 소리 내어 말하고 쓰기 → 전날 Day 뜻 가리고 테스트' },
+  'vo.real': { g: '토익 보카 · 정리', n: '보카 실전문제 (붙는 단계)', s: '실전문제 풀고 틀린 단어 표시' },
+  'wr': { g: '토익 보카 · 정리', n: '단어 · 오답 정리', s: '오늘 모르는 단어를 단어장에 정리(뜻·예문) → 틀린 문제를 오답노트에 정리(번호·유형·틀린 이유·근거 문장)' },
+  'mock.test': { g: '토익 모의고사', n: '모의고사 풀기', s: '실제 시험처럼 LC 45분 → RC 75분 쉬지 않고 이어서 → RC는 P5 10분, P6 10분, P7 단일 지문 20분, 이중·3중 지문 35분 이상으로 나누기(시간이 남지 않게 다지문을 천천히) → 문제지에는 밑줄·메모 등 표시하지 않기(소거법은 머릿속으로) → 모르는 문제는 바로 찍고 넘어가되 답은 꼭 마킹', tip: '공식 규정상 문제지에 표시하는 건 금지예요. 오전에, 표시 없이 푸는 연습을 해 두면 시험장에서 흔들리지 않아요.' },
+  'mock.review': { g: '토익 모의고사', n: '채점 · 오답', s: '채점하고 파트별 틀린 개수 기록 → 틀린 문제만 다시 듣기·다시 풀기 → 해설로 근거 확인 → 오답노트에 번호·유형·틀린 이유(개념·실수·시간) 적기', tip: '시간이 모자라면 응시자 정답률 75% 이상인데 틀린 문제부터 해요.' },
+  'boost.p7': { g: '토익 보강 (5시간 채우기)', n: 'P7 보강', s: '이중 · 3중 지문(176–200) 세트를 타이머 재고 풀기(세트당 5분) → 질문마다 근거가 어느 지문에 있는지 표시 → 채점 → 틀린 문제 근거 문장 해석해 적기', tip: '모의고사에서 P7 오답 대부분이 이중 · 3중 지문이었어요. 지문끼리 겹치는 이름 · 날짜 · 숫자를 먼저 찾아요.' },
+  'boost.lc': { g: '토익 보강 (5시간 채우기)', n: 'LC 보강', s: '시각 정보 세트(P3 62–70 · P4 95–100) 듣고 풀기 → 음원 전에 표를 보고 질문에 없는 항목 표시 → 채점 → 틀린 세트 받아쓰기 · 쉐도잉', tip: '시각 정보 문제는 표에 있는데 질문에 없는 항목이 답의 단서예요.' },
+  'boost.vo': { g: '토익 보강 (5시간 채우기)', n: '보카 복습', s: 'MP3로 지난 Day 훑기 → 체크해 둔 단어만 뜻 가리고 말하기 → 또 틀린 단어는 단어장에 표시' },
+  'light.review': { g: '토익 시험 전날', n: '오답노트', s: 'LC · RC 오답노트 훑어보기 → 틀린 이유만 다시 확인' },
+  'light.vo': { g: '토익 시험 전날', n: '보카', s: '체크한 단어만 빠르게 보기' },
+  'light.lc': { g: '토익 시험 전날', n: 'LC', s: '기출 LC 음원 한 세트 가볍게 듣기' },
+  'ts.basic': { g: '토스 단원', n: '소개 · 전략 · 기초', s: '시험 형식과 채점 기준 읽기 → 템플릿·기초 문장 소리 내어 읽기 → 따라 말하고 녹음해서 다시 듣기' },
+  'ts.type': { g: '토스 단원', n: '유형 익히기', s: '모범 답안 소리 내어 3번 읽기 → 템플릿에 내 말로 바꿔 넣어 보기 → 준비·답변 시간 맞춰 말하고 녹음 → 모범 답안과 비교' },
+  'ts.real': { g: '토스 단원', n: '실전 트레이닝 · 다시 녹음', s: '실제 준비·답변 시간대로 말하며 녹음 → 녹음 듣고 막힌 곳 표시 → 모범 답안 보고 고쳐서 다시 녹음' },
+  'ts.pattern': { g: '토스 단원', n: '만능패턴 · 부연 설명', s: '패턴 문장 소리 내어 3번 읽기 → 내 상황에 맞게 단어 바꿔 말해 보기 → 질문 5개에 패턴으로 답하고 녹음' },
+  'ts.pocket': { g: '토스 단원', n: '포켓북 (단원 칸)', s: '포켓북 만능문장 소리 내어 읽기 → 막히는 문장만 한 번 더' },
+  'gi': { g: '토스 기출 · 모의고사', n: 'ETS 기출 한 회', s: '온라인 실전테스트(시험과 같은 화면)로 11문항 응시하며 녹음 → 해설집 모범 답변과 비교 → 고득점 노하우에서 쓸 표현 표시 → 막힌 문항 고쳐서 다시 녹음', tip: 'ETS 기출은 실제 시험 문제예요. 아직 안 배운 Part도 일단 답해 보고 녹음해 두면 배운 뒤 비교할 수 있어요.' },
+  'tsm.test': { g: '토스 기출 · 모의고사', n: '실전 모의고사 한 회', s: '실제 준비·답변 시간대로 응시하며 녹음 → 모범 답안과 비교 → 막힌 문항 표시 → 고쳐서 다시 녹음' },
+  'tsm.script': { g: '토스 기출 · 모의고사', n: '모의고사 날 스크립트', s: '오늘 막힌 문항의 답변을 나만의 스크립트로 정리' },
+  'tsm.pocket': { g: '토스 기출 · 모의고사', n: '모의고사 날 포켓북', s: '템플릿 · 만능문장 보지 않고 말하기' },
+  'tsd.pocket': { g: '토스 날', n: '포켓북', s: 'Part별 템플릿 · 만능문장 소리 내어 읽기 → 보지 않고 말하기' },
+  'tsd.rec': { g: '토스 날', n: '녹음', s: '오늘 배운 유형 문제를 실제 시간에 맞춰 답하고 녹음 → 다시 듣고 고쳐서 재녹음' },
+  'boost.gi': { g: '토스 날', n: '기출 복습 (5시간 채우기)', s: '지난 기출 · 모의고사 녹음 다시 듣기 → 막힌 문항을 템플릿으로 고쳐 다시 녹음 → 고친 답변을 나만의 스크립트에 추가', tip: '점수는 막히지 않고 끝까지 말하는 데서 갈려요. 완벽한 문장보다 시간 안에 끝내는 연습이에요.' },
+  'weak.test': { g: '토스 시험 전날', n: '약한 회차 다시 풀기', s: '가장 막혔던 회차를 다시 응시하며 녹음 → 처음 녹음과 비교' },
+  'weak.gi': { g: '토스 시험 전날', n: '전날 기출 팁', s: '', tip: '시험 전날이라 실제 시험 시각(오후 3시 30분)에 맞춰 풀어 보면 좋아요.' },
+  'weak.pocket': { g: '토스 시험 전날', n: '포켓북', s: 'Part별 템플릿과 만능문장 소리 내어 읽기' },
+  'weak.script': { g: '토스 시험 전날', n: '스크립트', s: '나만의 답변 스크립트 최종 점검' },
+  'exam.first': { g: '시험 날', n: '토익 시험 날', s: '{이름} (LC → RC) → 신분증 · 수험표 · 연필 확인' },
+  'exam.rest': { g: '시험 날', n: '토익 시험 끝나고', s: '시험 끝나면 푹 쉬기 → 토스는 내일부터' },
+  'exam.last': { g: '시험 날', n: '토스 시험 날', s: '오전에 포켓북 만능문장 소리 내어 읽기 → 점심은 가볍게 → 신분증 · 수험표 챙기기 → {시각} {이름}' },
+}
+// 단원 팁 (순서 템플릿에 팁이 없을 때 단원에 맞춰 붙음)
 const LT = { U5: 'How는 뒤 단어(How long, How much, How about)까지 들어야 뜻이 정해져요.', U8: '요청·제안·평서문은 돌려 말하는 답이 많아요. 의미가 자연스럽게 이어지면 정답이에요.', U9: '주제·화자·장소는 처음 1~2문장에서 답이 나와요.', U10: '문제점·걱정거리는 But, Unfortunately 뒤에 집중해요.', U11: '요청·다음에 할 일은 대화 마지막 부분에서 답이 나와요.', U12: '의도 파악은 인용 문장의 앞뒤 흐름이 답이에요. 시각 정보는 표를 먼저 보고 질문에 없는 항목에 집중해요.', U13: '전화 메시지는 이름 → 전화한 목적 → 요청 순서로 들어요.', U14: "공지·회의는 '무엇이 바뀌는지'에 집중해요.", U15: '설명·소개는 소개 대상의 직업과 업적이 자주 나와요.', U16: '광고는 상품·할인·기간, 방송은 날씨·교통 정보가 자주 나와요.' }
 const RT = { U12: '문법 문제는 빈칸 문장 안에서, 시제는 앞 문장의 날짜·시점으로 판단해요.', U13: '어휘 문제는 빈칸 문장만 보지 말고 앞뒤 문장 흐름으로 판단해요.', U14: '앞뒤 관계를 먼저 정하고(원인·추가·반대·예시) 보기를 봐요.', U15: '빈칸 앞뒤 문장과 지시어(this, these, such)로 연결되는지 확인해요.', U16: '주제·목적은 첫 문단에 있어요.', U17: '질문의 키워드를 지문에서 찾아 그 주변을 읽어요.', U18: '보기 4개를 지문과 하나씩 대조해서 지워요.', U19: '지문에 직접 없는 답은 근거 문장 2개로 확인해요.', U20: '사전 뜻이 아니라 문맥 속 뜻으로 골라요.', U21: '인용된 메시지 앞뒤 흐름이 답이에요.', U22: '넣을 문장의 지시어·연결어가 단서예요.', U23: '이름·날짜·숫자처럼 두 지문에 같이 나오는 정보를 연결해요.' }
 const TT = { 'Part 1': '끊어 읽기와 강세를 연필로 표시하고 읽어요.', 'Part 2': '사진은 중심 인물 → 주변 → 느낌 순서로 말해요.', 'Part 3': '답 + 이유 한 문장 + 예시 순서로 말해요.', 'Part 4': '표에서 시간·장소·이름을 먼저 확인해요.', 'Part 5': '의견 → 이유 2개 → 예시 → 결론 순서로 말해요.' }
+for (const [k, tip] of Object.entries(LT)) TPL['tip.lc.' + k] = { g: 'LC 단원 팁', n: 'LC ' + k + ' 팁', s: '', tip }
+for (const [k, tip] of Object.entries(RT)) TPL['tip.rc.' + k] = { g: 'RC 단원 팁', n: 'RC ' + k + ' 팁', s: '', tip }
+for (const [k, tip] of Object.entries(TT)) TPL['tip.ts.' + k] = { g: '토스 Part 팁', n: '토스 ' + k + ' 팁', s: '', tip }
+export const TPL_GROUPS = [...new Set(Object.values(TPL).map((t) => t.g))]
+
+// 시간 배분 (분) — 템플릿 '시간'에서 고침
+export const MIN = { goal: 300, vo: 25, lc: 50, rc: 65, wr: 10, ts: 30, mock: 120, mockrev: 30, boostvo: 30, tsd: 150, tsdg: 120, gi: 60, tsdpocket: 45, tsdpocketg: 30, tsdrec: 45, tsdrecg: 30, tsm: 70, tsmscript: 50, tsmpocket: 50 }
+export const MIN_L = [
+  ['goal', '하루 목표 (12/1부터, 모자라면 보강으로 채움)'],
+  ['vo', '토익 · 보카'], ['lc', '토익 · LC'], ['rc', '토익 · RC'], ['wr', '토익 · 단어 · 오답 정리'], ['ts', '토익 날 토스'],
+  ['mock', '토익 모의고사'], ['mockrev', '토익 모의고사 채점 · 오답'], ['boostvo', '토익 보강 · 보카 복습 (2시간 넘게 남을 때)'],
+  ['tsd', '토스 날 · 토스 단원'], ['tsdpocket', '토스 날 · 포켓북'], ['tsdrec', '토스 날 · 녹음'],
+  ['tsdg', '기출 붙은 날 · 토스 단원'], ['gi', '기출 붙은 날 · 기출 한 회'], ['tsdpocketg', '기출 붙은 날 · 포켓북'], ['tsdrecg', '기출 붙은 날 · 녹음'],
+  ['tsm', '토스 모의고사 한 회'], ['tsmscript', '토스 모의고사 날 · 스크립트'], ['tsmpocket', '토스 모의고사 날 · 포켓북'],
+]
+// 'tpl' 레코드 목록 → { 템플릿 id: { st, tip }, min: {...} }
+export function tplMap(list = []) {
+  const o = { min: {} }
+  for (const r of list) { if (!r || r.deleted) continue; if (r.id === 'min') o.min = { ...(r.v || {}) }; else o[r.id] = r }
+  return o
+}
+export const tplOf = (id, U = {}) => { const b = TPL[id] || { s: '', tip: '' }, u = U[id] || {}; return { steps: Array.isArray(u.st) ? u.st : b.s ? split(b.s) : [], tip: u.tip != null ? u.tip : b.tip || '' } }
+export const minOf = (k, U = {}) => { const v = U.min?.[k]; return Number.isFinite(+v) && v !== '' && v != null ? Math.max(0, Math.round(+v)) : MIN[k] }
+
 const uid = (t) => (t.match(/U(\d+)/) || [])[0]
-const LM = (t) => {
-  const u = uid(t), n = u ? +u.slice(1) : 0
-  if (t.includes('오답')) return { s: '틀린 문제만 다시 듣고 답 고르기 → 스크립트에서 정답 근거 문장 찾기 → 틀린 이유 표시(못 들음·해석 실수·함정 보기) → 근거 문장 받아쓰기 → 음원 따라 말하기(쉐도잉) 3번' }
-  if (t.includes('기출문제집')) return { s: '음원 그대로 P3·P4만 실전처럼 풀기(문항마다 질문 먼저 읽기) → 채점 → 해설집 스크립트로 정답 근거 확인 → 틀린 문장 받아쓰기 → 쉐도잉 3번', tip: '기출문제집은 개념 설명이 없어요. 틀린 유형은 단기공략 해당 Unit을 찾아 다시 보면 돼요.' }
-  if (t.includes('문제만')) return { s: '개념 설명은 건너뛰고 ETS 고득점 실전 문제 바로 풀기 → 채점 → 틀린 문제만 그 Unit 개념 부분 찾아 읽기 → 틀린 문장 받아쓰기', tip: u && LT[u] }
-  if (t.includes('만점 빈출 표현')) return { s: '표현 소리 내어 읽기 → 음원 듣고 따라 말하기 → 뜻 가리고 말해 보기 → 모르는 표현은 단어장에 옮기기', tip: "외웠는지보다 '들으면 바로 뜻이 떠오르는지'가 기준이에요." }
-  if (t.includes('INTRO')) return { s: '파트 구성과 문제 수 확인 → 문제 푸는 순서(전략) 읽기 → 예제 음원 한 번 듣기' }
-  if (n >= 3 && n <= 8) return { s: '개념에서 질문 유형별로 자주 나오는 정답 패턴 읽기 → 예제 음원 듣기(질문 앞부분 2~3단어에 집중) → ETS 고득점 실전 문제 풀기: 보기마다 ○△× 표시하며 오답 지우기 → 채점 → 스크립트 보며 다시 듣기 → 틀린 문장 받아쓰기 → 쉐도잉 3번', tip: LT[u] }
-  if (n >= 9) return { s: '개념·전략 읽기 → ETS 고득점 실전 문제 풀기: 음원 전에 질문 3개를 먼저 읽고 키워드에 밑줄 → 들으면서 바로 답 표시(끝까지 기다리지 않기) → 채점 → 스크립트에서 정답 근거 문장 표시 → 근거 문장 받아쓰기 → 대화 하나 골라 쉐도잉', tip: LT[u] }
-  return { s: '개념·전략 읽기 → 문제 풀기 → 채점 → 스크립트 확인 → 받아쓰기' }
-}
-const RM = (t) => {
-  const u = uid(t), n = u ? +u.slice(1) : 0
-  if (t.includes('근거 연결')) return { s: '시간 제한 없이 다시 풀기 → 질문마다 근거가 몇 번째 지문, 몇째 줄인지 표시 → 두 지문 정보를 합쳐야 하는 연계 문제 따로 표시 → 내 답이 왜 틀렸는지 한 줄 적기(근거 잘못 찾음·한 지문만 봄·보기 함정)', tip: '연계 문제는 세트마다 1~2개예요. 한 지문에서 답이 애매하면 다른 지문의 조건(날짜·할인·인원·장소)을 확인해요.' }
-  if (t.includes('오답')) return { s: '틀린 문제를 시간 재지 말고 다시 풀기 → 해설로 정답 근거 확인 → 틀린 이유 표시(어휘·문법·근거 못 찾음·시간 부족) → P7은 근거 문장을 해석해서 적기' }
-  if (t.includes('3중')) return { s: '타이머 켜기(3중 지문 1세트 5분 목표) → 질문 5개를 먼저 읽고 어느 지문에서 찾을지 표시 → 지문끼리 겹치는 이름·날짜·숫자에 동그라미 → 채점 → 시간을 넘긴 세트는 어디서 막혔는지 적기', tip: '처음엔 5분을 넘겨도 괜찮아요. 걸린 시간을 기록해서 줄어드는지 보세요.' }
-  if (t.includes('4지문')) return { s: '타이머 8분 → 지문을 처음부터 읽으며 빈칸에서 멈추기 → 채점 → 틀린 문제의 근거 문장 밑줄' }
-  if (t.includes('20분')) return { s: 'P5 30문항 + P6 16문항을 20분 안에 풀기 → 채점 → 시간이 오래 걸린 문제 표시' }
-  if (t.includes('P6·P7')) return { s: '타이머 켜기(P6 4지문 8분 → P7 문항당 1분) → 실전처럼 문제지에 표시 없이 풀기 → 채점 → 해설집으로 틀린 문제 근거 문장 확인 → 오답노트 정리', tip: 'P7에서 한 문제에 2분 넘게 막히면 찍고 넘어가는 연습도 해요.' }
-  if (t.includes('문제만')) return { s: 'U1–10의 ETS 고득점 실전 문제에서 30문항 골라 타이머 10분(문항당 20초) → 빈칸 앞뒤만 보고 품사·문법 판단 → 채점 → 틀린 문제만 해당 Unit 개념 찾아 읽기' }
-  if (t.includes('어휘') && n === 11) return { s: '어휘 목록에서 뜻 가리고 아는 단어 체크 → 모르는 단어는 예문과 함께 읽기 → ETS 고득점 실전 문제 풀기(문항당 20초) → 채점 → 틀린 단어는 기출보카에서 같이 복습', tip: '단어 하나보다 함께 쓰이는 짝(예: comply with)으로 외워요.' }
-  if (t.includes('INTRO')) return { s: '파트 구성과 문제 수 확인 → 문제 푸는 순서(전략) 읽기 → 예제 한 세트 풀어 보기' }
-  if (n >= 12 && n <= 15) return { s: '개념 읽기 → ETS 고득점 실전 문제 풀기(지문당 2분): 지문을 처음부터 읽으며 빈칸에서 멈추기(빈칸 문장만 보지 않기) → 채점 → 정답 근거 문장 밑줄', tip: RT[u] }
-  if (n >= 16) return { s: '개념·전략 읽기 → ETS 고득점 실전 문제 풀기(문항당 1분): 질문을 먼저 읽고 유형 확인 → 지문에서 근거 문장 찾아 밑줄 + 문제 번호 적기 → 채점 → 틀린 문제는 근거 문장 해석해 보기', tip: RT[u] }
-  return { s: '개념 정리 → 문제 풀기 → 채점 → 오답 이유 적기' }
-}
-const TM = (t) => {
-  const pt = (t.match(/Part \d/) || [])[0]
-  if (t.startsWith('포켓북')) return { s: '포켓북 만능문장 소리 내어 읽기 → 막히는 문장만 한 번 더' }
-  if (isGi(t)) return GM(t)
-  if (/만능패턴|부연 설명/.test(t)) return { s: '패턴 문장 소리 내어 3번 읽기 → 내 상황에 맞게 단어 바꿔 말해 보기 → 질문 5개에 패턴으로 답하고 녹음', tip: TT[pt] }
-  if (/실전/.test(t)) return { s: '실제 준비·답변 시간대로 말하며 녹음 → 녹음 듣고 막힌 곳 표시 → 모범 답안 보고 고쳐서 다시 녹음', tip: TT[pt] }
-  if (/유형/.test(t)) return { s: '모범 답안 소리 내어 3번 읽기 → 템플릿에 내 말로 바꿔 넣어 보기 → 준비·답변 시간 맞춰 말하고 녹음 → 모범 답안과 비교', tip: TT[pt] }
-  return { s: '시험 형식과 채점 기준 읽기 → 템플릿·기초 문장 소리 내어 읽기 → 따라 말하고 녹음해서 다시 듣기', tip: TT[pt] }
-}
-// ETS 토익스피킹 기출문제집 한 회 (온라인 실전테스트 · 해설집)
 const isGi = (t) => /기출 TEST \d/.test(t)
-const GM = () => ({ s: '온라인 실전테스트(시험과 같은 화면)로 11문항 응시하며 녹음 → 해설집 모범 답변과 비교 → 고득점 노하우에서 쓸 표현 표시 → 막힌 문항 고쳐서 다시 녹음', tip: 'ETS 기출은 실제 시험 문제예요. 아직 안 배운 Part도 일단 답해 보고 녹음해 두면 배운 뒤 비교할 수 있어요.' })
-const VM = (v) => ({ s: 'MP3 들으며 Day 단어 한 번 훑기 → 뜻 가리고 아는 단어 체크 → 모르는 단어만 3번 소리 내어 말하고 쓰기 → 전날 Day 뜻 가리고 테스트' + (v.includes('실전') ? ' → 실전문제 풀고 틀린 단어 표시' : '') })
-const IT = (t, f) => t.split(' · ').filter(Boolean).map((h) => ({ h, ...f(h) }))
 // 단계는 ' → ' 로 나눔 (괄호 안 화살표는 나누지 않음)
 const split = (s) => { const out = []; let depth = 0, cur = ''; for (let i = 0; i < s.length; i++) { const c = s[i]; if (c === '(') depth++; if (c === ')') depth--; if (!depth && s.startsWith(' → ', i)) { out.push(cur); cur = ''; i += 2; continue } cur += c } out.push(cur); return out }
-// 일별 상세 계획: [{ label, min, items: [{ h, steps[], tip }] }] — 토익 시험 뒤는 토스 날
-function planOf(d, days) {
-  const out = [], add = (label, items, min = 0) => out.push({ label, min, items: items.map((o) => ({ h: o.h || '', steps: split(o.s), tip: o.tip || '' })) })
+// 단원 이름 → 템플릿 id (+ 단원 팁 id)
+function lcT(t) {
+  const u = uid(t), n = u ? +u.slice(1) : 0, tp = u && TPL['tip.lc.' + u] ? 'tip.lc.' + u : ''
+  if (t.includes('오답')) return ['lc.review']
+  if (t.includes('기출문제집')) return ['lc.gichul']
+  if (t.includes('문제만')) return ['lc.only', tp]
+  if (t.includes('만점 빈출 표현')) return ['lc.expr']
+  if (t.includes('INTRO')) return ['lc.intro']
+  if (n >= 3 && n <= 8) return ['lc.p2', tp]
+  if (n >= 9) return ['lc.p34', tp]
+  return ['lc.etc']
+}
+function rcT(t) {
+  const u = uid(t), n = u ? +u.slice(1) : 0, tp = u && TPL['tip.rc.' + u] ? 'tip.rc.' + u : ''
+  if (t.includes('근거 연결')) return ['rc.link']
+  if (t.includes('오답')) return ['rc.review']
+  if (t.includes('3중')) return ['rc.3']
+  if (t.includes('4지문')) return ['rc.4']
+  if (t.includes('20분')) return ['rc.20']
+  if (t.includes('P6·P7')) return ['rc.p67']
+  if (t.includes('문제만')) return ['rc.only']
+  if (t.includes('어휘') && n === 11) return ['rc.vocab']
+  if (t.includes('INTRO')) return ['rc.intro']
+  if (n >= 12 && n <= 15) return ['rc.p6', tp]
+  if (n >= 16) return ['rc.p7', tp]
+  return ['rc.etc']
+}
+function tsT(t) {
+  const pt = (t.match(/Part \d/) || [])[0], tp = pt ? 'tip.ts.' + pt : ''
+  if (t.startsWith('포켓북')) return ['ts.pocket']
+  if (isGi(t)) return ['gi']
+  if (/만능패턴|부연 설명/.test(t)) return ['ts.pattern', tp]
+  if (/실전/.test(t)) return ['ts.real', tp]
+  if (/유형/.test(t)) return ['ts.type', tp]
+  return ['ts.basic', tp]
+}
+// 일별 상세 계획: [{ label, min, items: [{ h, steps[], tip, t, tt }] }] — 토익 시험 뒤는 토스 날 · U: tplMap
+function planOf(d, days, U) {
+  const out = [], M = (k) => minOf(k, U)
+  const item = (h, id, tipId, sub) => { const a = tplOf(id, U), b = tipId ? tplOf(tipId, U) : null; let steps = a.steps; if (sub) steps = steps.map((x) => Object.entries(sub).reduce((s, [k, v]) => s.split(`{${k}}`).join(v), x).replace(/\s+/g, ' ').trim()); return { h: h || '', steps, tip: a.tip || b?.tip || '', t: id, tt: !a.tip && b?.tip ? tipId : '' } }
+  const add = (label, items, min = 0) => out.push({ label, min, items })
+  const IT = (t, f) => t.split(' · ').filter(Boolean).map((h) => { const [id, tp] = f(h); return item(h, id, tp) })
   const ex = examsOf(days), first = ex[0]?.k || '9999', last = ex[ex.length - 1]?.k
   const mx = (!d.edited && MORE[d.k.slice(5)]) || {}
   const lc = d.lc || '', rc = d.rc || '', vo = d.vo || '', ts = d.ts || '', note = isImp(d.et) ? clean(d.et) : d.note || ''
+  const alarm = () => { if (note) add('알림', [{ h: '', steps: [note], tip: '' }]) }
   if (d.ty === 'exam') {
     const [name, tm] = examParts(lc)
-    if (d.k !== last || ex.length === 1) { add('시험', [{ s: `${name} (LC → RC) → 신분증 · 수험표 · 연필 확인` }]); add('휴식', [{ s: '시험 끝나면 푹 쉬기 → 토스는 내일부터' }]) }
-    else add('시험', [{ s: `오전에 포켓북 만능문장 소리 내어 읽기 → 점심은 가볍게 → 신분증 · 수험표 챙기기 → ${tm ? tm + ' ' : ''}${name}` }])
+    if (d.k !== last || ex.length === 1) { add('시험', [item('', 'exam.first', '', { 이름: name, 시각: tm })]); add('휴식', [item('', 'exam.rest')]) }
+    else add('시험', [item('', 'exam.last', '', { 이름: name, 시각: tm })])
     return out
   }
   if (d.k > first) {
     if (d.ty === 'mock') {
-      for (const h of ts.split(' · ').filter(Boolean)) add('모의고사', [isGi(h) ? { h, ...GM() } : { h, s: '실제 준비·답변 시간대로 응시하며 녹음 → 모범 답안과 비교 → 막힌 문항 표시 → 고쳐서 다시 녹음' }], 70)
-      add('스크립트', [{ s: '오늘 막힌 문항의 답변을 나만의 스크립트로 정리' }], 50)
-      add('포켓북', [{ s: '템플릿 · 만능문장 보지 않고 말하기' }], 50)
+      for (const h of ts.split(' · ').filter(Boolean)) add('모의고사', [item(h, isGi(h) ? 'gi' : 'tsm.test')], M('tsm'))
+      add('스크립트', [item('', 'tsm.script')], M('tsmscript'))
+      add('포켓북', [item('', 'tsm.pocket')], M('tsmpocket'))
     } else if (ts.startsWith('약한 회차')) {
       const gi = ts.split(' · ').filter(isGi), g = gi.length > 0 // 기출 한 회가 붙으면: 40 · 40 · 25 · 15
-      add('모의고사', [{ h: '약한 회차 다시 풀기', s: '가장 막혔던 회차를 다시 응시하며 녹음 → 처음 녹음과 비교' }], g ? 40 : 60)
-      if (g) add('기출', gi.map((h) => ({ h, ...GM(), tip: '시험 전날이라 실제 시험 시각(오후 3시 30분)에 맞춰 풀어 보면 좋아요.' })), 40)
-      add('포켓북', [{ s: 'Part별 템플릿과 만능문장 소리 내어 읽기' }], g ? 25 : 40)
-      add('스크립트', [{ s: '나만의 답변 스크립트 최종 점검' }], g ? 15 : 20)
+      add('모의고사', [item('약한 회차 다시 풀기', 'weak.test')], g ? 40 : 60)
+      if (g) add('기출', gi.map((h) => { const o = item(h, 'gi'), w = tplOf('weak.gi', U).tip; return w ? { ...o, tip: w, tt: 'weak.gi' } : o }), 40)
+      add('포켓북', [item('', 'weak.pocket')], g ? 25 : 40)
+      add('스크립트', [item('', 'weak.script')], g ? 15 : 20)
     } else if (ts) {
       const all = ts.split(' · ').filter(Boolean), gi = all.filter(isGi), rest = all.filter((h) => !isGi(h)).join(' · ')
-      const g = gi.length > 0 // 기출 한 회가 붙은 날: 토스 120 · 기출 60 · 포켓북 30 · 녹음 30
-      if (rest) add('토스', IT(rest, TM), g ? 120 : 150)
-      if (g) add('기출', gi.map((h) => ({ h, ...GM() })), rest ? 60 : 180)
-      add('포켓북', [{ s: 'Part별 템플릿 · 만능문장 소리 내어 읽기 → 보지 않고 말하기' }], g ? 30 : 45)
-      add('녹음', [{ s: '오늘 배운 유형 문제를 실제 시간에 맞춰 답하고 녹음 → 다시 듣고 고쳐서 재녹음' }], g ? 30 : 45)
+      const g = gi.length > 0 // 기출 한 회가 붙은 날
+      if (rest) add('토스', IT(rest, tsT), g ? M('tsdg') : M('tsd'))
+      if (g) add('기출', gi.map((h) => item(h, 'gi')), rest ? M('gi') : M('gi') + M('tsdg'))
+      add('포켓북', [item('', 'tsd.pocket')], g ? M('tsdpocketg') : M('tsdpocket'))
+      add('녹음', [item('', 'tsd.rec')], g ? M('tsdrecg') : M('tsdrec'))
     }
-    if (note) add('알림', [{ s: note }])
-    return out
+    alarm(); return out
   }
-  if (lc === '오답노트 가볍게') { add('오답', [{ s: 'LC · RC 오답노트 훑어보기 → 틀린 이유만 다시 확인' }], 50); add('보카', [{ s: '체크한 단어만 빠르게 보기' }], 25); add('LC', [{ s: '기출 LC 음원 한 세트 가볍게 듣기' }], 25); if (ts) add('토스', [{ h: ts, ...TM(ts) }], 20); if (note) add('알림', [{ s: note }]); return out }
-  if (d.ty !== 'mock' && vo) add('보카', [{ h: vo, ...VM(vo) }], 25)
+  if (lc === '오답노트 가볍게') { add('오답', [item('', 'light.review')], 50); add('보카', [item('', 'light.vo')], 25); add('LC', [item('', 'light.lc')], 25); if (ts) add('토스', IT(ts, tsT), 20); alarm(); return out }
+  if (d.ty !== 'mock' && vo) { const o = item(vo, 'vo.day'); if (vo.includes('실전')) o.steps = [...o.steps, ...tplOf('vo.real', U).steps]; add('보카', [o], M('vo')) }
   if (d.ty === 'mock') {
-    add('모의고사', [{ h: lc.replace(/ LC$/, ''), s: '실제 시험처럼 LC 45분 → RC 75분 쉬지 않고 이어서 → RC는 P5 10분, P6 10분, P7 단일 지문 20분, 이중·3중 지문 35분 이상으로 나누기(시간이 남지 않게 다지문을 천천히) → 문제지에는 밑줄·메모 등 표시하지 않기(소거법은 머릿속으로) → 모르는 문제는 바로 찍고 넘어가되 답은 꼭 마킹', tip: '공식 규정상 문제지에 표시하는 건 금지예요. 오전에, 표시 없이 푸는 연습을 해 두면 시험장에서 흔들리지 않아요.' }], 120)
-    add('채점 · 오답', [{ s: '채점하고 파트별 틀린 개수 기록 → 틀린 문제만 다시 듣기·다시 풀기 → 해설로 근거 확인 → 오답노트에 번호·유형·틀린 이유(개념·실수·시간) 적기', tip: '시간이 모자라면 응시자 정답률 75% 이상인데 틀린 문제부터 해요.' }], 30)
+    add('모의고사', [item(lc.replace(/ LC$/, ''), 'mock.test')], M('mock'))
+    add('채점 · 오답', [item('', 'mock.review')], M('mockrev'))
   } else {
-    if (lc) add('LC', IT(lc, LM), 50 + (mx.lc || 0))
-    if (rc) add('RC', IT(rc, RM), 65 + (mx.rc || 0))
-    if (lc || rc) add('단어 · 오답', [{ s: '오늘 모르는 단어를 단어장에 정리(뜻·예문) → 틀린 문제를 오답노트에 정리(번호·유형·틀린 이유·근거 문장)' }], 10)
+    if (lc) add('LC', IT(lc, lcT), M('lc') + (mx.lc || 0))
+    if (rc) add('RC', IT(rc, rcT), M('rc') + (mx.rc || 0))
+    if (lc || rc) add('단어 · 오답', [item('', 'wr')], M('wr'))
   }
-  if (ts) add('토스', IT(ts, TM), 30 + (mx.ts || 0))
-  if (note) add('알림', [{ s: note }])
-  return out
+  if (ts) add('토스', IT(ts, tsT), M('ts') + (mx.ts || 0))
+  alarm(); return out
 }
 // 상세 계획 한 줄의 내용 ↔ 글 (고치기 화면): '# 제목' 은 새 묶음, '팁 …' 은 팁, 빈 줄은 묶음 나눔, 나머지는 순서
 export const itemsToText = (items = []) => items.map((o) => [o.h && '# ' + o.h, ...(o.steps || []), o.tip && '팁 ' + o.tip].filter(Boolean).join('\n')).join('\n\n')
@@ -202,26 +280,31 @@ export function textToItems(text) {
 }
 export const detailTotal = (rows) => rows.reduce((a, r) => a + (r.min || 0), 0)
 
-// 12/1부터 하루 5시간: 모자란 시간을 약점 보강으로 채움 (시험 · 시험 전날 · 쉬는 날은 그대로)
-export const GOAL = { from: '12-01', min: 300 }
+// 12/1부터 하루 목표 시간: 모자란 시간을 보강으로 채움 (시험 · 시험 전날 · 쉬는 날은 그대로)
+export const GOAL = { from: '12-01' }
 const r5 = (n) => Math.round(n / 5) * 5
-const row = (label, s, min, tip) => ({ label, min, items: [{ h: '', steps: split(s), tip: tip || '' }] })
-export function detailOf(d, days) {
-  if (Array.isArray(d.detail)) return d.detail // 사용자가 직접 고친 상세 계획
-  const out = planOf(d, days), have = detailTotal(out), gap = GOAL.min - have
+export function detailOf(d, days, U = {}) {
+  if (Array.isArray(d.detail)) return d.detail // 사용자가 그날만 직접 고친 상세 계획
+  const out = planOf(d, days, U), have = detailTotal(out), gap = minOf('goal', U) - have
   const light = d.lc === '오답노트 가볍게' || String(d.ts || '').startsWith('약한 회차')
   if (d.ty === 'exam' || light || !have || gap <= 0 || d.k.slice(5) < GOAL.from || d.k.slice(0, 4) !== YEAR) return out
-  const first = examsOf(days)[0]?.k || '9999', add = []
-  if (d.k > first) add.push(row('기출 복습', '지난 기출 · 모의고사 녹음 다시 듣기 → 막힌 문항을 템플릿으로 고쳐 다시 녹음 → 고친 답변을 나만의 스크립트에 추가', gap, '점수는 막히지 않고 끝까지 말하는 데서 갈려요. 완벽한 문장보다 시간 안에 끝내는 연습이에요.'))
+  const first = examsOf(days)[0]?.k || '9999', add = [], row = (label, id, min) => ({ label, min, items: [{ h: '', ...tplOf(id, U), t: id, tt: '' }] })
+  if (d.k > first) add.push(row('기출 복습', 'boost.gi', gap))
   else {
-    let g = gap
-    if (g >= 120) { add.push(row('보카 복습', 'MP3로 지난 Day 훑기 → 체크해 둔 단어만 뜻 가리고 말하기 → 또 틀린 단어는 단어장에 표시', 30)); g -= 30 }
+    let g = gap; const bv = minOf('boostvo', U)
+    if (bv && g >= bv * 4) { add.push(row('보카 복습', 'boost.vo', bv)); g -= bv }
     const rc = r5(g * 0.55)
-    add.push(row('P7 보강', '이중 · 3중 지문(176–200) 세트를 타이머 재고 풀기(세트당 5분) → 질문마다 근거가 어느 지문에 있는지 표시 → 채점 → 틀린 문제 근거 문장 해석해 적기', rc, '모의고사에서 P7 오답 대부분이 이중 · 3중 지문이었어요. 지문끼리 겹치는 이름 · 날짜 · 숫자를 먼저 찾아요.'))
-    add.push(row('LC 보강', '시각 정보 세트(P3 62–70 · P4 95–100) 듣고 풀기 → 음원 전에 표를 보고 질문에 없는 항목 표시 → 채점 → 틀린 세트 받아쓰기 · 쉐도잉', g - rc, '시각 정보 문제는 표에 있는데 질문에 없는 항목이 답의 단서예요.'))
+    add.push(row('P7 보강', 'boost.p7', rc))
+    add.push(row('LC 보강', 'boost.lc', g - rc))
   }
   const i = out.findIndex((r) => r.label === '알림')
   return i < 0 ? [...out, ...add] : [...out.slice(0, i), ...add, ...out.slice(i)]
+}
+// 템플릿을 쓰는 날 (고치기 화면에 보여 줌)
+export function tplUse(days, U = {}) {
+  const m = {}
+  for (const d of days) for (const r of detailOf(d, days, U)) for (const o of r.items) for (const id of [o.t, o.tt]) if (id) (m[id] = m[id] || new Set()).add(d.k)
+  return Object.fromEntries(Object.entries(m).map(([k, v]) => [k, [...v].sort()]))
 }
 
 // 모의고사 기록: 점수가 범위면 낮은 쪽으로 계산

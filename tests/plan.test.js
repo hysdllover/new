@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mergeDays, detailOf, itemsToText, textToItems, detailTotal, itemsOf, examsOf, studyDays, mockTotal, lowNum, noPages } from '../src/lib/plan.js'
+import { mergeDays, detailOf, itemsToText, textToItems, tplMap, tplUse, detailTotal, itemsOf, examsOf, studyDays, mockTotal, lowNum, noPages } from '../src/lib/plan.js'
 
 test('진도표: 기본 표 · 시험 · 하루 시간 배분', () => {
   const D = mergeDays([])
@@ -60,4 +60,17 @@ test('상세 계획 직접 고치기: 덮어씀 · 글 ↔ 내용', () => {
   assert.deepEqual(textToItems('1. 하나\n2) 둘\n팁: 조심'), [{ h: '', steps: ['하나', '둘'], tip: '조심' }])
   const R = mergeDays([{ id: '2026-12-02', detail: null }])
   assert.equal(detailTotal(detailOf(R.find((x) => x.k === '2026-12-02'), R)), 300) // 되돌리면 자동 계획
+})
+
+test('템플릿: 한 번 고치면 쓰는 날이 모두 바뀜 · 시간 배분', () => {
+  const D = mergeDays([]), day = (k) => D.find((d) => d.k === k)
+  const U = tplMap([{ id: 'lc.p34', st: ['개념 읽기', '문제 풀기'], tip: '' }, { id: 'tip.lc.U14', tip: '바뀌는 것' }, { id: 'min', v: { lc: 40, goal: 280 } }])
+  const r = detailOf(day('2026-12-02'), D, U), lcRow = r.find((x) => x.label === 'LC')
+  assert.equal(lcRow.min, 40 + 50) // 옮겨 온 50분은 그대로 더함
+  const u14 = lcRow.items.find((o) => o.h.startsWith('U14'))
+  assert.deepEqual(u14.steps, ['개념 읽기', '문제 풀기']); assert.equal(u14.tip, '바뀌는 것')
+  assert.equal(detailTotal(r), 280) // 하루 목표를 바꾸면 보강이 맞춰짐
+  const use = tplUse(D, U)
+  assert.ok(use['lc.p34'].includes('2026-12-02')); assert.ok(use['gi'].length >= 10); assert.ok(use['exam.last'].includes('2026-12-27'))
+  assert.equal(detailOf(day('2026-12-27'), D)[0].items[0].steps.at(-1), '오후 3시 30분 토익스피킹 시험')
 })

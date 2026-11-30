@@ -2,8 +2,9 @@
 import { useState } from 'react'
 import { openSheet, toast } from './toast.js'
 import { Field, Seg, Icon, Toggle, confirmSheet } from './ui.jsx'
-import { days, saveDay, resetDay, saveDetail, resetDetail, saveMock, deleteMock } from '../lib/data.js'
-import { BASE, clean, isImp, lowNum, detailOf, itemsToText, textToItems } from '../lib/plan.js'
+import { days, tplNow, saveDay, resetDay, saveDetail, resetDetail, saveMock, deleteMock } from '../lib/data.js'
+import { BASE, TPL, clean, isImp, lowNum, detailOf, itemsToText, textToItems } from '../lib/plan.js'
+import { openTpl, openTemplates } from './templates.jsx'
 import { find } from '../store/store.js'
 import { today, dur } from '../lib/date.js'
 
@@ -25,7 +26,7 @@ function EditDay({ k, tab, close }) {
 // 상세 계획: 줄마다 이름 · 분 · 내용(한 줄에 한 단계, '# 제목' · '팁 …')
 function DetailForm({ k, close }) {
   const all = days(), cur = all.find((d) => d.k === k) || { k }, custom = Array.isArray(cur.detail)
-  const [rows, setRows] = useState(() => detailOf(cur, all).map((r) => ({ label: r.label, min: r.min ? String(r.min) : '', text: itemsToText(r.items) })))
+  const [rows, setRows] = useState(() => detailOf(cur, all, tplNow()).map((r) => ({ label: r.label, min: r.min ? String(r.min) : '', text: itemsToText(r.items), t: [...new Set(r.items.flatMap((o) => [o.t, o.tt]).filter(Boolean))] })))
   const upd = (i, f) => (e) => setRows(rows.map((r, j) => (j === i ? { ...r, [f]: e.target.value } : r)))
   const move = (i, d) => { const n = [...rows], j = i + d; if (j < 0 || j >= n.length) return; [n[i], n[j]] = [n[j], n[i]]; setRows(n) }
   const total = rows.reduce((a, r) => a + (Math.max(0, Math.round(+r.min) || 0)), 0)
@@ -44,11 +45,12 @@ function DetailForm({ k, close }) {
             <button type="button" className="icon-btn" onClick={() => move(i, 1)} aria-label="아래로" disabled={i === rows.length - 1}><Icon name="down" size={15} /></button>
             <button type="button" className="icon-btn" onClick={() => setRows(rows.filter((_, j) => j !== i))} aria-label="이 줄 지우기"><Icon name="trash" size={15} /></button>
           </div>
+          {!custom && r.t?.length > 0 && <div className="dt-tpl">{r.t.map((id) => <button key={id} type="button" className="btn sm" onClick={() => openTpl(id)}>템플릿 · {TPL[id]?.n}</button>)}</div>}
           <textarea className="input dt-ta" rows={Math.min(10, Math.max(3, r.text.split('\n').length + 1))} value={r.text} onChange={upd(i, 'text')} placeholder={'한 줄에 한 단계\n# 단원 이름 (새 묶음)\n팁 기억할 것'} />
         </div>
       ))}
       <button type="button" className="btn" onClick={() => setRows([...rows, { label: '', min: '', text: '' }])}><Icon name="plus" size={15} /> 줄 추가</button>
-      <div className="tiny soft">한 줄에 한 단계예요. '# '로 시작하면 단원 이름, '팁 '으로 시작하면 팁, 빈 줄은 묶음을 나눠요. 합계 {total ? dur(total) : '0분'}</div>
+      <div className="tiny soft">여기서 고치면 이날만 바뀌어요. 여러 날에 같이 쓰는 순서는 <button type="button" className="link" onClick={openTemplates}>템플릿</button>에서 고치면 한 번에 바뀌어요. 한 줄에 한 단계, '# '로 시작하면 단원 이름, '팁 '으로 시작하면 팁, 빈 줄은 묶음을 나눠요. 합계 {total ? dur(total) : '0분'}</div>
       <div className="row end">
         {custom && <button type="button" className="btn" onClick={() => confirmSheet('자동으로', `${md(k)} 상세 계획을 진도 칸에 맞춘 자동 계획으로 되돌릴까요?`, () => { resetDetail(k); close(); toast('자동 계획으로 돌렸어요') }, '되돌리기', false)}>자동으로</button>}
         <span className="grow" />
