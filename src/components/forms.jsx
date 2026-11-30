@@ -2,15 +2,61 @@
 import { useState } from 'react'
 import { openSheet, toast } from './toast.js'
 import { Field, Seg, Icon, Toggle, confirmSheet } from './ui.jsx'
-import { days, saveDay, resetDay, saveMock, deleteMock } from '../lib/data.js'
-import { BASE, clean, isImp, lowNum } from '../lib/plan.js'
+import { days, saveDay, resetDay, saveDetail, resetDetail, saveMock, deleteMock } from '../lib/data.js'
+import { BASE, clean, isImp, lowNum, detailOf, itemsToText, textToItems } from '../lib/plan.js'
 import { find } from '../store/store.js'
-import { today } from '../lib/date.js'
+import { today, dur } from '../lib/date.js'
 
 const md = (k) => `${+k.slice(5, 7)}/${+k.slice(8)}`
 
-/* ── 날 고치기 ── */
-export const openDay = (k) => openSheet((close) => <DayForm k={k} close={close} />, { title: `${md(k)} 고치기` })
+/* ── 날 고치기: 상세 계획 · 진도 칸 ── */
+export const openDay = (k, tab = 'detail') => openSheet((close) => <EditDay k={k} tab={tab} close={close} />, { title: `${md(k)} 고치기` })
+function EditDay({ k, tab, close }) {
+  const [t, setT] = useState(tab)
+  return (
+    <>
+      <Seg small value={t} onChange={setT} options={[['detail', '상세 계획'], ['day', '진도 칸']]} />
+      <div style={{ height: 12 }} />
+      {t === 'detail' ? <DetailForm k={k} close={close} /> : <DayForm k={k} close={close} />}
+    </>
+  )
+}
+
+// 상세 계획: 줄마다 이름 · 분 · 내용(한 줄에 한 단계, '# 제목' · '팁 …')
+function DetailForm({ k, close }) {
+  const all = days(), cur = all.find((d) => d.k === k) || { k }, custom = Array.isArray(cur.detail)
+  const [rows, setRows] = useState(() => detailOf(cur, all).map((r) => ({ label: r.label, min: r.min ? String(r.min) : '', text: itemsToText(r.items) })))
+  const upd = (i, f) => (e) => setRows(rows.map((r, j) => (j === i ? { ...r, [f]: e.target.value } : r)))
+  const move = (i, d) => { const n = [...rows], j = i + d; if (j < 0 || j >= n.length) return; [n[i], n[j]] = [n[j], n[i]]; setRows(n) }
+  const total = rows.reduce((a, r) => a + (Math.max(0, Math.round(+r.min) || 0)), 0)
+  const save = () => {
+    const out = rows.map((r) => ({ label: r.label.trim(), min: Math.max(0, Math.round(+r.min) || 0), items: textToItems(r.text) })).filter((r) => r.label || r.items.length)
+    saveDetail(k, out); close(); toast('상세 계획을 고쳤어요')
+  }
+  return (
+    <form className="form" noValidate onSubmit={(e) => { e.preventDefault(); save() }}>
+      {rows.map((r, i) => (
+        <div key={i} className="dt-row">
+          <div className="dt-top">
+            <input className="input" value={r.label} onChange={upd(i, 'label')} placeholder="이름 (예: LC)" aria-label="이름" />
+            <input className="input num dt-min" type="number" inputMode="numeric" min="0" step="5" value={r.min} onChange={upd(i, 'min')} placeholder="분" aria-label="분" />
+            <button type="button" className="icon-btn" onClick={() => move(i, -1)} aria-label="위로" disabled={!i}><Icon name="up" size={15} /></button>
+            <button type="button" className="icon-btn" onClick={() => move(i, 1)} aria-label="아래로" disabled={i === rows.length - 1}><Icon name="down" size={15} /></button>
+            <button type="button" className="icon-btn" onClick={() => setRows(rows.filter((_, j) => j !== i))} aria-label="이 줄 지우기"><Icon name="trash" size={15} /></button>
+          </div>
+          <textarea className="input dt-ta" rows={Math.min(10, Math.max(3, r.text.split('\n').length + 1))} value={r.text} onChange={upd(i, 'text')} placeholder={'한 줄에 한 단계\n# 단원 이름 (새 묶음)\n팁 기억할 것'} />
+        </div>
+      ))}
+      <button type="button" className="btn" onClick={() => setRows([...rows, { label: '', min: '', text: '' }])}><Icon name="plus" size={15} /> 줄 추가</button>
+      <div className="tiny soft">한 줄에 한 단계예요. '# '로 시작하면 단원 이름, '팁 '으로 시작하면 팁, 빈 줄은 묶음을 나눠요. 합계 {total ? dur(total) : '0분'}</div>
+      <div className="row end">
+        {custom && <button type="button" className="btn" onClick={() => confirmSheet('자동으로', `${md(k)} 상세 계획을 진도 칸에 맞춘 자동 계획으로 되돌릴까요?`, () => { resetDetail(k); close(); toast('자동 계획으로 돌렸어요') }, '되돌리기', false)}>자동으로</button>}
+        <span className="grow" />
+        <button className="btn primary">저장</button>
+      </div>
+    </form>
+  )
+}
 function DayForm({ k, close }) {
   const cur = days().find((d) => d.k === k) || { k }, base = BASE.find((d) => d.k === k)
   const [v, setV] = useState({ ty: cur.ty || '', lc: cur.lc || '', rc: cur.rc || '', vo: cur.vo || '', ts: cur.ts || '', et: clean(cur.et), imp: isImp(cur.et), note: cur.note || '' })
@@ -32,12 +78,12 @@ function DayForm({ k, close }) {
           {ta('ts', '토스', '예: Part 3 유형 익히기 (p.85–96)')}
           <Field label="기타"><input className="input" value={v.et} onChange={set('et')} placeholder="예: 단어 정리 및 오답" /></Field>
           <Toggle label="기타를 알림으로" hint="색을 넣어 눈에 띄게 · 상세 계획에 알림 줄" checked={v.imp} onChange={(imp) => setV({ ...v, imp })} />
-          <Field label="따로 붙는 알림"><input className="input" value={v.note} onChange={set('note')} placeholder="예: 정기접수 마감 오전 10시" /></Field>
+          <Field label="따로 붙는 알림"><input className="input" value={v.note} onChange={set('note')} placeholder="예: 수험표 챙기기" /></Field>
         </>
       )}
-      <div className="tiny soft">비운 칸은 그날 없어요. 상세 계획(순서 · 시간 · 팁)은 적은 단원에 맞춰 자동으로 바뀌어요.</div>
+      <div className="tiny soft">비운 칸은 그날 없어요. 상세 계획은 적은 단원에 맞춰 자동으로 바뀌어요 (상세 계획을 직접 고친 날은 그대로 둬요).</div>
       <div className="row end">
-        {find('plan', k) && base && <button type="button" className="btn" onClick={() => confirmSheet('원래대로', `${md(k)}을 처음 진도표대로 되돌릴까요?`, () => { resetDay(k); close(); toast('원래대로 돌렸어요') }, '되돌리기', false)}>원래대로</button>}
+        {cur.edited && base && <button type="button" className="btn" onClick={() => confirmSheet('원래대로', `${md(k)}을 처음 진도표대로 되돌릴까요?`, () => { resetDay(k); close(); toast('원래대로 돌렸어요') }, '되돌리기', false)}>원래대로</button>}
         <span className="grow" />
         <button className="btn primary">저장</button>
       </div>

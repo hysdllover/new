@@ -32,11 +32,11 @@ function DayCard({ d, days, done, t0, hit }) {
   return (
     <section id={'p-' + d.k} className={cls}>
       <div className="pd-h">
-        <b className="num">{+d.k.slice(5, 7)}/{+d.k.slice(8)}<small>{WD[parseYmd(d.k).getDay()]}{d.ty === 'mock' ? ' · 모의고사' : ''}{d.k === t0 ? ' · 오늘' : ''}{d.edited ? ' · 고침' : ''}</small></b>
+        <b className="num">{+d.k.slice(5, 7)}/{+d.k.slice(8)}<small>{WD[parseYmd(d.k).getDay()]}{d.ty === 'mock' ? ' · 모의고사' : ''}{d.k === t0 ? ' · 오늘' : ''}{d.edited || d.detail ? ' · 고침' : ''}</small></b>
         {tot > 0 && <span className="pd-tot">총 {dur(tot)}</span>}
         <span className="grow" />
         {canCheck && <Check on={done} onClick={() => toggleDay(d.k)} label={done ? '끝냄 취소' : '이 날 끝냄'} />}
-        <button className="icon-btn" onClick={() => openDay(d.k)} aria-label="이 날 고치기"><Icon name="edit" size={16} /></button>
+        <button className="icon-btn" onClick={() => openDay(d.k)} aria-label="상세 계획 고치기"><Icon name="edit" size={16} /></button>
       </div>
       {rows.length ? <PlanDetail rows={rows} /> : <div className="empty">쉬는 날이에요</div>}
     </section>

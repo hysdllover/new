@@ -19,8 +19,11 @@ export function toggleDay(k, { quiet } = {}) {
 
 // 날 고치기: 바뀐 칸만 저장 · '원래대로'는 고친 기록을 지움
 export function saveDay(k, fields) { put('plan', { id: k, ...fields, gone: false }) }
-export function resetDay(k) { if (find('plan', k)) remove('plan', k) }
+export function resetDay(k) { const r = find('plan', k); if (!r) return; if (Array.isArray(r.detail)) put('plan', { id: k, lc: null, rc: null, vo: null, ts: null, et: null, ty: null, note: null }); else remove('plan', k) } // 고친 상세 계획은 남김
 export function removeDay(k) { put('plan', { id: k, gone: true }) }
+// 상세 계획 직접 고치기: [{ label, min, items: [{ h, steps[], tip }] }] — 진도 칸과 따로 저장 · '자동으로'는 규칙대로 다시
+export function saveDetail(k, rows) { put('plan', { id: k, detail: rows, gone: false }) }
+export function resetDetail(k) { const r = find('plan', k); if (r) put('plan', { id: k, detail: null }) }
 
 // 모의고사 기록
 export function useMocks() { const m = useColl('mocks'); return useMemo(() => [...m].sort((a, b) => a.d.localeCompare(b.d)), [m]) }
