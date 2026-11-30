@@ -25,5 +25,5 @@
 - 위젯은 Scriptable: 사용자는 `src/lib/scriptable.js` 의 로더만 붙여 넣고, 본체 `src/widget/core.js`(일반 JS 파일)는 앱과 함께 배포되어 자동으로 받음
 - 새 위젯 형태를 넣으면 `WIDGET_KINDS`(scriptable.js) · 본체 KIND 표 · 설정 미리보기(`src/views/WidgetPreview.jsx` 의 `PREVIEW_KINDS`)를 함께 — `tests/core.test.js` 가 검사
 - `npm test` (node --test), `npm run build`, `npm run audit`
-- 진도의 원본은 이 앱 (아티팩트 '토익 · 토스 진도 달력'은 더 이상 쓰지 않음): 기본 표 `ROWS`(plan.js) 위에 앱에서 고친 날(`plan` 컬렉션, id = 날짜)을 덮어씀. 기본 표를 고칠 때 `tests/plan.test.js` 의 하루 시간 합계도 맞추기. 상세 계획은 규칙(`detailOf`)으로 만들고, 사용자가 고친 날은 `plan` 레코드의 `detail` 이 그대로 쓰임 · 12/1부터 하루 5시간(`GOAL`)
+- 진도의 원본은 이 앱 (아티팩트 '토익 · 토스 진도 달력'은 더 이상 쓰지 않음): 기본 표 `ROWS`(plan.js) 위에 앱에서 고친 날(`plan` 컬렉션, id = 날짜)을 덮어씀. 기본 표를 고칠 때 `tests/plan.test.js` 의 하루 시간 합계도 맞추기. 상세 계획은 템플릿(`TPL` · 시간 `MIN`, 사용자 수정은 `tpl` 컬렉션)으로 만들고, 하루만 고친 날은 `plan` 레코드의 `detail` 이 그대로 쓰임 · 12/1부터 하루 목표(`MIN.goal`)만큼 보강으로 채움
 - 예전 스터디 대시보드는 `backup/study-dashboard-v1` 브랜치에 보관

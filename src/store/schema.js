@@ -2,9 +2,10 @@
 // plan: 앱에서 고친 날 { id: 'YYYY-MM-DD', lc, rc, vo, ts, et, ty, note, gone } — 기본 표(src/lib/plan.js) 위에 덮어씀
 // checks: 날마다 끝냄 { id: 'YYYY-MM-DD', done }
 // mocks: 모의고사 기록 { d, b, lc, rc, tot, lw, rw, lwn, rwn, time, p: [P1..P7 정답률], a: [분석] }
+// tpl: 상세 계획 템플릿 고침 { id: 템플릿 id, st: [단계], tip } · { id: 'min', v: { 시간 키: 분 } }
 // settings: { id: 'main', ... } · live: 동기화 · 백업 표시 (기기별)
 // exams · scores · tasks · materials · sessions · days: 예전 앱 데이터 (쓰지 않지만 동기화 · 백업에서 지우지 않게 남김)
-export const COLL_NAMES = ['plan', 'checks', 'mocks', 'settings', 'live', 'exams', 'scores', 'tasks', 'materials', 'sessions', 'days']
+export const COLL_NAMES = ['plan', 'checks', 'mocks', 'tpl', 'settings', 'live', 'exams', 'scores', 'tasks', 'materials', 'sessions', 'days']
 export const emptyState = () => Object.fromEntries(COLL_NAMES.map((c) => [c, {}]))
 
 export const PALETTE = ['#4a5a78', '#7a8660', '#a99bc4', '#c9a0a8', '#8a9bb5', '#b5a47a', '#7fa3a0', '#8c8c86']

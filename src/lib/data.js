@@ -1,11 +1,17 @@
 // 진도 달력 데이터: 기본 표(plan.js) + 앱에서 고친 날('plan') · 날마다 끝냄('checks') · 모의고사 기록('mocks')
 import { useMemo } from 'react'
 import { useColl, list, put, find, remove, batch, recordChanges, undoChanges, getState, replaceColl, deviceId } from '../store/store.js'
-import { mergeDays, MOCKS, YEAR } from './plan.js'
+import { mergeDays, MOCKS, YEAR, tplMap } from './plan.js'
 import { toast } from '../components/toast.js'
 
 export const days = () => mergeDays(list('plan')) // 지운 날은 plan 레코드(gone: true)로 남음
 export function useDays() { const over = useColl('plan'); return useMemo(() => mergeDays(over), [over]) }
+// 상세 계획 템플릿 (고친 것만 저장 · 여러 기기 동기화)
+export const tplNow = () => tplMap(list('tpl'))
+export function useTpl() { const t = useColl('tpl'); return useMemo(() => tplMap(t), [t]) }
+export const saveTpl = (id, st, tip) => put('tpl', { id, st, tip })
+export const resetTpl = (id) => { if (find('tpl', id)) remove('tpl', id) }
+export const saveMin = (v) => put('tpl', { id: 'min', v })
 export function useChecks() { const c = useColl('checks'); return useMemo(() => Object.fromEntries(c.filter((x) => x.done).map((x) => [x.id, true])), [c]) }
 export const isDone = (k) => !!find('checks', k)?.done
 
