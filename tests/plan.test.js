@@ -27,8 +27,9 @@ test('진도표: 기본 표 · 시험 · 하루 시간 배분', () => {
   assert.ok(D.filter((d) => /기출 TEST/.test(d.ts)).flatMap((d) => d.ts.match(/TEST \d+/g)).length === 12)
   assert.ok(detailOf(D.find((d) => d.k === '2026-12-25'), D)[0].items[0].tip.includes('ETS'))
   assert.equal(examsOf(D)[1].name, '토익스피킹')
-  assert.equal(tot('2026-11-23'), 150)
+  assert.equal(tot('2026-11-23'), 175)
   assert.equal(tot('2026-11-28'), 0) // 쉬는 날
+  assert.deepEqual(detailOf(D.find((d) => d.k === '2026-12-01'), D).map((r) => [r.label, r.min]).slice(0, 3), [['보카', 25], ['모의고사', 120], ['채점 · 오답', 30]]) // 11/30 못 한 Day 17–18
   assert.ok(D.filter((d) => d.ty === 'mock' && d.k < '2026-12-13').every((d) => !d.ts)) // 토익 모의고사 날은 토스 없음
   assert.deepEqual(['2026-12-02', '2026-12-04'].map((k) => detailOf(D.find((d) => d.k === k), D).find((r) => r.label === '토스').min), [100, 85])
   assert.equal(tot('2026-11-29'), 150) // 12/1 전은 그대로
@@ -39,7 +40,7 @@ test('진도표: 기본 표 · 시험 · 하루 시간 배분', () => {
 test('진도표: 앱에서 고친 날이 덮어씀 · 지운 날 · 새 날', () => {
   const D = mergeDays([{ id: '2026-11-30', lc: 'U9 (p.68–73)', note: '' }, { id: '2026-12-02', gone: true }, { id: '2026-12-28', ts: '복습', ty: '' }])
   const d = D.find((x) => x.k === '2026-11-30')
-  assert.equal(d.lc, 'U9 (p.68–73)'); assert.ok(d.edited); assert.equal(d.vo, 'Day 15–18') // 안 고친 칸은 그대로
+  assert.equal(d.lc, 'U9 (p.68–73)'); assert.ok(d.edited); assert.equal(d.vo, 'Day 15–16') // 안 고친 칸은 그대로
   assert.ok(!itemsOf(d).some(([l]) => l === '알림'))
   assert.ok(!D.some((x) => x.k === '2026-12-02'))
   assert.equal(D[D.length - 1].k, '2026-12-28')
