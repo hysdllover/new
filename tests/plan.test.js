@@ -32,7 +32,7 @@ test('진도표: 기본 표 · 시험 · 하루 시간 배분', () => {
   assert.deepEqual(detailOf(D.find((d) => d.k === '2026-12-02'), D).map((r) => [r.label, r.min]).slice(0, 3), [['보카', 25], ['모의고사', 120], ['채점 · 오답', 30]]) // 12/2 기출 · 12/1 교재로 맞바꿈
   assert.ok(D.filter((d) => d.ty === 'mock' && d.k < '2026-12-13').every((d) => !d.ts)) // 토익 모의고사 날은 토스 없음
   assert.equal(detailOf(D.find((d) => d.k === '2026-12-01'), D).find((r) => r.label === '토스').min, 100) // Part 3 당겨 옴
-  assert.ok(!detailOf(D.find((d) => d.k === '2026-12-03'), D).some((r) => r.label === '토스'))
+  assert.equal(detailOf(D.find((d) => d.k === '2026-12-03'), D).find((r) => r.label === '토스').min, 30) // Part 2 실전 트레이닝
   assert.equal(tot('2026-11-29'), 150) // 12/1 전은 그대로
   assert.deepEqual(detailOf(D.find((d) => d.k === '2026-12-07'), D).map((r) => r.label), ['모의고사', '채점 · 오답', '보카 복습', 'P7 보강', 'LC 보강', '알림'])
   assert.ok(!studyDays(D).some((d) => d.k === '2026-11-28'))
