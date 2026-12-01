@@ -29,9 +29,9 @@ test('진도표: 기본 표 · 시험 · 하루 시간 배분', () => {
   assert.equal(examsOf(D)[1].name, '토익스피킹')
   assert.equal(tot('2026-11-23'), 175)
   assert.equal(tot('2026-11-28'), 0) // 쉬는 날
-  assert.deepEqual(detailOf(D.find((d) => d.k === '2026-12-01'), D).map((r) => [r.label, r.min]).slice(0, 3), [['보카', 25], ['모의고사', 120], ['채점 · 오답', 30]]) // 11/30 못 한 Day 17–18
+  assert.deepEqual(detailOf(D.find((d) => d.k === '2026-12-02'), D).map((r) => [r.label, r.min]).slice(0, 3), [['보카', 25], ['모의고사', 120], ['채점 · 오답', 30]]) // 12/2 기출 · 12/1 교재로 맞바꿈
   assert.ok(D.filter((d) => d.ty === 'mock' && d.k < '2026-12-13').every((d) => !d.ts)) // 토익 모의고사 날은 토스 없음
-  assert.deepEqual(['2026-12-02', '2026-12-04'].map((k) => detailOf(D.find((d) => d.k === k), D).find((r) => r.label === '토스').min), [100, 85])
+  assert.deepEqual(['2026-12-01', '2026-12-04'].map((k) => detailOf(D.find((d) => d.k === k), D).find((r) => r.label === '토스').min), [100, 85])
   assert.equal(tot('2026-11-29'), 150) // 12/1 전은 그대로
   assert.deepEqual(detailOf(D.find((d) => d.k === '2026-12-07'), D).map((r) => r.label), ['모의고사', '채점 · 오답', '보카 복습', 'P7 보강', 'LC 보강', '알림'])
   assert.ok(!studyDays(D).some((d) => d.k === '2026-11-28'))
@@ -68,12 +68,12 @@ test('상세 계획 직접 고치기: 덮어씀 · 글 ↔ 내용', () => {
 test('템플릿: 한 번 고치면 쓰는 날이 모두 바뀜 · 시간 배분', () => {
   const D = mergeDays([]), day = (k) => D.find((d) => d.k === k)
   const U = tplMap([{ id: 'lc.p34', st: ['개념 읽기', '문제 풀기'], tip: '' }, { id: 'tip.lc.U14', tip: '바뀌는 것' }, { id: 'min', v: { lc: 40, goal: 280 } }])
-  const r = detailOf(day('2026-12-02'), D, U), lcRow = r.find((x) => x.label === 'LC')
+  const r = detailOf(day('2026-12-01'), D, U), lcRow = r.find((x) => x.label === 'LC')
   assert.equal(lcRow.min, 40 + 50) // 옮겨 온 50분은 그대로 더함
   const u14 = lcRow.items.find((o) => o.h.startsWith('U14'))
   assert.deepEqual(u14.steps, ['개념 읽기', '문제 풀기']); assert.equal(u14.tip, '바뀌는 것')
   assert.equal(detailTotal(detailOf(day('2026-12-06'), D, U)), 280) // 하루 목표를 바꾸면 보강이 맞춰짐
   const use = tplUse(D, U)
-  assert.ok(use['lc.p34'].includes('2026-12-02')); assert.ok(use['gi'].length >= 10); assert.ok(use['exam.last'].includes('2026-12-27'))
+  assert.ok(use['lc.p34'].includes('2026-12-01')); assert.ok(use['gi'].length >= 10); assert.ok(use['exam.last'].includes('2026-12-27'))
   assert.equal(detailOf(day('2026-12-27'), D)[0].items[0].steps.at(-1), '오후 3시 30분 토익스피킹 시험')
 })
