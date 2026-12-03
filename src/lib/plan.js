@@ -76,6 +76,12 @@ export function mergeDays(over = []) {
 export const isImp = (s) => String(s || '').startsWith('!')
 export const clean = (s) => String(s || '').replace(/^!/, '')
 export const noPages = (s) => clean(s).replace(/\s*\(p\.[^)]*\)/g, '')
+// 달력 · 위젯용 짧은 글: 해커스 단원은 'DAY 번호'만 ('해커스 DAY 09 · 10 · 기출 2회 오답 정리')
+export function shortText(s) {
+  const parts = noPages(s).split(' · '), out = []; let hk = null
+  for (const x of parts) { const m = x.match(/^해커스 DAY (\d+)/); if (m) { if (hk) hk.push(m[1]); else { hk = [m[1]]; out.push(hk) } } else { hk = null; out.push(x) } }
+  return out.map((x) => (Array.isArray(x) ? '해커스 DAY ' + x.join(' · ') : x)).join(' · ')
+}
 // 달력 칸에 쓰는 줄: [라벨, 내용, 알림?]
 export function itemsOf(d) {
   if (d.ty === 'exam') return [['시험', d.lc, false]]
