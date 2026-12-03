@@ -25,6 +25,8 @@ test('진도표: 기본 표 · 시험 · 하루 시간 배분', () => {
   assert.ok(D.filter((d) => /기출 TEST/.test(d.ts)).flatMap((d) => d.ts.match(/TEST \d+/g)).length === 12)
   assert.ok(rows('2026-12-25')[0].items[0].tip.includes('ETS'))
   assert.equal(examsOf(D)[1].name, '토익스피킹')
+  const hk = (k) => rows(k).flatMap((r) => r.items).filter((o) => o.t.startsWith('hk.')).map((o) => o.t)
+  assert.deepEqual(['2026-12-04', '2026-12-06', '2026-12-07', '2026-12-09'].map(hk), [['hk.lc'], ['hk.p7'], ['hk.multi', 'hk.p7'], ['hk.p6', 'hk.p6', 'hk.p6']]) // 해커스 800+ 약점 보강
   assert.ok(!studyDays(D).some((d) => d.k === '2026-11-28'))
 })
 
