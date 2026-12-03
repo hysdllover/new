@@ -61,8 +61,8 @@ function Day({ d, done, t0 }) {
         {tag && <span className="cal-tag">{tag}</span>}
         {d.ty !== 'exam' && it.length > 0 && <Check on={done} onClick={() => toggleDay(d.k)} label={done ? '끝냄 취소' : '이 날 끝냄'} />}
       </div>
-      {d.ty === 'exam' ? <ExamBig lc={d.lc} />
-        : it.map(([l, t, imp], i) => <div key={i} className={'cal-i' + (imp ? ' imp' : '')}><em className={'a-' + AREA_C[l]}>{l}</em><span>{shortText(t)}</span></div>)}
+      {d.ty === 'exam' && <ExamBig lc={d.lc} />}
+      {(d.ty === 'exam' ? it.slice(1) : it).map(([l, t, imp], i) => <div key={i} className={'cal-i' + (imp ? ' imp' : '')}><em className={'a-' + AREA_C[l]}>{l}</em><span>{shortText(t)}</span></div>)}
     </div>
   )
 }
