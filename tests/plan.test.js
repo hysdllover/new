@@ -9,11 +9,11 @@ test('진도표: 기본 표 · 시험 · 하루 시간 배분', () => {
   const tot = (k) => detailTotal(detailOf(D.find((d) => d.k === k), D)), rows = (k) => detailOf(D.find((d) => d.k === k), D)
   // 규칙: 12/1부터 하루 4시간 (한 만큼만 적은 날 · 시험 전날 · 시험은 예외), 토익 모의고사 날 · 12/6~12/12 토스 없음
   for (const d of D.filter((x) => x.k >= '2026-12-01' && x.ty !== 'exam')) assert.ok(tot(d.k) <= 240, d.k)
-  for (const k of ['2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06', '2026-12-10', '2026-12-14', '2026-12-15', '2026-12-19', '2026-12-25']) assert.equal(tot(k), 240, k)
+  for (const k of ['2026-12-04', '2026-12-05', '2026-12-06', '2026-12-10', '2026-12-14', '2026-12-15', '2026-12-19', '2026-12-25']) assert.equal(tot(k), 240, k)
   assert.ok(D.filter((d) => d.ty === 'mock' && d.k < '2026-12-13').every((d) => !d.ts))
   assert.ok(D.filter((d) => d.k >= '2026-12-06' && d.k <= '2026-12-12').every((d) => !d.ts))
   // 한 만큼만 적은 날 · 시험 전날 · 쉬는 날
-  assert.equal(tot('2026-11-30'), 25); assert.equal(tot('2026-12-01'), 25); assert.equal(tot('2026-12-02'), 85)
+  assert.equal(tot('2026-11-30'), 25); assert.equal(tot('2026-12-01'), 25); assert.equal(tot('2026-12-02'), 85); assert.equal(tot('2026-12-03'), 150) // 한 대로
   assert.equal(tot('2026-12-12'), 100); assert.equal(tot('2026-12-26'), 120); assert.equal(tot('2026-11-28'), 0); assert.equal(tot('2026-11-29'), 150)
   // 지금 계획
   assert.ok(D.filter((d) => d.k >= '2026-12-03' && d.k <= '2026-12-12').every((d) => !d.ts)) // 토스는 토익 시험 끝나고부터
@@ -31,7 +31,7 @@ test('진도표: 기본 표 · 시험 · 하루 시간 배분', () => {
   assert.deepEqual(units('rc'), ['U13', 'U14', 'U15', 'U18', 'U19', 'U21', 'U22', 'U23'])
   assert.ok(!D.some((d) => /해커스/.test(d.lc + d.rc)))
   // 보강 · 다시 풀기는 해커스 800+ 단원으로 (12/3~12/11)
-  const bo = D.filter((d) => d.k >= '2026-12-03' && d.k <= '2026-12-11').flatMap((d) => rows(d.k)).filter((r) => /보강|다시 풀기/.test(r.label))
+  const bo = D.filter((d) => d.k >= '2026-12-04' && d.k <= '2026-12-11').flatMap((d) => rows(d.k)).filter((r) => /보강|다시 풀기/.test(r.label))
   assert.ok(bo.length >= 9 && bo.every((r) => /보강$/.test(r.label) && r.items.every((o) => o.t.startsWith('hk.') && o.h.startsWith('해커스'))))
   assert.ok(!studyDays(D).some((d) => d.k === '2026-11-28'))
 })
@@ -55,14 +55,14 @@ test('모의고사: 범위 점수는 낮은 쪽 · 총점 자동', () => {
 
 test('상세 계획 직접 고치기: 덮어씀 · 글 ↔ 내용', () => {
   const rows = [{ label: 'LC', min: 40, items: [{ h: 'U12 (p.86–92)', steps: ['개념 읽기', '문제 풀기 → 채점'], tip: '앞뒤 흐름' }, { h: '', steps: ['받아쓰기'], tip: '' }] }]
-  const D = mergeDays([{ id: '2026-12-03', detail: rows }])
-  const d = D.find((x) => x.k === '2026-12-03')
+  const D = mergeDays([{ id: '2026-12-04', detail: rows }])
+  const d = D.find((x) => x.k === '2026-12-04')
   assert.ok(!d.edited) // 진도 칸은 그대로
   assert.deepEqual(detailOf(d, D), rows)
   assert.deepEqual(textToItems(itemsToText(rows[0].items)), rows[0].items)
   assert.deepEqual(textToItems('1. 하나\n2) 둘\n팁: 조심'), [{ h: '', steps: ['하나', '둘'], tip: '조심' }])
-  const R = mergeDays([{ id: '2026-12-03', detail: null }])
-  assert.equal(detailTotal(detailOf(R.find((x) => x.k === '2026-12-03'), R)), 240) // 되돌리면 자동 계획
+  const R = mergeDays([{ id: '2026-12-04', detail: null }])
+  assert.equal(detailTotal(detailOf(R.find((x) => x.k === '2026-12-04'), R)), 240) // 되돌리면 자동 계획
 })
 
 test('템플릿: 한 번 고치면 쓰는 날이 모두 바뀜 · 시간 배분', () => {
