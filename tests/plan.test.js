@@ -25,8 +25,13 @@ test('진도표: 기본 표 · 시험 · 하루 시간 배분', () => {
   assert.ok(D.filter((d) => /기출 TEST/.test(d.ts)).flatMap((d) => d.ts.match(/TEST \d+/g)).length === 12)
   assert.ok(rows('2026-12-25')[0].items[0].tip.includes('ETS'))
   assert.equal(examsOf(D)[1].name, '토익스피킹')
-  const hk = (k) => rows(k).flatMap((r) => r.items).filter((o) => o.t.startsWith('hk.')).map((o) => o.t)
-  assert.deepEqual(['2026-12-04', '2026-12-06', '2026-12-07', '2026-12-09'].map(hk), [['hk.lc'], ['hk.p7'], ['hk.multi', 'hk.p7'], ['hk.p6', 'hk.p6', 'hk.p6']]) // 해커스 800+ 약점 보강
+  // 해커스 800+ 진도 (12/3~): 단기공략으로 한 LC DAY 05 · 12 · 13 · 16, RC DAY 10 은 빼고, LC 01 · 02 · RC 01~07 은 강한 파트라 뺌
+  const hkDays = (f) => D.filter((d) => d.k >= '2026-12-03').flatMap((d) => String(d[f] || '').split(' · ').filter((x) => x.startsWith('해커스')).map((x) => x.match(/DAY (\d+)/)[1]))
+  assert.deepEqual(hkDays('lc').sort(), ['03', '04', '06', '07', '08', '09', '10', '11', '14', '15', '17', '18', '19', '20'])
+  assert.deepEqual(hkDays('rc').sort(), ['08', '09', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20'])
+  const tpls = rows('2026-12-07').concat(rows('2026-12-09')).flatMap((r) => r.items).map((o) => o.t)
+  for (const t of ['hk.lc2', 'hk.p7', 'hk.multi', 'hk.p5']) assert.ok(tpls.includes(t), t)
+  assert.ok(rows('2026-12-03').flatMap((r) => r.items).some((o) => o.t === 'hk.p6'))
   assert.ok(!studyDays(D).some((d) => d.k === '2026-11-28'))
 })
 
@@ -60,14 +65,14 @@ test('상세 계획 직접 고치기: 덮어씀 · 글 ↔ 내용', () => {
 
 test('템플릿: 한 번 고치면 쓰는 날이 모두 바뀜 · 시간 배분', () => {
   const D = mergeDays([]), day = (k) => D.find((d) => d.k === k)
-  const U = tplMap([{ id: 'lc.p34', st: ['개념 읽기', '문제 풀기'], tip: '' }, { id: 'tip.lc.U14', tip: '바뀌는 것' }, { id: 'min', v: { lc: 40, goal: 280 } }])
+  const U = tplMap([{ id: 'lc.p34', st: ['개념 읽기', '문제 풀기'], tip: '' }, { id: 'tip.lc.U13', tip: '바뀌는 것' }, { id: 'min', v: { lc: 40, goal: 280 } }])
   const r = detailOf(day('2026-12-06'), D, U), lcRow = r.find((x) => x.label === 'LC')
   assert.equal(lcRow.min, 40 + 25) // 옮겨 온 25분은 그대로 더함
-  const r3 = detailOf(day('2026-12-03'), D, U)
-  const u14 = r3.find((x) => x.label === 'LC').items.find((o) => o.h.startsWith('U14'))
+  const r3 = detailOf(day('2026-12-02'), D, U)
+  const u14 = r3.find((x) => x.label === 'LC').items.find((o) => o.h.startsWith('U13'))
   assert.deepEqual(u14.steps, ['개념 읽기', '문제 풀기']); assert.equal(u14.tip, '바뀌는 것')
   assert.equal(detailTotal(detailOf(day('2026-12-06'), D, U)), 280) // 하루 목표를 바꾸면 보강이 맞춰짐
   const use = tplUse(D, U)
-  assert.ok(use['lc.p34'].includes('2026-12-03')); assert.ok(use['gi'].length >= 10); assert.ok(use['exam.last'].includes('2026-12-27'))
+  assert.ok(use['lc.p34'].includes('2026-12-02')); assert.ok(use['hk.lc'].includes('2026-12-03')); assert.ok(use['gi'].length >= 10); assert.ok(use['exam.last'].includes('2026-12-27'))
   assert.equal(detailOf(day('2026-12-27'), D)[0].items[0].steps.at(-1), '오후 3시 30분 토익스피킹 시험')
 })
