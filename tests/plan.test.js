@@ -19,7 +19,7 @@ test('진도표: 기본 표 · 시험 · 하루 시간 배분', () => {
   assert.ok(D.filter((d) => d.k >= '2026-12-03' && d.k <= '2026-12-12').every((d) => !d.ts)) // 토스는 토익 시험 끝나고부터
   assert.deepEqual(rows('2026-12-13').map((r) => [r.label, r.min]), [['시험', 0], ['휴식', 0], ['토스', 60]]) // 시험 끝나고 Part 3 기초
   assert.deepEqual(D.filter((d) => /^기출문제집 \d회 LC$/.test(d.lc) && d.k > '2026-12-02').map((d) => d.k), ['2026-12-05', '2026-12-08', '2026-12-10']) // 2~4회만
-  assert.deepEqual(rows('2026-12-05').map((r) => [r.label, r.min]), [['모의고사', 120], ['채점 · 오답', 60], ['다시 풀기', 60], ['알림', 0]])
+  assert.deepEqual(rows('2026-12-05').map((r) => [r.label, r.min]), [['모의고사', 120], ['채점 · 오답', 60], ['RC 보강', 60], ['알림', 0]])
   assert.deepEqual(rows('2026-12-14').map((r) => [r.label, r.min]), [['토스', 120], ['기출', 60], ['포켓북', 30], ['녹음', 30]])
   assert.ok(rows('2026-12-26').some((r) => r.label === '기출'))
   assert.ok(D.filter((d) => /기출 TEST/.test(d.ts)).flatMap((d) => d.ts.match(/TEST \d+/g)).length === 12)
@@ -30,6 +30,9 @@ test('진도표: 기본 표 · 시험 · 하루 시간 배분', () => {
   assert.deepEqual(units('lc'), ['U10', 'U14', 'U15', 'U16'])
   assert.deepEqual(units('rc'), ['U13', 'U14', 'U15', 'U18', 'U19', 'U21', 'U22', 'U23'])
   assert.ok(!D.some((d) => /해커스/.test(d.lc + d.rc)))
+  // 보강 · 다시 풀기는 해커스 800+ 단원으로 (12/3~12/11)
+  const bo = D.filter((d) => d.k >= '2026-12-03' && d.k <= '2026-12-11').flatMap((d) => rows(d.k)).filter((r) => /보강|다시 풀기/.test(r.label))
+  assert.ok(bo.length >= 9 && bo.every((r) => /보강$/.test(r.label) && r.items.every((o) => o.t.startsWith('hk.') && o.h.startsWith('해커스'))))
   assert.ok(!studyDays(D).some((d) => d.k === '2026-11-28'))
 })
 
