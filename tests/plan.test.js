@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mergeDays, detailOf, itemsToText, textToItems, tplMap, tplUse, detailTotal, itemsOf, examsOf, studyDays, mockTotal, lowNum, noPages } from '../src/lib/plan.js'
+import { shortText, mergeDays, detailOf, itemsToText, textToItems, tplMap, tplUse, detailTotal, itemsOf, examsOf, studyDays, mockTotal, lowNum, noPages } from '../src/lib/plan.js'
 
 test('진도표: 기본 표 · 시험 · 하루 시간 배분', () => {
   const D = mergeDays([])
@@ -42,6 +42,7 @@ test('진도표: 앱에서 고친 날이 덮어씀 · 지운 날 · 새 날', ()
   assert.ok(!itemsOf(d).some(([l]) => l === '알림'))
   assert.ok(!D.some((x) => x.k === '2026-12-02'))
   assert.equal(D[D.length - 1].k, '2026-12-28')
+  assert.equal(shortText('해커스 DAY 19 방송 및 보도 (p.124) · 해커스 DAY 20 광고 · 기출 2회 LC 오답 정리'), '해커스 DAY 19 · 20 · 기출 2회 LC 오답 정리')
   assert.equal(noPages('U9 주제 (p.68–73) · U10 (p.74–79)'), 'U9 주제 · U10')
 })
 
