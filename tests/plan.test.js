@@ -25,12 +25,11 @@ test('진도표: 기본 표 · 시험 · 하루 시간 배분', () => {
   assert.ok(D.filter((d) => /기출 TEST/.test(d.ts)).flatMap((d) => d.ts.match(/TEST \d+/g)).length === 12)
   assert.ok(rows('2026-12-25')[0].items[0].tip.includes('ETS'))
   assert.equal(examsOf(D)[1].name, '토익스피킹')
-  // 해커스 800+: 꼭 할 단원만 (모의고사 약점 — LC P2 평서문 · P3 · P4, RC P6 · P7 추론 · 다중 지문)
-  const hkDays = (f) => D.filter((d) => d.k >= '2026-12-03').flatMap((d) => String(d[f] || '').split(' · ').filter((x) => x.startsWith('해커스')).map((x) => x.match(/DAY (\d+)/)[1]))
-  assert.deepEqual(hkDays('lc').sort(), ['08', '10', '11', '15'])
-  assert.deepEqual(hkDays('rc').sort(), ['11', '12', '14', '15', '20'])
-  const tpls = D.filter((d) => d.k >= '2026-12-03' && d.k <= '2026-12-12').flatMap((d) => rows(d.k)).flatMap((r) => r.items).map((o) => o.t)
-  for (const t of ['hk.lc2', 'hk.lc', 'hk.p6', 'hk.p7', 'hk.multi']) assert.ok(tpls.includes(t), t)
+  // 단기공략 꼭 할 단원만 (모의고사 약점: LC P3 · P4, RC P6 · P7 추론 · 다지문), 해커스는 안 씀
+  const units = (f) => D.filter((d) => d.k >= '2026-12-03').flatMap((d) => (String(d[f] || '').match(/\bU\d+/g) || []))
+  assert.deepEqual(units('lc'), ['U10', 'U14', 'U15', 'U16'])
+  assert.deepEqual(units('rc'), ['U13', 'U14', 'U15', 'U18', 'U19', 'U21', 'U22', 'U23'])
+  assert.ok(!D.some((d) => /해커스/.test(d.lc + d.rc)))
   assert.ok(!studyDays(D).some((d) => d.k === '2026-11-28'))
 })
 
@@ -73,6 +72,6 @@ test('템플릿: 한 번 고치면 쓰는 날이 모두 바뀜 · 시간 배분'
   assert.deepEqual(u14.steps, ['개념 읽기', '문제 풀기']); assert.equal(u14.tip, '바뀌는 것')
   assert.equal(detailTotal(detailOf(day('2026-12-06'), D, U)), 280) // 하루 목표를 바꾸면 보강이 맞춰짐
   const use = tplUse(D, U)
-  assert.ok(use['lc.p34'].includes('2026-12-02')); assert.ok(use['hk.lc'].includes('2026-12-03')); assert.ok(use['gi'].length >= 10); assert.ok(use['exam.last'].includes('2026-12-27'))
+  assert.ok(use['lc.p34'].includes('2026-12-02')); assert.ok(use['lc.p34'].includes('2026-12-04')); assert.ok(use['gi'].length >= 10); assert.ok(use['exam.last'].includes('2026-12-27'))
   assert.equal(detailOf(day('2026-12-27'), D)[0].items[0].steps.at(-1), '오후 3시 30분 토익스피킹 시험')
 })
