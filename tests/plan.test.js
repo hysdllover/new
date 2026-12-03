@@ -16,8 +16,8 @@ test('진도표: 기본 표 · 시험 · 하루 시간 배분', () => {
   assert.equal(tot('2026-11-30'), 25); assert.equal(tot('2026-12-01'), 25); assert.equal(tot('2026-12-02'), 85)
   assert.equal(tot('2026-12-12'), 100); assert.equal(tot('2026-12-26'), 120); assert.equal(tot('2026-11-28'), 0); assert.equal(tot('2026-11-29'), 150)
   // 지금 계획
-  assert.equal(rows('2026-12-03').find((r) => r.label === '토스').min, 90) // Part 2 실전 · Part 3
-  assert.equal(rows('2026-12-04').find((r) => r.label === '토스').min, 30) // 포켓북 템플릿
+  assert.ok(D.filter((d) => d.k >= '2026-12-03' && d.k <= '2026-12-12').every((d) => !d.ts)) // 토스는 토익 시험 끝나고부터
+  assert.deepEqual(rows('2026-12-13').map((r) => [r.label, r.min]), [['시험', 0], ['휴식', 0], ['토스', 60]]) // 시험 끝나고 Part 2 실전 · 포켓북 템플릿
   assert.deepEqual(D.filter((d) => /^기출문제집 \d회 LC$/.test(d.lc) && d.k > '2026-12-02').map((d) => d.k), ['2026-12-05', '2026-12-08', '2026-12-10']) // 2~4회만
   assert.deepEqual(rows('2026-12-05').map((r) => [r.label, r.min]), [['모의고사', 120], ['채점 · 오답', 60], ['다시 풀기', 60], ['알림', 0]])
   assert.deepEqual(rows('2026-12-14').map((r) => [r.label, r.min]), [['토스', 120], ['기출', 60], ['포켓북', 30], ['녹음', 30]])
