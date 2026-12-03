@@ -17,7 +17,7 @@ test('진도표: 기본 표 · 시험 · 하루 시간 배분', () => {
   assert.equal(tot('2026-12-12'), 100); assert.equal(tot('2026-12-26'), 120); assert.equal(tot('2026-11-28'), 0); assert.equal(tot('2026-11-29'), 150)
   // 지금 계획
   assert.ok(D.filter((d) => d.k >= '2026-12-03' && d.k <= '2026-12-12').every((d) => !d.ts)) // 토스는 토익 시험 끝나고부터
-  assert.deepEqual(rows('2026-12-13').map((r) => [r.label, r.min]), [['시험', 0], ['휴식', 0], ['토스', 60]]) // 시험 끝나고 Part 2 실전 · 포켓북 템플릿
+  assert.deepEqual(rows('2026-12-13').map((r) => [r.label, r.min]), [['시험', 0], ['휴식', 0], ['토스', 60]]) // 시험 끝나고 Part 3 기초
   assert.deepEqual(D.filter((d) => /^기출문제집 \d회 LC$/.test(d.lc) && d.k > '2026-12-02').map((d) => d.k), ['2026-12-05', '2026-12-08', '2026-12-10']) // 2~4회만
   assert.deepEqual(rows('2026-12-05').map((r) => [r.label, r.min]), [['모의고사', 120], ['채점 · 오답', 60], ['다시 풀기', 60], ['알림', 0]])
   assert.deepEqual(rows('2026-12-14').map((r) => [r.label, r.min]), [['토스', 120], ['기출', 60], ['포켓북', 30], ['녹음', 30]])
@@ -25,13 +25,12 @@ test('진도표: 기본 표 · 시험 · 하루 시간 배분', () => {
   assert.ok(D.filter((d) => /기출 TEST/.test(d.ts)).flatMap((d) => d.ts.match(/TEST \d+/g)).length === 12)
   assert.ok(rows('2026-12-25')[0].items[0].tip.includes('ETS'))
   assert.equal(examsOf(D)[1].name, '토익스피킹')
-  // 해커스 800+ 진도 (12/3~): 단기공략으로 한 LC DAY 05 · 12 · 13 · 16, RC DAY 10 은 빼고, LC 01 · 02 · RC 01~07 은 강한 파트라 뺌
+  // 해커스 800+: 꼭 할 단원만 (모의고사 약점 — LC P2 평서문 · P3 · P4, RC P6 · P7 추론 · 다중 지문)
   const hkDays = (f) => D.filter((d) => d.k >= '2026-12-03').flatMap((d) => String(d[f] || '').split(' · ').filter((x) => x.startsWith('해커스')).map((x) => x.match(/DAY (\d+)/)[1]))
-  assert.deepEqual(hkDays('lc').sort(), ['03', '04', '06', '07', '08', '09', '10', '11', '14', '15', '17', '18', '19', '20'])
-  assert.deepEqual(hkDays('rc').sort(), ['08', '09', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20'])
-  const tpls = rows('2026-12-07').concat(rows('2026-12-09')).flatMap((r) => r.items).map((o) => o.t)
-  for (const t of ['hk.lc2', 'hk.p7', 'hk.multi', 'hk.p5']) assert.ok(tpls.includes(t), t)
-  assert.ok(rows('2026-12-03').flatMap((r) => r.items).some((o) => o.t === 'hk.p6'))
+  assert.deepEqual(hkDays('lc').sort(), ['08', '10', '11', '15'])
+  assert.deepEqual(hkDays('rc').sort(), ['11', '12', '14', '15', '20'])
+  const tpls = D.filter((d) => d.k >= '2026-12-03' && d.k <= '2026-12-12').flatMap((d) => rows(d.k)).flatMap((r) => r.items).map((o) => o.t)
+  for (const t of ['hk.lc2', 'hk.lc', 'hk.p6', 'hk.p7', 'hk.multi']) assert.ok(tpls.includes(t), t)
   assert.ok(!studyDays(D).some((d) => d.k === '2026-11-28'))
 })
 
@@ -68,7 +67,7 @@ test('템플릿: 한 번 고치면 쓰는 날이 모두 바뀜 · 시간 배분'
   const D = mergeDays([]), day = (k) => D.find((d) => d.k === k)
   const U = tplMap([{ id: 'lc.p34', st: ['개념 읽기', '문제 풀기'], tip: '' }, { id: 'tip.lc.U13', tip: '바뀌는 것' }, { id: 'min', v: { lc: 40, goal: 280 } }])
   const r = detailOf(day('2026-12-06'), D, U), lcRow = r.find((x) => x.label === 'LC')
-  assert.equal(lcRow.min, 40 + 25) // 옮겨 온 25분은 그대로 더함
+  assert.equal(lcRow.min, 40) // 시간 배분의 LC 분
   const r3 = detailOf(day('2026-12-02'), D, U)
   const u14 = r3.find((x) => x.label === 'LC').items.find((o) => o.h.startsWith('U13'))
   assert.deepEqual(u14.steps, ['개념 읽기', '문제 풀기']); assert.equal(u14.tip, '바뀌는 것')
