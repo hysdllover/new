@@ -1,5 +1,5 @@
 // 일본어(JLPT) 진도 달력: 오늘 할 일 · 진행선 · 주마다 7칸(아이패드 · 인쇄) / 날짜 목록(아이폰 · 지난 날은 접기) · 날짜를 누르면 할 일 순서
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useChecks, toggleJp } from '../lib/data.js'
 import { JP_DAYS, JP_HEAD, JP_SRC, JP_BOOKS, JP_FOOT, JP_PH, jpBook, jpMeta, jpSteps, jpId, jpStudyDays } from '../lib/jlpt.js'
 import { Card, Check, Line } from '../components/ui.jsx'
@@ -32,7 +32,6 @@ export default function Japanese() {
   const cur = byK[t0] || JP_DAYS.find((e) => e.k > t0), upto = [...JP_DAYS].reverse().find((e) => e.k <= t0)
   const first = JP_DAYS[0].k, last = JP_DAYS[JP_DAYS.length - 1].k, weeks = []
   for (let w = addDays(first, -((parseYmd(first).getDay() + 6) % 7)); w <= last; w = addDays(w, 7)) weeks.push(Array.from({ length: 7 }, (_, i) => addDays(w, i)))
-  useEffect(() => { if (window.innerWidth < 760) document.getElementById('jd-' + t0)?.scrollIntoView({ block: 'start' }) }, []) // eslint-disable-line
   return (
     <>
       <header className="cal-h">
