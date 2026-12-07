@@ -396,3 +396,27 @@ input.input[type="date"]::-webkit-date-and-time-value { text-align: left; }
 
 /* 직접 고친 날 안내 */
 .pd-ed { display: flex; flex-direction: column; gap: 3px; margin: 8px 0 2px; padding: 6px 9px; border-left: 2px solid color-mix(in srgb, #c9a0a8 70%, var(--line)); background: color-mix(in srgb, #c9a0a8 8%, var(--surface)); font-size: calc(11.5px * var(--ts, 1)); color: var(--muted); line-height: 1.5; }
+
+/* 일본어 진도 달력 */
+.jp-today { margin-bottom: 10px; }
+.jp-task { display: flex; align-items: baseline; gap: 6px; margin: 2px 0 2px; font-size: calc(16px * var(--ts, 1)); font-family: var(--font), "Hiragino Sans", "Noto Sans JP", sans-serif; }
+.jp-ol { margin: 8px 0 10px; }
+.jp-cnt { font-size: calc(18px * var(--ts, 1)); font-weight: 200; color: var(--accent); }
+.jp-bk { flex: none; display: inline-block; padding: 0 4px; font-style: normal; font-size: calc(10px * var(--ts, 1)); line-height: 1.6; border: 1px solid var(--muted); border-radius: 1px; color: var(--muted); }
+.jp-bk.jp-h { background: color-mix(in srgb, #a99bc4 22%, transparent); border-color: transparent; color: var(--text); }
+.jp-bk.jp-c { background: color-mix(in srgb, #8a9bb5 20%, transparent); border-color: transparent; color: var(--text); }
+.jp-bk.jp-q { border-style: dashed; }
+.jp-legend > span, .jp-ph > span { gap: 6px; }
+.jp-phn { width: auto !important; height: auto !important; font-weight: var(--fw-b); color: var(--text); background: none; }
+.jp-src { margin: -4px 0 10px; }
+.jp-d { min-height: 110px; }
+.jp-d.rest { background: transparent; }
+.jp-i { display: flex; gap: 5px; align-items: baseline; }
+.jp-i span { font-family: var(--font), "Hiragino Sans", sans-serif; }
+.jp-dt { font-size: calc(11px * var(--ts, 1)); line-height: 1.45; color: var(--soft); }
+.jp-sheet { display: flex; flex-direction: column; gap: 4px; }
+.jp-sheet .btn { align-self: flex-start; margin-top: 4px; }
+@media (max-width: 759px) {
+  .jp-d { min-height: 0; }
+  .jp-d .jp-i, .jp-d .jp-dt { grid-column: 2; }
+}

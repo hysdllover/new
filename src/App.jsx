@@ -7,9 +7,10 @@ import { startSync } from './sync/sync.js'
 import Calendar from './views/Calendar.jsx'
 import Detail from './views/Detail.jsx'
 import Mocks from './views/Mocks.jsx'
+import Japanese from './views/Japanese.jsx'
 import Settings from './views/Settings.jsx'
 
-const VIEWS = { cal: Calendar, detail: Detail, mock: Mocks, settings: Settings }
+const VIEWS = { cal: Calendar, detail: Detail, jp: Japanese, mock: Mocks, settings: Settings }
 
 // 화면 하나가 오류 나도 앱 전체가 멈추지 않게
 class Guard extends Component {

@@ -4,6 +4,7 @@ import { useSyncExternalStore } from 'react'
 export const TABS = [
   ['cal', '달력', 'calendar'],
   ['detail', '상세', 'plan'],
+  ['jp', '일본어', 'book'],
   ['mock', '모의고사', 'chart'],
   ['settings', '설정', 'settings'],
 ]
