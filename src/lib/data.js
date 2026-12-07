@@ -16,6 +16,12 @@ export function useChecks() { const c = useColl('checks'); return useMemo(() => 
 export const isDone = (k) => !!find('checks', k)?.done
 
 // 하루 끝냄 / 되돌리기 (되돌리기 알림)
+// 일본어 진도: 같은 'checks' 컬렉션에 'jp:날짜' 로
+export function toggleJp(k) {
+  const id = 'jp:' + k, on = !find('checks', id)?.done
+  const ch = recordChanges(() => put('checks', { id, done: on, at: Date.now() }))
+  toast(on ? `일본어 ${+k.slice(5, 7)}/${+k.slice(8)} 끝냄` : '끝냄 취소', { label: '되돌리기', fn: () => undoChanges(ch) })
+}
 export function toggleDay(k, { quiet } = {}) {
   const on = !isDone(k)
   const ch = recordChanges(() => put('checks', { id: k, done: on, at: Date.now() }))

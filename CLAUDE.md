@@ -1,4 +1,4 @@
-# 진도 달력 (토익 · 토스) — 작업 기준
+# 진도 달력 (토익 · 토스 · 일본어) — 작업 기준
 
 ## 대상 기기 (항상 이 기준으로 만들고 점검)
 - iPhone 16 Pro Max — 화면 440×956pt, 3x, ProMotion 120Hz
@@ -21,7 +21,7 @@
 
 ## 개발
 - React 19 + Vite PWA. 데이터는 idb-keyval(키 `x:<컬렉션>` — 예전 앱 데이터와 분리) + GitHub Gist 동기화(gist `exam-study-sync`: data.json · widget.json · backup-날짜.json)
-- 구조: `src/lib/plan.js`(기본 진도표 · 상세 계획 규칙, 순수 함수) · `src/lib/data.js`(날 고치기 · 끝냄 · 모의고사) · `src/store/`(저장) · `src/sync/`(동기화 · 위젯 요약) · `src/views/`(달력 · 상세 · 모의고사 · 설정)
+- 구조: `src/lib/plan.js`(기본 진도표 · 상세 계획 규칙, 순수 함수) · `src/lib/data.js`(날 고치기 · 끝냄 · 모의고사) · `src/store/`(저장) · `src/sync/`(동기화 · 위젯 요약) · `src/lib/jlpt.js`(일본어 진도 · 할 일 순서) · `src/views/`(달력 · 상세 · 일본어 · 모의고사 · 설정)
 - 위젯은 Scriptable: 사용자는 `src/lib/scriptable.js` 의 로더만 붙여 넣고, 본체 `src/widget/core.js`(일반 JS 파일)는 앱과 함께 배포되어 자동으로 받음
 - 새 위젯 형태를 넣으면 `WIDGET_KINDS`(scriptable.js) · 본체 KIND 표 · 설정 미리보기(`src/views/WidgetPreview.jsx` 의 `PREVIEW_KINDS`)를 함께 — `tests/core.test.js` 가 검사
 - `npm test` (node --test), `npm run build`, `npm run audit`
