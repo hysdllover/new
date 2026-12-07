@@ -318,7 +318,10 @@ input.input[type="date"]::-webkit-date-and-time-value { text-align: left; }
 .only-phone { display: none; }
 @media (max-width: 759px) {
   .cal-wk { display: block; margin: 0; } .cal-wk.cal-wd { display: none; } .cal-pad { display: none; }
-  .cal-d { display: grid; grid-template-columns: 50px minmax(0, 1fr) 24px; gap: 4px 10px; align-items: start; min-height: 0; margin-bottom: 8px; padding: 12px; }
+  /* 날짜는 왼쪽 칸에 길게 — 빈 줄 사이 간격이 쌓이지 않게 줄 간격은 0, 항목 사이만 띄움 */
+  .cal-d { display: grid; grid-template-columns: 50px minmax(0, 1fr) 24px; gap: 0 10px; align-items: start; min-height: 0; margin-bottom: 8px; padding: 12px; }
+  .cal-d > .cal-i + .cal-i, .cal-d > .cal-i + .jp-dt, .cal-d > .cal-big + .cal-i { margin-top: 4px; }
+  .cal-d > .cal-tag + .cal-i { margin-top: 2px; }
   .cal-top { display: contents; }
   .cal-dt { grid-column: 1; grid-row: 1 / span 8; font-size: calc(15px * var(--ts, 1)); line-height: 1.2; } .cal-dt small { display: block; margin: 2px 0 0; }
   .cal-tag { grid-column: 2; grid-row: 1; } .cal-d .check { grid-column: 3; grid-row: 1; justify-self: end; margin: 1px 0 0; }
