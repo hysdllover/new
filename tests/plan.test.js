@@ -34,7 +34,10 @@ test('진도표: 기본 표 · 시험 · 하루 시간 배분', () => {
   assert.ok(!D.some((d) => d.k !== '2026-12-03' && /해커스/.test(d.lc + d.rc))) // 해커스는 보강에만 (12/3 LC DAY 10은 함)
   // 보강 · 다시 풀기는 해커스 800+ 단원으로 (12/3~12/11)
   const bo = D.filter((d) => d.k >= '2026-12-04' && d.k <= '2026-12-11').flatMap((d) => rows(d.k)).filter((r) => /보강|다시 풀기/.test(r.label))
-  assert.ok(bo.length >= 9 && bo.every((r) => /보강$/.test(r.label) && r.items.every((o) => o.t.startsWith('hk.') && o.h.startsWith('해커스'))))
+  assert.ok(bo.length >= 9 && bo.every((r) => /보강$/.test(r.label)))
+  assert.ok(bo.filter((r) => r.label === 'RC 보강').every((r) => r.items.every((o) => o.t.startsWith('hk.') && o.h.startsWith('해커스')))) // RC 보강은 해커스
+  const lcLater = D.filter((d) => d.k >= '2026-12-07' && d.k <= '2026-12-11').flatMap((d) => rows(d.k)).filter((r) => r.label === 'LC 보강')
+  assert.ok(lcLater.length >= 3 && lcLater.every((r) => r.items.every((o) => !o.t.startsWith('hk.') && !/해커스/.test(o.h)))) // LC는 원래 교재 (성우)
   assert.ok(!studyDays(D).some((d) => d.k === '2026-11-28'))
 })
 
