@@ -15,13 +15,14 @@ test('진도표: 기본 표 · 시험 · 하루 시간 배분', () => {
   // 한 만큼만 적은 날 · 시험 전날 · 쉬는 날
   assert.equal(tot('2026-11-30'), 25); assert.equal(tot('2026-12-01'), 25); assert.equal(tot('2026-12-02'), 85); assert.equal(tot('2026-12-03'), 175) // 한 대로 (해커스 LC DAY 10 포함)
   assert.equal(tot('2026-12-05'), 0) // 못 함
+  assert.equal(tot('2026-12-09'), 100) // 단어 복습 · 해커스 RC DAY 10 · 11 한 대로
   assert.equal(tot('2026-12-07'), 180) // 모의고사 2회 920점 · 채점 · 오답만
   assert.equal(tot('2026-12-12'), 100); assert.equal(tot('2026-12-26'), 120); assert.equal(tot('2026-11-28'), 0); assert.equal(tot('2026-11-29'), 150)
   // 지금 계획
   assert.ok(D.filter((d) => d.k >= '2026-12-03' && d.k <= '2026-12-12').every((d) => !d.ts)) // 토스는 토익 시험 끝나고부터
   assert.deepEqual(rows('2026-12-13').map((r) => [r.label, r.min]), [['시험', 0], ['휴식', 0], ['토스', 60]]) // 시험 끝나고 Part 3 기초
-  assert.deepEqual(D.filter((d) => /^기출문제집 \d회 LC$/.test(d.lc) && d.k > '2026-12-02').map((d) => d.k), ['2026-12-07', '2026-12-09', '2026-12-11']) // 2 · 3 · 4회 (5회는 파트별)
-  assert.deepEqual(rows('2026-12-09').map((r) => [r.label, r.min]), [['모의고사', 120], ['채점 · 오답', 60], ['LC 보강', 60], ['알림', 0]])
+  assert.deepEqual(D.filter((d) => /^기출문제집 \d회 LC$/.test(d.lc) && d.k > '2026-12-02').map((d) => d.k), ['2026-12-07', '2026-12-10', '2026-12-11']) // 2 · 3 · 4회
+  assert.deepEqual(rows('2026-12-10').map((r) => [r.label, r.min]), [['모의고사', 120], ['채점 · 오답', 60], ['LC 보강', 60], ['알림', 0]])
   assert.deepEqual(rows('2026-12-14').map((r) => [r.label, r.min]), [['토스', 120], ['기출', 60], ['포켓북', 30], ['녹음', 30]])
   assert.ok(rows('2026-12-26').some((r) => r.label === '기출'))
   assert.ok(D.filter((d) => /기출 TEST/.test(d.ts)).flatMap((d) => d.ts.match(/TEST \d+/g)).length === 12)
@@ -31,10 +32,10 @@ test('진도표: 기본 표 · 시험 · 하루 시간 배분', () => {
   const units = (f) => D.filter((d) => d.k >= '2026-12-03').flatMap((d) => (String(d[f] || '').match(/\bU\d+/g) || []))
   assert.deepEqual(units('lc'), ['U10', 'U14', 'U15', 'U16', 'U11'])
   assert.deepEqual(units('rc'), ['U13', 'U14', 'U15', 'U18', 'U19', 'U21', 'U22', 'U11', 'U15'])
-  assert.ok(!D.some((d) => d.k !== '2026-12-03' && /해커스/.test(d.lc + d.rc))) // 해커스는 보강에만 (12/3 LC DAY 10은 함)
+  assert.ok(!D.some((d) => !['2026-12-03', '2026-12-09'].includes(d.k) && /해커스/.test(d.lc + d.rc))) // 해커스는 보강에만 (12/3 · 12/9는 한 것)
   // 보강 · 다시 풀기는 해커스 800+ 단원으로 (12/3~12/11)
   const bo = D.filter((d) => d.k >= '2026-12-04' && d.k <= '2026-12-11').flatMap((d) => rows(d.k)).filter((r) => /보강|다시 풀기/.test(r.label))
-  assert.ok(bo.length >= 9 && bo.every((r) => /보강$/.test(r.label)))
+  assert.ok(bo.length >= 7 && bo.every((r) => /보강$/.test(r.label)))
   assert.ok(bo.filter((r) => r.label === 'RC 보강').every((r) => r.items.every((o) => o.t.startsWith('hk.') && o.h.startsWith('해커스')))) // RC 보강은 해커스
   const lcLater = D.filter((d) => d.k >= '2026-12-07' && d.k <= '2026-12-11').flatMap((d) => rows(d.k)).filter((r) => r.label === 'LC 보강')
   assert.ok(lcLater.length >= 3 && lcLater.every((r) => r.items.every((o) => !o.t.startsWith('hk.') && !/해커스/.test(o.h)))) // LC는 원래 교재 (성우)
