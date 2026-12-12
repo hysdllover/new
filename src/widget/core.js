@@ -80,14 +80,14 @@ module.exports = async function ({ SRC, APP }) {
   // ── 잠금 화면 ──
   if (lock) {
     if (inline) {
-      const s = KIND === 'today' ? (day && day.done ? '끝냄 · ' : '오늘 ') + title(day) : KIND === 'phase' ? (cur ? cur.n + ' ' + cur.done + '/' + cur.total : '일본어 ' + prog.done + '/' + prog.total) : goal ? goal.name + ' ' + dday(goal.date) : '일본어'
+      const s = KIND === 'today' ? (day && day.done ? '끝냄 · ' : '오늘 ') + title(day) : KIND === 'phase' ? (cur ? cur.n + ' ' + cur.done + '/' + cur.total : '일본어') : goal ? goal.name + ' ' + dday(goal.date) : '일본어'
       const it = w.addText(s.length > 28 ? s.slice(0, 27) + '…' : s); if (FN) it.font = F(12)
       return done()
     }
     if (circ) {
       w.addSpacer()
-      const big = KIND === 'today' ? (day && day.done ? '끝' : day && !day.x ? String((day.st || []).length) : '쉼') : KIND === 'phase' ? String(prog.done) : goal ? dday(goal.date).replace('D-', '') : '—'
-      const sub = KIND === 'today' ? (day && day.done ? 'DONE' : 'TODAY') : KIND === 'phase' ? '/ ' + prog.total : 'N5'
+      const big = KIND === 'today' ? (day && day.done ? '끝' : day && !day.x ? String((day.st || []).length) : '쉼') : KIND === 'phase' ? (cur ? String(cur.done) : '—') : goal ? dday(goal.date).replace('D-', '') : '—'
+      const sub = KIND === 'today' ? (day && day.done ? 'DONE' : 'TODAY') : KIND === 'phase' ? (cur ? '/ ' + cur.total : 'PHASE') : 'N5'
       const a = t(w, big, F(big.length > 3 ? 14 : 20, 't'), INK); a.centerAlignText(); a.minimumScaleFactor = 0.5
       const b = t(w, sub, LAB(7), SOFT); b.centerAlignText(); b.minimumScaleFactor = 0.6
       w.addSpacer()
@@ -95,8 +95,8 @@ module.exports = async function ({ SRC, APP }) {
     }
     const rRow = (l, r) => { const s = w.addStack(); s.centerAlignContent(); t(s, l, F(11), INK).minimumScaleFactor = 0.8; s.addSpacer(); if (r) t(s, r, LAB(9), SOFT); w.addSpacer(1) }
     if (KIND === 'today') { rRow(title(day), day && day.done ? '끝냄' : day ? day.bk : ''); if (day && !day.x) rRow(day.dt, ''); w.url = toggle }
-    else if (KIND === 'phase') { if (cur) rRow(cur.n, cur.done + ' / ' + cur.total); rRow('끝낸 날', prog.done + ' / ' + prog.total); if (cnt) rRow(cnt, '') }
-    else { if (goal) rRow(goal.name, dday(goal.date)); rRow('끝낸 날', prog.done + ' / ' + prog.total); rRow(title(day), '') }
+    else if (KIND === 'phase') { if (cur) { rRow(cur.n, cur.done + ' / ' + cur.total); rRow(cur.r, '') } if (cnt) rRow(cnt, '') } // 잠금 화면엔 끝낸 날 없음
+    else { if (goal) rRow(goal.name, dday(goal.date)); rRow(title(day), day && day.done ? '끝냄' : day ? day.bk : ''); if (day && !day.x) rRow(day.dt, '') }
     return done()
   }
 

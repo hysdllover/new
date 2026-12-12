@@ -40,8 +40,8 @@ export function WidgetPreview({ kind, size, theme, font }) {
   let body
   if (lock) {
     body = kind === '오늘' ? <><div className="wp-row"><span>{title(day)}</span><span>{day?.done ? '끝냄' : day?.bk}</span></div>{day && !day.x && <div className="wp-row wp-s"><span>{day.dt}</span></div>}</>
-      : kind === '구간' ? <>{cur && <div className="wp-row"><span>{cur.n}</span><span>{cur.done} / {cur.total}</span></div>}<div className="wp-row"><span>끝낸 날</span><span>{prog.done} / {prog.total}</span></div><div className="wp-row wp-s"><span>{cnt}</span></div></>
-      : <><div className="wp-row"><span>{goal?.name}</span><span>{goal && dday(goal.date)}</span></div><div className="wp-row"><span>끝낸 날</span><span>{prog.done} / {prog.total}</span></div><div className="wp-row"><span>{title(day)}</span></div></>
+      : kind === '구간' ? <>{cur && <div className="wp-row"><span>{cur.n}</span><span>{cur.done} / {cur.total}</span></div>}{cur && <div className="wp-row wp-s"><span>{cur.r}</span></div>}<div className="wp-row wp-s"><span>{cnt}</span></div></>
+      : <><div className="wp-row"><span>{goal?.name}</span><span>{goal && dday(goal.date)}</span></div><div className="wp-row"><span>{title(day)}</span><span>{day?.done ? '끝냄' : day?.bk}</span></div>{day && !day.x && <div className="wp-row wp-s"><span>{day.dt}</span></div>}</>
   } else if (kind === '디데이') body = <><Head l="D-DAY" r={cur?.n} /><DD big={size === 'small' ? 34 : 44} />{size !== 'small' && cnt && <div className="wp-s">누적 {cnt}</div>}<div style={{ flex: 1 }} /><Prog /></>
   else if (kind === '오늘') body = <>{dh(t0, day, 'TODAY')}<Body d={day} n={size === 'small' ? 2 : size === 'medium' ? 3 : 5} />{size !== 'small' && <Second big={size === 'large'} n={size === 'medium' ? 1 : 4} />}</>
   else if (kind === '구간') {
