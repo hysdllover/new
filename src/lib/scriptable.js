@@ -1,16 +1,16 @@
 // Scriptable 위젯: 사용자는 짧은 로더만 한 번 붙여 넣음 → 본체(widget-core.js)는 앱과 같이 배포되어 자동으로 바뀜
 // 토큰은 넣지 않음 (위젯은 비공개 gist 의 widget.json 주소로만 읽음)
 export const WIDGET_KINDS = [
-  ['', '기본', 'D-day · 끝낸 날 · 오늘 진도'],
-  ['디데이', 'D-day', '시험 D-day 크게 · 다른 시험 · 끝낸 날'],
-  ['오늘', '오늘 진도', '오늘 영역 · 누르면 그날 끝냄 · 대형은 내일까지'],
-  ['점수', '모의고사', '최근 총점 · LC · RC · 추이 선'],
+  ['', '기본', 'N5 마무리 D-day · 끝낸 날 · 오늘 일본어 할 일'],
+  ['디데이', 'D-day', 'N5 마무리 D-day 크게 · 지금 구간 · 누적 단어 · 끝낸 날'],
+  ['오늘', '오늘 할 일', '오늘 교재 · 범위 · 순서 · 누르면 그날 끝냄 · 대형은 내일까지'],
+  ['구간', '구간', '가나 → 어휘 → 문법 → 독해 → 청해 → 마무리 구간마다 끝낸 날 · 진행선'],
 ]
 
 export function buildLoader({ widgetRaw, appUrl }) {
   return `// 진도 달력 위젯 (Scriptable) — 한 번만 붙여 넣으면 돼요
 // 위젯 모양은 앱이 바뀌면 같이 바뀌어요 · 토큰 없음 (비공개 gist 주소로만 읽어요)
-// 위젯 편집 › Parameter: 비우면 기본 · 디데이 · 오늘 · 점수
+// 위젯 편집 › Parameter: 비우면 기본 · 디데이 · 오늘 · 구간
 const SRC = ${JSON.stringify(widgetRaw || '')}
 const APP = ${JSON.stringify(appUrl)}
 const fm = FileManager.local()

@@ -22,7 +22,7 @@
 ## 위젯 (Scriptable)
 1. App Store에서 **Scriptable** 설치
 2. 앱 **설정 → Scriptable 위젯 → 로더 복사** → Scriptable 새 스크립트에 붙여 넣기
-3. 홈 · 잠금 화면에 Scriptable 위젯 추가 → Parameter: 비움(기본) · 디데이 · 오늘 · 점수
+3. 홈 · 잠금 화면에 Scriptable 위젯 추가 → Parameter: 비움(기본) · 디데이 · 오늘 · 구간 (일본어)
 - 위젯 본체(`src/widget/core.js`)는 앱과 함께 배포되어 로더가 자동으로 받습니다. 위젯에는 토큰을 넣지 않습니다.
 
 ## 개발
