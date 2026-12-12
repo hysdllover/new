@@ -16,4 +16,5 @@ export const DEFAULT_SETTINGS = {
   handFx: true, // 필기 느낌 (연필 선 · 손으로 그은 체크)
   accent: '#4a5a78',
   widgetTheme: 'basic', // 위젯: basic(블루그레이) · paper · pencil
+  widgetFont: '', // 위젯 글꼴의 PostScript 이름 ('' = 시스템 글꼴) — iOS 에 설치된 글꼴만 Scriptable 이 씀
 }

@@ -12,7 +12,7 @@ export function widgetPayload() {
   const done = Object.fromEntries(list('checks').filter((c) => c.done).map((c) => [c.id, true]))
   const S = jpStudyDays(), isDone = (e) => !!done[jpId(e.k)], last = JP_DAYS[JP_DAYS.length - 1]
   return {
-    v: WIDGET_VER, at: Date.now(), theme: st.widgetTheme || 'basic',
+    v: WIDGET_VER, at: Date.now(), theme: st.widgetTheme || 'basic', font: st.widgetFont || '',
     goal: { name: JP_PH[last.ph].n, date: last.k },
     prog: { done: S.filter(isDone).length, total: S.length },
     ph: JP_PH.slice(1).map((p, i) => { const P = S.filter((e) => e.ph === i + 1), ds = JP_DAYS.filter((e) => e.ph === i + 1); return { n: p.n, r: p.r, from: ds[0]?.k || '', to: ds.at(-1)?.k || '', done: P.filter(isDone).length, total: P.length } }),
