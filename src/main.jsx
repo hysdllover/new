@@ -3,8 +3,8 @@ import './styles/tokens.css'
 import './styles/app.css'
 import './styles/pencil.css'
 import App from './App.jsx'
-import { loadState } from './store/store.js'
-import { loadFont, applyTextScale } from './lib/fonts.js'
+import { loadState, settings, setSettings } from './store/store.js'
+import { loadFont, applyTextScale, fontInfo } from './lib/fonts.js'
 import { seedDemo } from './lib/seed.js'
 import { go } from './lib/nav.js'
 import { seedMocks, migrateChecks, toggleJp } from './lib/data.js'
@@ -16,6 +16,7 @@ async function boot() {
   const q = new URLSearchParams(location.search)
   if (q.has('demo')) seedDemo()
   seedMocks(); migrateChecks()
+  { const ps = fontInfo()?.ps; if (ps && !settings().widgetFont) setSettings({ widgetFont: ps }) } // 위젯도 앱 글꼴로 (이름만 넘김)
   // 위젯 링크: ?go=탭.세그먼트 · ?done=YYYY-MM-DD (누르면 그날 일본어 끝냄 · 다시 누르면 취소)
   const g = q.get('go'); if (g) { const [tab, seg] = g.split('.'); go(tab, seg) }
   const dn = q.get('done')
