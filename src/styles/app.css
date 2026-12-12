@@ -202,6 +202,7 @@ textarea.input { min-height: 70px; resize: vertical; }
 .wp-bars span { font-size: 7px; text-align: center; color: var(--wsoft); }
 .wp-split { display: flex; gap: 12px; height: 100%; } .wp-split > div:first-child { width: 44%; } .wp-split > div:last-child { flex: 1; min-width: 0; }
 .wp-vr { width: 1px; background: var(--wrule); }
+.wp-steps { margin: 5px 0 0; padding-left: 14px; font-size: 10px; } .wp-steps li { margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .wp-steps li.done { color: var(--wsoft); }
 
 /* 진도표 */
 .sheet-title { font-size: calc(22px * var(--ts, 1)); }

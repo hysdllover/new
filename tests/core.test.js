@@ -40,3 +40,36 @@ test('위젯 로더: 토큰을 넣지 않음', () => {
   assert.ok(!/ghp_|Bearer|Authorization|Keychain/.test(s))
   assert.ok(s.includes('EXAM_CORE') && s.includes('importModule'))
 })
+
+test('위젯 본체: 가짜 Scriptable 에서 모든 형태 · 크기가 오류 없이 그려짐 (일본어)', async () => {
+  const core = readFileSync(new URL('../src/widget/core.js', import.meta.url), 'utf8')
+  const pad = (n) => String(n).padStart(2, '0'), ymd = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate())
+  const k0 = ymd(new Date()), k1 = ymd(new Date(Date.now() + 86400000))
+  const D = { v: 3, theme: 'basic', goal: { name: 'N5 마무리', date: '2027-02-21' }, prog: { done: 3, total: 80 },
+    ph: [{ n: '한권 N5 어휘', r: '12/7–12/31', from: '2000-01-01', to: '2999-01-01', done: 3, total: 20 }, { n: '청해', r: '2/4–2/11', from: '2999-01-02', to: '2999-02-01', done: 0, total: 8 }],
+    days: [{ k: k0, x: 0, done: false, bk: '한권', tx: 'もんだい1 ②', dt: '한자읽기 p.32–41', ph: '한권 N5 어휘', st: ['a', 'b', 'c'], wc: 10, kc: 3 }, { k: k1, x: 1, done: false, bk: '', tx: '쉼', dt: '', ph: '', st: [], wc: 10, kc: 3 }] }
+  const run = async (param, fam) => {
+    const texts = [], urls = []
+    const mk = (name) => new Proxy(function () {}, {
+      get: (t, p) => (p === 'then' ? undefined : p in t ? t[p] : (t[p] = mk(p))),
+      set: (t, p, v) => { if (p === 'url') urls.push(v); t[p] = v; return true },
+      apply: (t, _, a) => { if (name === 'addText') texts.push(String(a[0])); return mk() },
+      construct: () => mk(),
+    })
+    class Request { constructor(u) { this.u = u } async loadJSON() { return D } }
+    const G = { config: { widgetFamily: fam, runsInWidget: true }, args: { widgetParameter: param }, Request, FileManager: mk(), Color: mk(), Font: mk(), ListWidget: mk(), DrawContext: mk(), Size: mk(), Rect: mk(), Point: mk(), Path: mk(), Device: { screenSize: () => ({ width: 440, height: 956 }), isPad: () => false }, Script: mk() }
+    const module = {}
+    new Function('module', ...Object.keys(G), core)(module, ...Object.values(G))
+    await module.exports({ SRC: 'https://gist/x/widget.json', APP: 'https://a/' })
+    return { texts, urls }
+  }
+  for (const [k] of WIDGET_KINDS) for (const fam of ['small', 'medium', 'large', 'extraLarge', 'accessoryInline', 'accessoryCircular', 'accessoryRectangular']) {
+    const { texts } = await run(k, fam)
+    assert.ok(texts.length > 0, k + ' ' + fam)
+    assert.ok(!texts.some((s) => /동기화해 주세요|로더를/.test(s)), k + ' ' + fam)
+  }
+  const { texts, urls } = await run('오늘', 'medium')
+  assert.ok(texts.includes('もんだい1 ②') && texts.includes('한권')); assert.ok(urls.includes('https://a/?done=' + k0))
+  assert.ok((await run('', 'medium')).texts.some((s) => /^D-\d+$/.test(s)))
+  assert.ok((await run('구간', 'large')).texts.includes('청해'))
+})
