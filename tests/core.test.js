@@ -72,6 +72,7 @@ test('위젯 본체: 가짜 Scriptable 에서 모든 형태 · 크기가 오류 
   assert.ok(texts.includes('もんだい1 ②') && texts.includes('한권')); assert.ok(urls.includes('https://a/?done=' + k0))
   assert.ok((await run('', 'medium')).texts.some((s) => /^D-\d+$/.test(s)))
   assert.ok((await run('구간', 'large')).texts.includes('청해'))
+  for (const k of ['', '디데이', '구간']) for (const fam of ['accessoryInline', 'accessoryCircular', 'accessoryRectangular']) assert.ok(!(await run(k, fam)).texts.some((x) => /끝낸 날|\/ 80/.test(x)), '잠금 화면엔 끝낸 날 없음 ' + k + fam)
   D.font = 'MyHand-Regular' // 설치된 글꼴 이름으로 그려도 오류 없음
   for (const fam of ['small', 'medium', 'accessoryInline']) assert.ok((await run('', fam)).texts.length > 0)
 })
