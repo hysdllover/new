@@ -1,6 +1,6 @@
 # 진도 달력
 
-토익 · 토스 진도 달력 앱 (예전 claude.ai 아티팩트 대신). iPhone · iPad 홈 화면 앱(PWA)으로 동작하고, GitHub Gist로 두 기기를 동기화합니다.
+토익 · 일본어 진도 달력 앱 (예전 claude.ai 아티팩트 대신). iPhone · iPad 홈 화면 앱(PWA)으로 동작하고, GitHub Gist로 두 기기를 동기화합니다.
 
 ## 기능
 - **달력**: 날마다 LC · RC · 보카 · 토스 · 기타, 하루 끝냄 체크, 시험 D-day · 끝낸 날

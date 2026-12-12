@@ -14,7 +14,7 @@ export function CalHead({ days, checks }) {
   const ex = examsOf(days), S = studyDays(days), n = S.filter((d) => checks[d.k]).length
   return (
     <header className="cal-h">
-      <div className="grow"><h1>토익 · 토스 진도 달력</h1><div className="sub">{HEAD}</div></div>
+      <div className="grow"><h1>토익 진도 달력</h1><div className="sub">{HEAD}</div></div>
       <div className="cal-stat">
         {ex.map((e) => <div key={e.k}><div className="lab">{e.name} {fmtShort(e.k)}</div><div className="dd num">{dday(e.k)}</div></div>)}
         <div className="prog"><div className="lab">끝낸 날 {n} / {S.length}</div><Line value={S.length ? n / S.length : 0} /></div>

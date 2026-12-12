@@ -2,7 +2,7 @@
   "id": "./",
   "name": "진도 달력",
   "short_name": "진도",
-  "description": "토익 · 토스 진도 달력 — 일별 계획 · 끝낸 날 · 모의고사 기록",
+  "description": "토익 진도 달력 — 일별 계획 · 끝낸 날 · 모의고사 기록",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./",
