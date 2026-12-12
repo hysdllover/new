@@ -20,7 +20,7 @@ const DEVICES = [
   ['iPadPro13-가로', 1376, 1032, 2, UA_IPAD, false],
   ['iPadPro11', 834, 1210, 2, UA_IPAD, false],
 ]
-const SEGS = { cal: [''], detail: [''], jp: [''], mock: [''], settings: [''] }
+const SEGS = { jp: [''], settings: [''] }
 
 const b = await chromium.launch()
 let bad = 0

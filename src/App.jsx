@@ -4,13 +4,10 @@ import { applyTheme } from './lib/theme.js'
 import { TABS, go, useNav } from './lib/nav.js'
 import { Icon, UiHost } from './components/ui.jsx'
 import { startSync } from './sync/sync.js'
-import Calendar from './views/Calendar.jsx'
-import Detail from './views/Detail.jsx'
-import Mocks from './views/Mocks.jsx'
 import Japanese from './views/Japanese.jsx'
 import Settings from './views/Settings.jsx'
 
-const VIEWS = { cal: Calendar, detail: Detail, jp: Japanese, mock: Mocks, settings: Settings }
+const VIEWS = { jp: Japanese, settings: Settings } // 토익 화면(달력 · 상세 · 모의고사)은 숨김
 
 // 화면 하나가 오류 나도 앱 전체가 멈추지 않게
 class Guard extends Component {
@@ -23,7 +20,7 @@ export default function App() {
   const st = useSettings(), nav = useNav()
   useEffect(() => { applyTheme(st) }, [st])
   useEffect(() => startSync(), [])
-  const V = VIEWS[nav.tab] || Calendar
+  const V = VIEWS[nav.tab] || Japanese
   return (
     <div className="app">
       <nav className="nav" aria-label="화면">
