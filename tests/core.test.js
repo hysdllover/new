@@ -72,4 +72,19 @@ test('위젯 본체: 가짜 Scriptable 에서 모든 형태 · 크기가 오류 
   assert.ok(texts.includes('もんだい1 ②') && texts.includes('한권')); assert.ok(urls.includes('https://a/?done=' + k0))
   assert.ok((await run('', 'medium')).texts.some((s) => /^D-\d+$/.test(s)))
   assert.ok((await run('구간', 'large')).texts.includes('청해'))
+  D.font = 'MyHand-Regular' // 설치된 글꼴 이름으로 그려도 오류 없음
+  for (const fam of ['small', 'medium', 'accessoryInline']) assert.ok((await run('', fam)).texts.length > 0)
+})
+
+test('글꼴 PostScript 이름 읽기 (위젯 글꼴)', async () => {
+  const { psName } = await import('../src/lib/fonts.js')
+  // 표 하나(name)짜리 가짜 sfnt: Windows(3) 이름 6번 = 'MyHand-Regular' (UTF-16BE)
+  const nm = 'MyHand-Regular', str = new Uint8Array(nm.length * 2); for (let i = 0; i < nm.length; i++) str[2 * i + 1] = nm.charCodeAt(i)
+  const t = 12 + 16, buf = new ArrayBuffer(t + 6 + 12 + str.length), v = new DataView(buf)
+  v.setUint32(0, 0x00010000); v.setUint16(4, 1); v.setUint32(12, 0x6e616d65); v.setUint32(20, t)
+  v.setUint16(t + 2, 1); v.setUint16(t + 4, 6 + 12)
+  v.setUint16(t + 6, 3); v.setUint16(t + 8, 1); v.setUint16(t + 12, 6); v.setUint16(t + 14, str.length); v.setUint16(t + 16, 0)
+  new Uint8Array(buf, t + 18).set(str)
+  assert.equal(psName(buf), 'MyHand-Regular')
+  assert.equal(psName(new ArrayBuffer(8)), '')
 })

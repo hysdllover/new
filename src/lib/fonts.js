@@ -9,6 +9,28 @@ export const fontInfo = () => cur
 export const onFont = (f) => { L.add(f); return () => L.delete(f) }
 const emit = () => L.forEach((f) => f())
 
+// 글꼴 파일의 PostScript 이름 (name 표 6번) — 위젯(Scriptable)은 iOS 에 설치된 글꼴을 이 이름으로 찾음. woff 는 못 읽음('')
+export function psName(buf) {
+  try {
+    const v = new DataView(buf), u16 = (o) => v.getUint16(o), u32 = (o) => v.getUint32(o)
+    const off = u32(0) === 0x74746366 ? u32(12) : 0 // ttc 는 첫 글꼴
+    for (let i = 0, n = u16(off + 4); i < n; i++) {
+      const r = off + 12 + i * 16
+      if (u32(r) !== 0x6e616d65) continue // 'name'
+      const t = u32(r + 8), so = t + u16(t + 4); let best = ''
+      for (let j = 0, cnt = u16(t + 2); j < cnt; j++) {
+        const e = t + 6 + j * 12, pid = u16(e), len = u16(e + 8), o = so + u16(e + 10)
+        if (u16(e + 6) !== 6) continue
+        const b = new Uint8Array(buf, o, len)
+        const s = pid === 1 ? String.fromCharCode(...b) : String.fromCharCode(...Array.from({ length: len >> 1 }, (_, k) => (b[2 * k] << 8) | b[2 * k + 1]))
+        if (s) { best = s; if (pid === 3) break }
+      }
+      return best.replace(/[^\x21-\x7e]/g, '')
+    }
+  } catch {}
+  return ''
+}
+
 function apply(on) {
   const r = document.documentElement
   if (on) r.style.setProperty('--font', `"${FAMILY}", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Hiragino Sans", sans-serif`)
@@ -26,7 +48,7 @@ export async function loadFont() {
     const rec = await get(KEY)
     if (!rec?.buf) return
     await register(rec.buf); apply(true)
-    cur = { name: rec.name, size: rec.buf.byteLength }; emit()
+    cur = { name: rec.name, size: rec.buf.byteLength, ps: rec.ps || psName(rec.buf) }; emit()
   } catch (e) { console.error(e); apply(false) }
 }
 export async function addFont(file) {
@@ -35,8 +57,9 @@ export async function addFont(file) {
   const buf = await file.arrayBuffer()
   try { await register(buf) } catch { throw new Error('이 파일을 글꼴로 읽지 못했어요') }
   const name = file.name.replace(/\.(ttf|otf|woff2?)$/i, '').replace(/^[0-9a-f]{8}-/, '').replace(/_\d+$/, '')
-  await set(KEY, { name, buf })
-  apply(true); cur = { name, size: buf.byteLength }; emit()
+  const ps = psName(buf)
+  await set(KEY, { name, buf, ps })
+  apply(true); cur = { name, size: buf.byteLength, ps }; emit()
 }
 export async function removeFont() { await del(KEY); apply(false); cur = null; emit() }
 

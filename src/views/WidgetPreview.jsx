@@ -12,7 +12,7 @@ const TH = { basic: ['#f5f6f8', '#3d4a5e', '#8794a8', '#d9dee6', '#5b6b86'], pap
 // 형태마다 그리는 함수 (Parameter 이름 → 미리보기) — 새 형태를 넣으면 여기도 (tests/core.test.js)
 export const PREVIEW_KINDS = ['', '디데이', '오늘', '구간']
 
-export function WidgetPreview({ kind, size, theme }) {
+export function WidgetPreview({ kind, size, theme, font }) {
   const checks = useColl('checks')
   const D = useMemo(() => widgetPayload(), [kind, size, theme, checks]) // eslint-disable-line
   const [bg, ink, soft, rule, acc] = TH[theme] || TH.basic, t0 = today(), t1 = addDays(t0, 1)
@@ -24,7 +24,7 @@ export function WidgetPreview({ kind, size, theme }) {
   const second = (big) => { const d = !day || day.x ? nextD : big ? dayOf(t1) : null; return d ? [d, d.k === t1 ? 'TOMORROW' : 'NEXT'] : null }
   const Second = ({ big, n }) => { const s2 = second(big); return s2 ? <><div style={{ height: 8 }} />{dh(s2[0].k, s2[0], s2[1])}<Body d={s2[0]} n={n} /></> : null }
   const title = (d) => (!d ? '일정 없음' : d.x ? '쉬는 날' : d.tx)
-  const st = { '--wbg': lock ? '#4a5160' : bg, '--wink': lock ? '#fff' : ink, '--wsoft': lock ? 'rgba(255,255,255,.7)' : soft, '--wrule': lock ? 'rgba(255,255,255,.35)' : rule, '--wacc': lock ? '#fff' : acc }
+  const st = { ...(font ? { fontFamily: 'var(--font)' } : { fontFamily: '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Hiragino Sans", sans-serif' }), '--wbg': lock ? '#4a5160' : bg, '--wink': lock ? '#fff' : ink, '--wsoft': lock ? 'rgba(255,255,255,.7)' : soft, '--wrule': lock ? 'rgba(255,255,255,.35)' : rule, '--wacc': lock ? '#fff' : acc }
   const Line = ({ r }) => <i className="wp-line"><b style={{ width: Math.min(1, r || 0) * 100 + '%' }} /></i>
   const Head = ({ l, r }) => <div className="wp-head"><span>{l}</span><span>{r}</span></div>
   const DD = ({ big }) => goal ? <div><div className="wp-dd" style={{ fontSize: big, color: acc }}>{dday(goal.date)}</div><div className="wp-b">{goal.name} · {fmtShort(goal.date)}</div></div> : <div className="wp-s">목표 없음</div>

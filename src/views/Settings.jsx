@@ -68,7 +68,7 @@ function FontField() {
         <button className="btn sm" disabled={busy} onClick={pick}>{busy ? '넣는 중…' : f ? '다른 글꼴' : '내 글꼴 넣기'}</button>
         {f && <button className="btn sm" onClick={() => removeFont().then(() => toast('기본 글꼴로 돌렸어요'))}>기본으로</button>}
       </div>
-      <span className="tiny soft">파일 앱에서 ttf · otf 를 고르면 이 기기에만 저장돼요 (아이폰 · 아이패드 각각 한 번). 일본어처럼 글꼴에 없는 글자는 기본 글꼴로 나와요. 위젯은 Scriptable 이라 기본 글꼴이에요.</span>
+      <span className="tiny soft">파일 앱에서 ttf · otf 를 고르면 이 기기에만 저장돼요 (아이폰 · 아이패드 각각 한 번). 일본어처럼 글꼴에 없는 글자는 기본 글꼴로 나와요. 위젯에도 쓰려면 아래 Scriptable 위젯 › 위젯 글꼴.</span>
     </Field>
   )
 }
@@ -134,14 +134,30 @@ function WidgetCard() {
           {!raw && <span className="small soft">먼저 동기화를 연결해 주세요 (위젯은 동기화된 요약을 읽어요)</span>}
         </div>
         <Field label="위젯 색"><Seg small value={st.widgetTheme} onChange={(v) => { setSettings({ widgetTheme: v }); setTimeout(syncNow, 500) }} options={[['basic', '블루그레이'], ['paper', '종이'], ['pencil', '연필']]} /></Field>
+        <WidgetFontField />
         <Field label="Parameter (눌러서 미리보기)">
           <div className="chips">{WIDGET_KINDS.map(([k, l]) => <button key={k} className={'chip' + (kind === k ? ' on' : '')} onClick={() => setKind(k)}>{l}{k ? <span className="soft"> · {k}</span> : <span className="soft"> · 비움</span>}</button>)}</div>
         </Field>
         <div className="tiny soft">{WIDGET_KINDS.find((x) => x[0] === kind)?.[2]}</div>
         <Seg small value={size} onChange={setSize} options={[['small', '소형'], ['medium', '중형'], ['large', '대형'], ['lock', '잠금 화면']]} />
-        <WidgetPreview kind={kind} size={size} theme={st.widgetTheme} />
+        <WidgetPreview kind={kind} size={size} theme={st.widgetTheme} font={st.widgetFont} />
       </div>
     </Card>
+  )
+}
+
+// 위젯 글꼴: Scriptable 은 글꼴 파일을 못 읽고 iOS 에 설치된 글꼴을 이름(PostScript)으로만 씀 — 이름만 위젯에 넘김 (글꼴 파일은 안 올림)
+function WidgetFontField() {
+  const st = useSettings(), f = useSyncExternalStore(onFont, fontInfo), [name, setName] = useState(st.widgetFont || '')
+  useEffect(() => setName(st.widgetFont || ''), [st.widgetFont])
+  const save = (v) => { v = String(v || '').trim(); if (v === (st.widgetFont || '')) return; setSettings({ widgetFont: v }); setTimeout(syncNow, 500); toast(v ? '위젯 글꼴을 바꿨어요 · 위젯은 다음 새로 고침 때' : '위젯은 기본 글꼴로') }
+  return (
+    <Field label="위젯 글꼴">
+      <Seg small value={st.widgetFont ? 'mine' : 'sys'} onChange={(v) => { const n = v === 'mine' ? st.widgetFont || f?.ps || name : ''; if (v === 'mine' && !n) toast('글꼴 이름을 몰라요 · 먼저 디자인 › 글꼴에 ttf · otf 를 넣어 주세요'); else save(n) }} options={[['sys', '기본 (시스템)'], ['mine', '내 글꼴']]} />
+      {!!st.widgetFont && <input className="input" autoComplete="off" autoCapitalize="off" spellCheck={false} placeholder="글꼴 PostScript 이름" value={name} onChange={(e) => setName(e.target.value)} onBlur={() => save(name)} aria-label="위젯 글꼴 이름" />}
+      {!st.widgetFont && !f?.ps && <span className="tiny soft">위 디자인 › 글꼴에서 내 글꼴(ttf · otf)을 넣으면 이름을 알아서 채워요.</span>}
+      <span className="tiny soft">위젯(Scriptable)은 글꼴 파일을 읽지 못하고, 아이폰 · 아이패드에 <b>설치된</b> 글꼴만 이름으로 써요. 글꼴 회사 앱이나 글꼴 설치 앱(구성 프로파일)으로 같은 글꼴을 기기에 설치해 주세요. 설치 전에는 기본 글꼴로 나와요.{f?.ps ? ` 넣은 글꼴 이름: ${f.ps}` : ''}</span>
+    </Field>
   )
 }
 

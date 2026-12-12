@@ -22,8 +22,10 @@ module.exports = async function ({ SRC, APP }) {
   }[(D && D.theme) || 'basic'] || { bg: '#f5f6f8', ink: '#3d4a5e', soft: '#8794a8', rule: '#d9dee6', acc: '#5b6b86' }
   const C = (h, a) => new Color(h, a == null ? 1 : a)
   const INK = lock ? Color.white() : C(TH.ink), SOFT = lock ? C('#ffffff', 0.7) : C(TH.soft), RULE = lock ? C('#ffffff', 0.35) : C(TH.rule), ACC = lock ? Color.white() : C(TH.acc)
-  const F = (s, w) => (w === 'b' ? Font.mediumSystemFont(s) : w === 't' ? Font.thinSystemFont(s) : Font.lightSystemFont(s))
-  const LAB = (s) => Font.mediumSystemFont(s)
+  // 글꼴: 앱 설정의 위젯 글꼴(PostScript 이름) — iOS 에 설치돼 있어야 보이고, 없으면 시스템 글꼴
+  const FN = (D && typeof D.font === 'string' && D.font) || ''
+  const F = (s, w) => (FN ? new Font(FN, s) : w === 'b' ? Font.mediumSystemFont(s) : w === 't' ? Font.thinSystemFont(s) : Font.lightSystemFont(s))
+  const LAB = (s) => (FN ? new Font(FN, s) : Font.mediumSystemFont(s))
 
   const w = new ListWidget()
   if (!lock) { w.backgroundColor = C(TH.bg); w.setPadding(14, 15, 14, 15) }
@@ -79,7 +81,7 @@ module.exports = async function ({ SRC, APP }) {
   if (lock) {
     if (inline) {
       const s = KIND === 'today' ? (day && day.done ? '끝냄 · ' : '오늘 ') + title(day) : KIND === 'phase' ? (cur ? cur.n + ' ' + cur.done + '/' + cur.total : '일본어 ' + prog.done + '/' + prog.total) : goal ? goal.name + ' ' + dday(goal.date) : '일본어'
-      w.addText(s.length > 28 ? s.slice(0, 27) + '…' : s)
+      const it = w.addText(s.length > 28 ? s.slice(0, 27) + '…' : s); if (FN) it.font = F(12)
       return done()
     }
     if (circ) {
