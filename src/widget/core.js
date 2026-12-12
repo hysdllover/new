@@ -43,7 +43,9 @@ module.exports = async function ({ SRC, APP }) {
   const now = new Date(), today = ymd(now)
   const dOf = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d) }
   const dday = (k) => { if (!k) return '—'; const n = Math.round((dOf(k) - dOf(today)) / 86400000); return n > 0 ? 'D-' + n : n === 0 ? 'D-DAY' : 'D+' + -n }
-  const md = (k) => +k.slice(5, 7) + '.' + +k.slice(8)
+  const JWD = ['日', '月', '火', '水', '木', '金', '土']
+  const md = (k) => +k.slice(5, 7) + '月' + +k.slice(8) + '日' // 날짜는 일본식
+  const mdw = (k) => md(k) + '（' + JWD[dOf(k).getDay()] + '）'
   const tmr = (() => { const x = new Date(now); x.setDate(x.getDate() + 1); return ymd(x) })()
 
   // 가는 진행선 (그림)
@@ -105,7 +107,7 @@ module.exports = async function ({ SRC, APP }) {
     t(p, goal.name + '  ·  ' + md(goal.date), F(11, 'b'), INK).minimumScaleFactor = 0.8
   }
   const progBlock = (p, wd) => { const r = p.addStack(); t(r, '끝낸 날', F(10), SOFT); r.addSpacer(); t(r, prog.done + ' / ' + prog.total, F(10), SOFT); p.addSpacer(4); pline(p, prog.total ? prog.done / prog.total : 0, wd) }
-  const dayHead = (p, k, d, label) => head(p, label, d ? (d.done ? '끝냄' : d.x ? '쉼' : md(k)) : md(k))
+  const dayHead = (p, k, d, label) => head(p, label, d ? (d.done ? mdw(k) + ' 끝냄' : d.x ? mdw(k) + ' 쉼' : mdw(k)) : mdw(k))
   // 그날 할 일: [교재] 제목 · 범위 · 순서 (n 줄까지)
   const dayBody = (p, d, n, fs, url) => {
     if (!d || d.x) { t(p, d ? '쉬는 날이에요' : '일정이 없어요', F(fs), SOFT); return }

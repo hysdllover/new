@@ -2,7 +2,10 @@
 import { useMemo } from 'react'
 import { useColl } from '../store/store.js'
 import { widgetPayload } from '../sync/widgetData.js'
-import { today, dday, fmtShort, addDays } from '../lib/date.js'
+import { today, dday, addDays } from '../lib/date.js'
+import { jpDate } from '../lib/jlpt.js'
+
+const fmtShort = (k) => jpDate(k), mdw = (k) => jpDate(k, true) // 날짜는 일본식
 
 const TH = { basic: ['#f5f6f8', '#3d4a5e', '#8794a8', '#d9dee6', '#5b6b86'], paper: ['#fbfbf9', '#3a4659', '#8a93a2', '#dedfdb', '#4a5a78'], pencil: ['#fcfcfa', '#45484e', '#8d9096', '#d8d8d4', '#5d6066'] }
 
@@ -26,7 +29,7 @@ export function WidgetPreview({ kind, size, theme }) {
   const Head = ({ l, r }) => <div className="wp-head"><span>{l}</span><span>{r}</span></div>
   const DD = ({ big }) => goal ? <div><div className="wp-dd" style={{ fontSize: big, color: acc }}>{dday(goal.date)}</div><div className="wp-b">{goal.name} · {fmtShort(goal.date)}</div></div> : <div className="wp-s">목표 없음</div>
   const Prog = () => <div><div className="wp-row wp-s"><span>끝낸 날</span><span>{prog.done} / {prog.total}</span></div><Line r={prog.total ? prog.done / prog.total : 0} /></div>
-  const dh = (k, d, l) => <Head l={l} r={d ? (d.done ? '끝냄' : d.x ? '쉼' : fmtShort(k)) : fmtShort(k)} />
+  const dh = (k, d, l) => <Head l={l} r={d ? (d.done ? mdw(k) + ' 끝냄' : d.x ? mdw(k) + ' 쉼' : mdw(k)) : mdw(k)} />
   const Body = ({ d, n }) => !d || d.x ? <div className="wp-s">{d ? '쉬는 날이에요' : '일정이 없어요'}</div> : (
     <div>
       <div className={'wp-task' + (d.done ? ' done' : '')}>{d.bk && <em>{d.bk}</em>}<span className="wp-b">{d.tx}</span></div>

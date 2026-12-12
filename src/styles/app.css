@@ -415,6 +415,8 @@ input.input[type="date"]::-webkit-date-and-time-value { text-align: left; }
 .jp-src { margin: -4px 0 10px; }
 .jp-d { min-height: 110px; }
 .jp-d.rest { background: transparent; }
+/* 날짜는 일본식: 달력 칸은 13日 (1일 · 첫날만 12月1日), 아이폰 목록은 12月13日 */
+.jp-d .cal-dt { white-space: nowrap; } .jp-d .jp-m:not(.on) { display: none; }
 .jp-i { display: flex; gap: 5px; align-items: baseline; }
 .jp-i span { font-family: var(--font), "Hiragino Sans", sans-serif; }
 .jp-dt { font-size: calc(11px * var(--ts, 1)); line-height: 1.45; color: var(--soft); }
@@ -423,4 +425,5 @@ input.input[type="date"]::-webkit-date-and-time-value { text-align: left; }
 @media (max-width: 759px) {
   .jp-d { min-height: 0; }
   .jp-d .jp-i, .jp-d .jp-dt { grid-column: 2; }
+  .jp-d { grid-template-columns: 74px minmax(0, 1fr) 24px; } .jp-d .jp-m:not(.on) { display: inline; }
 }

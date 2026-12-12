@@ -1,13 +1,13 @@
 // 일본어(JLPT) 진도 달력: 오늘 할 일 · 진행선 · 주마다 7칸(아이패드 · 인쇄) / 날짜 목록(아이폰 · 지난 날은 접기) · 날짜를 누르면 할 일 순서
 import { useState } from 'react'
 import { useChecks, toggleJp } from '../lib/data.js'
-import { JP_DAYS, JP_HEAD, JP_SRC, JP_BOOKS, JP_FOOT, JP_PH, jpBook, jpMeta, jpSteps, jpId, jpStudyDays } from '../lib/jlpt.js'
+import { JP_DAYS, JP_HEAD, JP_SRC, JP_BOOKS, JP_FOOT, JP_PH, JWD, jpBook, jpMeta, jpSteps, jpId, jpStudyDays, jpDate } from '../lib/jlpt.js'
 import { Card, Check, Line } from '../components/ui.jsx'
 import { openSheet } from '../components/toast.js'
-import { today, addDays, parseYmd, WD } from '../lib/date.js'
+import { today, addDays, parseYmd } from '../lib/date.js'
 
 const BK = Object.fromEntries(JP_BOOKS.map(([c, l]) => [c, l]))
-const md = (k) => `${+k.slice(5, 7)}/${+k.slice(8)}`
+const md = (k) => jpDate(k), WD = JWD // 날짜는 일본식 (12月13日 · 日)
 const byK = Object.fromEntries(JP_DAYS.map((e) => [e.k, e]))
 const Tag = ({ e }) => { const b = jpBook(e); return b ? <em className={'jp-bk jp-' + b}>{BK[b]}</em> : null }
 const Steps = ({ e }) => <ol className="pdl-ol jp-ol">{jpSteps(e).map((s, i) => <li key={i}>{s}</li>)}</ol>
@@ -16,7 +16,7 @@ function DaySheet({ k }) {
   const checks = useChecks(), e = byK[k], done = !!checks[jpId(k)]
   return (
     <div className="jp-sheet">
-      <div className="tiny soft">{md(k)} ({WD[parseYmd(k).getDay()]}){e.ph ? ' · ' + JP_PH[e.ph].n : ''}</div>
+      <div className="tiny soft">{jpDate(k, true)}{e.ph ? ' · ' + JP_PH[e.ph].n : ''}</div>
       <div className="jp-task"><Tag e={e} />{e.tx}</div>
       <div className="small soft">{e.dt}{jpMeta(e) ? ' · ' + jpMeta(e) : ''}</div>
       <Steps e={e} />
@@ -43,7 +43,7 @@ export default function Japanese() {
       </header>
       {cur && (
         <Card className="jp-today">
-          <div className="tiny soft">{cur.k === t0 ? '오늘' : '다음'} {md(cur.k)} ({WD[parseYmd(cur.k).getDay()]}){cur.ph ? ' · ' + JP_PH[cur.ph].n : ''}</div>
+          <div className="tiny soft">{cur.k === t0 ? '오늘' : '다음'} {jpDate(cur.k, true)}{cur.ph ? ' · ' + JP_PH[cur.ph].n : ''}</div>
           <div className="jp-task"><Tag e={cur} />{cur.tx}</div>
           <div className="small soft">{cur.dt}{jpMeta(cur) ? ' · ' + jpMeta(cur) : ''}</div>
           <Steps e={cur} />
@@ -58,7 +58,7 @@ export default function Japanese() {
       <div className="legend jp-ph">{JP_PH.slice(1).map((p) => <span key={p.n}><b className="jp-phn">{p.n}</b>{p.r}</span>)}</div>
       <div className="tiny soft jp-src">{JP_SRC}</div>
       <div className={'cal jp-cal' + (all ? ' showall' : '')}>
-        <div className="cal-wk cal-wd" aria-hidden="true">{['월', '화', '수', '목', '금', '토', '일'].map((w) => <div key={w}>{w}</div>)}</div>
+        <div className="cal-wk cal-wd" aria-hidden="true">{['月', '火', '水', '木', '金', '土', '日'].map((w) => <div key={w}>{w}</div>)}</div>
         {weeks.map((W) => <div key={W[0]} className="cal-wk">{W.map((k) => byK[k] ? <JDay key={k} e={byK[k]} done={!!checks[jpId(k)]} t0={t0} /> : <div key={k} className="cal-pad" />)}</div>)}
       </div>
       <div className="foot tiny soft">{JP_FOOT.map(([a, b]) => <div key={a}><b>{a}</b> {b}</div>)}<div>날짜를 누르면 그날 할 일이 순서대로 나와요. 체크는 아이폰 · 아이패드가 같이 써요.</div></div>
@@ -72,7 +72,7 @@ function JDay({ e, done, t0 }) {
   return (
     <div className={cls} id={'jd-' + e.k} role="button" tabIndex={0} onClick={open} onKeyDown={(ev) => ev.key === 'Enter' && open()} aria-label={`일본어 ${md(e.k)} 할 일`}>
       <div className="cal-top">
-        <span className="cal-dt num">{md(e.k)}<small>{WD[parseYmd(e.k).getDay()]}{e.k === t0 ? ' · 오늘' : ''}</small></span>
+        <span className="cal-dt num"><span className={'jp-m' + (e.k.endsWith('-01') || e.k === JP_DAYS[0].k ? ' on' : '')}>{+e.k.slice(5, 7)}月</span>{+e.k.slice(8)}日<small>{WD[parseYmd(e.k).getDay()]}{e.k === t0 ? ' · 오늘' : ''}</small></span>
         {e.t === 'r' && <span className="cal-tag">복습</span>}{e.t === 'm' && <span className="cal-tag">모의</span>}
         {e.t !== 'x' && <Check on={done} onClick={() => toggleJp(e.k)} label={done ? '끝냄 취소' : '이 날 끝냄'} />}
       </div>

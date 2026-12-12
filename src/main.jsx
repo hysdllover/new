@@ -19,7 +19,7 @@ async function boot() {
   // 위젯 링크: ?go=탭.세그먼트 · ?done=YYYY-MM-DD (누르면 그날 일본어 끝냄 · 다시 누르면 취소)
   const g = q.get('go'); if (g) { const [tab, seg] = g.split('.'); go(tab, seg) }
   const dn = q.get('done')
-  if (/^\d{4}-\d{2}-\d{2}$/.test(dn || '')) { go('jp'); const on = toggleJp(dn, { quiet: true }); setTimeout(() => toast(`일본어 ${+dn.slice(5, 7)}/${+dn.slice(8)} ${on ? '끝냄' : '끝냄 취소'}`, { label: '되돌리기', fn: () => toggleJp(dn, { quiet: true }) }), 400) }
+  if (/^\d{4}-\d{2}-\d{2}$/.test(dn || '')) { go('jp'); const on = toggleJp(dn, { quiet: true }); setTimeout(() => toast(`일본어 ${+dn.slice(5, 7)}月${+dn.slice(8)}日 ${on ? '끝냄' : '끝냄 취소'}`, { label: '되돌리기', fn: () => toggleJp(dn, { quiet: true }) }), 400) }
   if (q.toString()) history.replaceState(null, '', location.pathname)
   createRoot(document.getElementById('root')).render(<App />)
   if ('serviceWorker' in navigator && import.meta.env.PROD) {
