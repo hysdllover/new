@@ -1,10 +1,9 @@
 // 일본어(JLPT) 진도 달력 — 아티팩트 '일본어 진도 달력'에서 옮김 (순수 모듈, tests 에서도 씀)
-// 2026.12.1 – 2027.2.21 · JLPT 한권으로 끝내기 N5 한 권 (착붙는 일본어는 안 씀) → N4
-export const JP_HEAD = '2026年12月1日〜2027年2月21日 · 12月10日〜12日 토익 주간은 쉼 · 하루 1시간 · JLPT 한권으로 끝내기 N5 (어휘 → 문법 → 독해 → 청해 → 모의) → N4'
-export const JP_SRC = '12월 1 · 2장 어휘 (10분 복습 · 35분 진도 · 15분 오답) · 1월 3장 핵심문법 하루 5개 · 1월 말 4장 독해 · 2월 5장 청해 · 실전모의테스트 2회'
+// 2026.12.1 시작 · 12/13부터 원래 하루 분량을 이틀로 · JLPT 한권으로 끝내기 N5 한 권 (착붙는 일본어는 안 씀) → N4
+export const JP_SRC = '1 · 2장 어휘 (5분 복습 · 20분 진도 · 5분 확인) → 3장 핵심문법 하루 2~3개 → 4장 독해 → 5장 청해 → 실전모의테스트 2회 (한 회를 나흘에)'
 export const JP_BOOKS = [['h', '한권', 'JLPT 한권으로 끝내기 N5'], ['q', '퀴즈', '교재 없이 Claude와 푸는 퀴즈']]
 export const JP_FOOT = [
-  ['문법 날', '지난 단어 퀴즈 → 핵심문법 5개 → 예문 소리 내어 읽기 → 문장 1개 만들어 첨삭'],
+  ['문법 날', '지난 단어 퀴즈 → 핵심문법 2~3개 → 예문 소리 내어 읽기 → 문장 1개 만들어 첨삭'],
   ['독해 · 청해 날', '예제 → 확인문제 → 해설집 채점 → 모르는 문장 · 단어 질문 · 듣기는 한권 MP3'],
 ]
 export const JP_PH = [null, { n: '가나 · 발음' }, { n: '한권 N5 어휘' }, { n: '한권 N5 문법' }, { n: '독해' }, { n: '청해' }, { n: 'N5 마무리' }] // 기간(r)은 아래에서 날짜로 채움
@@ -97,19 +96,54 @@ const pad = (n) => String(n).padStart(2, '0')
 export const JWD = ['日', '月', '火', '水', '木', '金', '土']
 export const jpDate = (k, wd = false) => `${+k.slice(5, 7)}月${+k.slice(8)}日` + (wd ? `（${JWD[new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8)).getDay()]}）` : '')
 
-// 날마다: { k, ph, t, tx, dt, kd, w(단어 수), kj(한자 수), wc · kc(누적) }
+// 12/13부터는 원래 하루 분량을 이틀로 나눔 (공부량 반으로) — RAW 는 원래 하루 분량 그대로 둠
+export const JP_SPLIT = '2026-12-13'
+const kOf = (md) => { const [m, d] = md.split('-').map(Number); return `${m === 12 ? 2026 : 2027}-${pad(m)}-${pad(d)}` }
+const nextK = (k) => { const d = new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8) + 1); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` }
+const LIST = ' · '
+// 하루 → 두 날: 쪽 범위 · 핵심문법 번호 · 항목 목록을 반으로, 나눌 수 없으면 할 일 순서를 반씩 (sp · cut)
+const DT_KINDS = new Set(['hv', 'hq', 'hr', 'hl', 'hc', 'h0', 'hg', 'ht']) // 할 일에 범위(dt)가 들어가는 종류
+function halves(o) {
+  const H = ['前半', '後半'], two = (f) => [0, 1].map(f), byStep = (cut) => two((i) => ({ ...o, tx: `${o.tx} ${H[i]}`, sp: i + 1, cut }))
+  if (o.kd === 'hm1') return two((i) => ({ ...o, tx: `${o.tx} ${H[i]}`, dt: i ? '문법·독해 40분' : '문자·어휘 20분 · ' + o.dt.split(LIST).pop(), mk: i + 1 }))
+  if (o.kd === 'hm2') return byStep(1).map((x, i) => ({ ...x, dt: o.dt.split(LIST)[i] || o.dt }))
+  if (!DT_KINDS.has(o.kd)) return byStep()
+  if (o.kd === 'hq' && o.dt.endsWith(' · 확인문제')) { const base = o.dt.slice(0, -' · 확인문제'.length); return [{ ...o, kd: 'hv', dt: base, half: 1 }, { ...o, tx: o.tx + ' 확인문제', dt: base + ' 확인문제', half: 1 }] }
+  const g = o.dt.match(/(\d+)~(\d+)번/)
+  if (g) { const a = +g[1], b = +g[2], m = a + Math.ceil((b - a + 1) / 2) - 1; return [[a, m], [m + 1, b]].map(([x, y]) => ({ ...o, tx: `문법 ${x}–${y}`, dt: o.dt.replace(g[0], `${x}~${y}번`) })) }
+  const pg = o.dt.match(/p\.(\d+)–(\d+)/)
+  if (pg) { const a = +pg[1], b = +pg[2], m = a + Math.floor((b - a) / 2); return [[a, m], [m + 1, b]].map(([x, y], i) => ({ ...o, tx: `${o.tx} ${H[i]}`, dt: o.dt.replace(pg[0], `p.${x}–${y}`), half: 1 })) }
+  const tail = (o.dt.match(/\s*\(.*\)$/) || [''])[0], body = o.dt.slice(0, o.dt.length - tail.length)
+  let L = body.split(LIST), page = ''
+  if (L.length > 1 && /^p\.\d+$/.test(L[L.length - 1])) page = LIST + L.pop() // 'p.297' 같은 시작 쪽은 두 날 모두에
+  if (L.length > 1) { const m = Math.ceil(L.length / 2); return [L.slice(0, m).join(LIST), L.slice(m).join(LIST)].map((dt, i) => ({ ...o, tx: `${o.tx} ${H[i]}`, dt: dt + page + (i ? tail : ''), half: 1 })) }
+  const D = body.match(/^(.*\s)?(\S+·\S+)$/) // '스피드 체크북 문자·어휘' · '형용사·부사·외래어·인사말·접미어'
+  if (D) { const it = D[2].split('·'), m = Math.ceil(it.length / 2); return [it.slice(0, m), it.slice(m)].map((x, i) => ({ ...o, tx: `${o.tx} ${H[i]}`, dt: (D[1] || '') + x.join('·') + page + (i ? tail : ''), half: 1 })) }
+  const T = o.tx.match(/^(\S+ )?(\S+)·(\S+)$/) // '2장 명사·동사'
+  if (T) return [T[2], T[3]].map((x) => ({ ...o, tx: (T[1] || '') + x, dt: `${o.dt} · ${x}`, half: 1 }))
+  return byStep()
+}
+
+// 날마다: { k, ph, t, tx, dt, kd, w(단어 수), kj(한자 수), wc · kc(누적), ok(원래 날짜), half(분량 반) · sp(할 일 순서 반) }
 export const JP_DAYS = (() => {
-  let wc = 0, kc = 0
-  return RAW.split('\n').map((l) => {
-    const [md, ph, t, tx, dt, kd] = l.split('|'), [m, d] = md.split('-').map(Number)
-    const k = `${m === 12 ? 2026 : 2027}-${pad(m)}-${pad(d)}`
-    const w = t === 's' && +ph >= 3 ? 10 : 0, kj = t === 's' && +ph >= 3 && k <= '2027-01-31' ? 3 : 0
-    wc += w; kc += kj
-    return { k, ph: +ph, t, tx, dt, kd, w, kj, wc, kc }
-  })
+  let wc = 0, kc = 0, k = null
+  const out = []
+  for (const l of RAW.split('\n')) {
+    const [md, ph, t, tx, dt, kd] = l.split('|'), ok = kOf(md), o = { ph: +ph, t, tx, dt, kd, ok }
+    const parts = ok < JP_SPLIT ? [o] : halves(o)
+    parts.forEach((x, i) => {
+      k = ok < JP_SPLIT ? ok : k && k >= JP_SPLIT ? nextK(k) : JP_SPLIT
+      const s = x.t === 's' && x.ph >= 3, kj0 = s && ok <= '2027-01-31' ? 3 : 0
+      const w = s ? (parts.length > 1 ? 5 : 10) : 0, kj = parts.length > 1 ? (i ? Math.max(0, kj0 - 2) : Math.min(2, kj0)) : kj0
+      wc += w; kc += kj
+      out.push({ ...x, k, w, kj, wc, kc })
+    })
+  }
+  return out
 })()
 // 구간마다 첫날〜끝날 ('12月7日〜12月31日')
 for (let ph = 1; ph < JP_PH.length; ph++) { const ds = JP_DAYS.filter((e) => e.ph === ph).map((e) => e.k); JP_PH[ph].r = ds.length ? `${jpDate(ds[0])}〜${jpDate(ds[ds.length - 1])}` : '' }
+export const JP_HEAD = `2026年12月1日〜${JP_DAYS[JP_DAYS.length - 1].k.slice(0, 4)}年${jpDate(JP_DAYS[JP_DAYS.length - 1].k)} · 12月13日부터 하루 분량을 이틀로 (하루 30분) · JLPT 한권으로 끝내기 N5 (어휘 → 문법 → 독해 → 청해 → 모의) → N4`
 export const jpStudyDays = () => JP_DAYS.filter((e) => e.t !== 'x')
 
 // 교재 표시: 한권 · 퀴즈 (가나 · 발음 주간과 Claude 퀴즈 날은 '퀴즈')
@@ -130,13 +164,13 @@ export function jpSteps(e) {
     m15: ['Claude에게 "모의고사" 요청 (15문제, 핵심문법 범위)', '채점 후 "오답"으로 틀린 문제 해설 듣기', '틀린 문법은 한권 핵심문법 해당 번호 다시 읽기'],
     hg: [`한권 3장 「핵심문법」(p.189~) ${e.dt} 읽기`, '예문 소리 내어 읽고, 처음 보는 문법만 표시', '해당 확인문제 풀고 별책 해설집으로 채점', `Claude: 표시한 문법으로 문장 1개 만들어 첨삭 → ${W}`],
     hgo: ['한권 문법 확인문제 중 틀린 것 다시 풀기', 'Claude에게 "오답" 요청', '이번 주 단어 퀴즈'],
-    ht: ['한권 3장 「문제 유형 공략하기」(p.184~188) 읽기', '주요 감동사 · 접속사 · 부사 베스트 외우기', `Claude: 유형별 문제 5개 → ${W}`],
+    ht: [`한권 3장 「${e.dt.replace(' · ', '」 ')} 읽기`, '주요 감동사 · 접속사 · 부사 베스트 외우기', `Claude: 유형별 문제 5개 → ${W}`],
     hr: [`한권 4장 독해: ${e.dt}`, '예제 → 확인문제 순서로 풀기', '해설집으로 채점, 모르는 단어 표시', `Claude: 모르는 문장 질문 → ${W}`],
     hl: [`한권 5장 청해: ${e.dt}`, 'MP3(다락원 홈페이지 · QR)로 듣고 문제 풀기', '스크립트 보며 다시 듣기 → 따라 말하기', `Claude: ${W}`],
     hc: [`한권 ${e.dt}`, '모르는 것만 표시', 'Claude에게 표시한 것으로 퀴즈 요청'],
     hm1: [`한권 실전모의테스트 ${e.dt.split(' · ').pop()}: 문자 · 어휘 20분`, '이어서 문법 · 독해 40분 (시간 재기)', '별책 해답 용지에 마킹 연습', '오늘은 60분 걸려요'],
-    hm2: ['청해 30분 (MP3)', '별책 해설집으로 전체 채점 → 채점표로 예상 점수 확인', '점수를 Claude에게 알려주기'],
-    ho: [`${e.tx.replace(' 오답', '')} 틀린 문제를 해설집으로 확인`, 'Claude에게 틀린 유형 질문', '틀린 단어 · 문법 정리'],
+    hm2: ['청해 30분 (MP3) 풀기', '별책 해설집으로 전체 채점 → 채점표로 예상 점수 확인', '점수를 Claude에게 알려주기'],
+    ho: [`${e.tx.replace(/ 오답.*$/, '')} 틀린 문제를 해설집으로 확인`, 'Claude에게 틀린 유형 질문', '틀린 단어 · 문법 정리'],
     end: ['지금까지 오답 노트 훑기', 'Claude에게 "진도" 요청 → N5 결과 정리', 'N4 교재 정하고 다음 계획 세우기'],
     h0: [`한권 ${e.tx}: ${e.dt}`, '처음 보는 내용 표시해 두기', 'Claude에게 표시한 부분 질문'],
     hv: ['10분 · 전날 단어 뜻 가리고 다시 보기', `35분 · ${e.dt} 단어 외우기`, '15분 · 별책 2 스피드체크북에서 오늘 범위 확인'],
@@ -146,7 +180,11 @@ export function jpSteps(e) {
     hw2: ['지금까지 틀린 확인문제 다시 풀기', '별책 1 해설집으로 확인', 'Claude에게 "오답" 요청'],
     x: ['쉬는 날이에요. 시험 잘 봐요.'],
   }
-  return (S[e.kd] || []).filter(Boolean)
+  let st = (S[e.kd] || []).filter(Boolean)
+  if (e.half) st = st.map((x) => x.replace(/^10분 · /, '5분 · ').replace(/^35분 · /, '20분 · ').replace(/^15분 · /, '5분 · '))
+  if (e.mk) st = [e.mk === 1 ? `한권 실전모의테스트 ${e.dt.split(' · ').pop()}: 문자 · 어휘 20분 (시간 재기)` : '한권 실전모의테스트 이어서: 문법 · 독해 40분 (시간 재기)', '별책 해답 용지에 마킹 연습', '채점은 청해까지 끝낸 뒤에 한 번에']
+  else if (e.sp) { const m = e.cut || Math.ceil(st.length / 2); st = e.sp === 1 ? st.slice(0, m) : st.slice(m) }
+  return st
 }
 // 끝냄 기록 id ('checks' 컬렉션, 토익 날과 겹치지 않게)
 export const jpId = (k) => 'jp:' + k
