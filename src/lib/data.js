@@ -23,6 +23,13 @@ export function toggleJp(k, { quiet } = {}) {
   if (!quiet) toast(on ? `일본어 ${+k.slice(5, 7)}月${+k.slice(8)}日 끝냄` : '끝냄 취소', { label: '되돌리기', fn: () => undoChanges(ch) })
   return on
 }
+// 한능검 진도: 'kh:날짜'
+export function toggleKh(k) {
+  const id = 'kh:' + k, on = !find('checks', id)?.done
+  const ch = recordChanges(() => put('checks', { id, done: on, at: Date.now() }))
+  toast(on ? `한능검 ${+k.slice(5, 7)}/${+k.slice(8)} 끝냄` : '끝냄 취소', { label: '되돌리기', fn: () => undoChanges(ch) })
+  return on
+}
 export function toggleDay(k, { quiet } = {}) {
   const on = !isDone(k)
   const ch = recordChanges(() => put('checks', { id: k, done: on, at: Date.now() }))

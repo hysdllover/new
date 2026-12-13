@@ -5,9 +5,10 @@ import { TABS, go, useNav } from './lib/nav.js'
 import { Icon, UiHost } from './components/ui.jsx'
 import { startSync } from './sync/sync.js'
 import Japanese from './views/Japanese.jsx'
+import History from './views/History.jsx'
 import Settings from './views/Settings.jsx'
 
-const VIEWS = { jp: Japanese, settings: Settings } // 토익 화면(달력 · 상세 · 모의고사)은 숨김
+const VIEWS = { jp: Japanese, kh: History, settings: Settings } // 토익 화면(달력 · 상세 · 모의고사)은 숨김
 
 // 화면 하나가 오류 나도 앱 전체가 멈추지 않게
 class Guard extends Component {

@@ -1,9 +1,10 @@
 // 화면 이동: 탭 + 탭 안 세그먼트 (이 기기에 기억) — 위젯 링크 ?go=탭.세그먼트
 import { useSyncExternalStore } from 'react'
 
-// 토익(달력 · 상세 · 모의고사)은 시험이 끝나 숨김 — 화면 코드와 데이터는 그대로 둠
+// 일본어 · 한능검 · 설정. 토익(달력 · 상세 · 모의고사)은 시험이 끝나 숨김 — 화면 코드와 데이터는 그대로 둠
 export const TABS = [
   ['jp', '일본어', 'book'],
+  ['kh', '한능검', 'flag'],
   ['settings', '설정', 'settings'],
 ]
 const HOME = TABS[0][0]
