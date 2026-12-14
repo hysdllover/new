@@ -47,7 +47,9 @@ test('위젯 본체: 가짜 Scriptable 에서 모든 형태 · 크기가 오류 
   const k0 = ymd(new Date()), k1 = ymd(new Date(Date.now() + 86400000))
   const D = { v: 3, theme: 'basic', goal: { name: 'N5 마무리', date: '2027-02-21' }, prog: { done: 3, total: 80 },
     ph: [{ n: '한권 N5 어휘', r: '12/7–12/31', from: '2000-01-01', to: '2999-01-01', done: 3, total: 20 }, { n: '청해', r: '2/4–2/11', from: '2999-01-02', to: '2999-02-01', done: 0, total: 8 }],
-    days: [{ k: k0, x: 0, done: false, bk: '한권', tx: 'もんだい1 ②', dt: '한자읽기 p.32–41', ph: '한권 N5 어휘', st: ['a', 'b', 'c'], wc: 10, kc: 3 }, { k: k1, x: 1, done: false, bk: '', tx: '쉼', dt: '', ph: '', st: [], wc: 10, kc: 3 }] }
+    days: [{ k: k0, x: 0, done: false, bk: '한권', tx: 'もんだい1 ②', dt: '한자읽기 p.32–41', ph: '한권 N5 어휘', st: ['a', 'b', 'c'], wc: 10, kc: 3 }, { k: k1, x: 1, done: false, bk: '', tx: '쉼', dt: '', ph: '', st: [], wc: 10, kc: 3 }],
+    kh: { goal: { name: '한능검 심화', date: '2027-02-13' }, prog: { done: 1, total: 61 }, ph: [{ n: '1회독', r: '12/14–12/27', from: '2000-01-01', to: '2999-01-01', done: 1, total: 14 }],
+      days: [{ k: k0, e: 0, done: false, bk: '1회독', tx: 'P1. 1~2', dt: '선사 시대, 고조선과 여러 나라', st: ['x', 'y', 'z'] }] } }
   const run = async (param, fam) => {
     const texts = [], urls = []
     const mk = (name) => new Proxy(function () {}, {
@@ -72,6 +74,12 @@ test('위젯 본체: 가짜 Scriptable 에서 모든 형태 · 크기가 오류 
   assert.ok(texts.includes('もんだい1 ②') && texts.includes('한권')); assert.ok(urls.includes('https://a/?done=' + k0))
   assert.ok((await run('', 'medium')).texts.some((s) => /^D-\d+$/.test(s)))
   assert.ok((await run('구간', 'large')).texts.includes('청해'))
+  // 한능검도 같이
+  { const r = await run('오늘', 'medium'); assert.ok(r.texts.includes('P1. 1~2') && r.texts.includes('1회독')); assert.ok(r.urls.includes('https://a/?khdone=' + k0)) }
+  assert.ok((await run('', 'medium')).texts.filter((x) => /^D-\d+$/.test(x)).length === 2)
+  assert.ok((await run('구간', 'medium')).texts.includes('1회독'))
+  for (const fam of ['accessoryInline', 'accessoryRectangular']) assert.ok((await run('', fam)).texts.some((x) => /한능검/.test(x)), fam)
+  { const kh = D.kh; delete D.kh; for (const k of ['', '디데이', '오늘', '구간']) assert.ok((await run(k, 'large')).texts.length > 0); D.kh = kh } // 한능검 없는 예전 요약도
   for (const k of ['', '디데이', '구간']) for (const fam of ['accessoryInline', 'accessoryCircular', 'accessoryRectangular']) assert.ok(!(await run(k, fam)).texts.some((x) => /끝낸 날|\/ 80/.test(x)), '잠금 화면엔 끝낸 날 없음 ' + k + fam)
   D.font = 'MyHand-Regular' // 설치된 글꼴 이름으로 그려도 오류 없음
   for (const fam of ['small', 'medium', 'accessoryInline']) assert.ok((await run('', fam)).texts.length > 0)

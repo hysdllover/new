@@ -133,7 +133,7 @@ function WidgetCard() {
           <button className="btn primary" disabled={!raw} onClick={() => copy(buildLoader({ widgetRaw: raw, appUrl: APP_URL() }), '로더를 복사했어요 · Scriptable 에 붙여 넣으세요')}><Icon name="copy" size={15} />로더 복사</button>
           {!raw && <span className="small soft">먼저 동기화를 연결해 주세요 (위젯은 동기화된 요약을 읽어요)</span>}
         </div>
-        <Field label="위젯 색"><Seg small value={st.widgetTheme} onChange={(v) => { setSettings({ widgetTheme: v }); setTimeout(syncNow, 500) }} options={[['basic', '블루그레이'], ['paper', '종이'], ['pencil', '연필']]} /></Field>
+        <Field label="위젯 색"><Seg small value={st.widgetTheme} onChange={(v) => { setSettings({ widgetTheme: v }); setTimeout(syncNow, 500) }} options={[['basic', '블루그레이'], ['paper', '종이'], ['pencil', '연필 · 흰 바탕']]} /></Field>
         <WidgetFontField />
         <Field label="Parameter (눌러서 미리보기)">
           <div className="chips">{WIDGET_KINDS.map(([k, l]) => <button key={k} className={'chip' + (kind === k ? ' on' : '')} onClick={() => setKind(k)}>{l}{k ? <span className="soft"> · {k}</span> : <span className="soft"> · 비움</span>}</button>)}</div>
