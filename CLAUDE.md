@@ -23,7 +23,7 @@
 - React 19 + Vite PWA. 데이터는 idb-keyval(키 `x:<컬렉션>` — 예전 앱 데이터와 분리) + GitHub Gist 동기화(gist `exam-study-sync`: data.json · widget.json · backup-날짜.json)
 - 구조: `src/lib/plan.js`(기본 진도표 · 상세 계획 규칙, 순수 함수) · `src/lib/data.js`(날 고치기 · 끝냄 · 모의고사) · `src/store/`(저장) · `src/sync/`(동기화 · 위젯 요약) · `src/lib/jlpt.js`(일본어 진도 · 할 일 순서) · `src/lib/khs.js`(한능검 진도, 끝냄 id `kh:날짜`) · `src/views/`(달력 · 상세 · 일본어 · 모의고사 · 설정)
 - 위젯은 Scriptable: 사용자는 `src/lib/scriptable.js` 의 로더만 붙여 넣고, 본체 `src/widget/core.js`(일반 JS 파일)는 앱과 함께 배포되어 자동으로 받음
-- 위젯은 일본어(JLPT) 기준 (widget.json v3). 새 위젯 형태를 넣으면 `WIDGET_KINDS`(scriptable.js) · 본체 KIND 표 · 설정 미리보기(`src/views/WidgetPreview.jsx` 의 `PREVIEW_KINDS`)를 함께 — `tests/core.test.js` 가 검사
+- 위젯은 일본어(JLPT) + 한능검(widget.json v3, 한능검은 `kh`). 새 위젯 형태를 넣으면 `WIDGET_KINDS`(scriptable.js) · 본체 KIND 표 · 설정 미리보기(`src/views/WidgetPreview.jsx` 의 `PREVIEW_KINDS`)를 함께 — `tests/core.test.js` 가 검사
 - `npm test` (node --test), `npm run build`, `npm run audit`
 - 진도의 원본은 이 앱 (아티팩트 '토익 · 토스 진도 달력'은 더 이상 쓰지 않음): 기본 표 `ROWS`(plan.js) 위에 앱에서 고친 날(`plan` 컬렉션, id = 날짜)을 덮어씀. 기본 표를 고칠 때 `tests/plan.test.js` 의 하루 시간 합계도 맞추기. 상세 계획은 템플릿(`TPL` · 시간 `MIN`, 사용자 수정은 `tpl` 컬렉션)으로 만들고, 하루만 고친 날은 `plan` 레코드의 `detail` 이 그대로 쓰임 · 12/1부터 하루 목표(`MIN.goal`)만큼 보강으로 채움
 - 예전 스터디 대시보드는 `backup/study-dashboard-v1` 브랜치에 보관

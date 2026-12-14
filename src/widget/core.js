@@ -18,7 +18,7 @@ module.exports = async function ({ SRC, APP }) {
   const TH = {
     basic: { bg: '#f5f6f8', ink: '#3d4a5e', soft: '#8794a8', rule: '#d9dee6', acc: '#5b6b86' },
     paper: { bg: '#fbfbf9', ink: '#3a4659', soft: '#8a93a2', rule: '#dedfdb', acc: '#4a5a78' },
-    pencil: { bg: '#fcfcfa', ink: '#45484e', soft: '#8d9096', rule: '#d8d8d4', acc: '#5d6066' },
+    pencil: { bg: '#ffffff', ink: '#3e4146', soft: '#8d9096', rule: '#e4e4e1', acc: '#55585e' }, // 흰 배경화면과 같은 흰 바탕
   }[(D && D.theme) || 'basic'] || { bg: '#f5f6f8', ink: '#3d4a5e', soft: '#8794a8', rule: '#d9dee6', acc: '#5b6b86' }
   const C = (h, a) => new Color(h, a == null ? 1 : a)
   const INK = lock ? Color.white() : C(TH.ink), SOFT = lock ? C('#ffffff', 0.7) : C(TH.soft), RULE = lock ? C('#ffffff', 0.35) : C(TH.rule), ACC = lock ? Color.white() : C(TH.acc)
@@ -66,100 +66,122 @@ module.exports = async function ({ SRC, APP }) {
     return done()
   }
 
-  // ── 고르기 ──
+  // ── 고르기 ── 일본어(D) + 한능검(D.kh, 있으면). 한능검 날은 { k, done, bk(구분), tx(범위), dt(내용), st, e(시험) }
   const dayOf = (k) => (D.days || []).find((d) => d.k === k)
   const day = dayOf(today), prog = D.prog || { done: 0, total: 0 }, goal = D.goal || null
-  const PH = D.ph || [], cur = PH.find((p) => p.from <= today && today <= p.to) || PH.find((p) => p.from > today) || null
+  const curOf = (L) => L.find((p) => p.from <= today && today <= p.to) || L.find((p) => p.from > today) || null
+  const PH = D.ph || [], cur = curOf(PH)
+  const K = D.kh || null, kdOf = (k) => (K && K.days || []).find((d) => d.k === k)
+  const kday = kdOf(today), kprog = (K && K.prog) || { done: 0, total: 0 }, kgoal = (K && K.goal) || null
+  const KPH = (K && K.ph) || [], kcur = curOf(KPH)
   const toggle = day && !day.x ? APP + '?done=' + today : APP + '?go=jp'
+  const ktoggle = kday && !kday.e ? APP + '?khdone=' + today : APP + '?go=kh'
   const title = (d) => (!d ? '일정 없음' : d.x ? '쉬는 날' : d.tx)
   const cnt = day ? '단어 ' + day.wc + ' · 한자 ' + day.kc : ''
-  // 오늘이 쉬는 날이면 다음 공부 날을 같이 보여 줌 (대형은 늘 내일)
+  const goals = [goal, kgoal].filter(Boolean)
   const nextD = (D.days || []).find((d) => d.k > today && !d.x)
-  const second = (big) => { const d = !day || day.x ? nextD : big ? dayOf(tmr) : null; return d ? [d, d.k === tmr ? 'TOMORROW' : 'NEXT'] : null }
+  const second = () => { const d = !day || day.x ? nextD : dayOf(tmr); return d ? [d, d.k === tmr ? 'TOMORROW' : 'NEXT'] : null }
 
   // ── 잠금 화면 ──
   if (lock) {
     if (inline) {
-      const s = KIND === 'today' ? (day && day.done ? '끝냄 · ' : '오늘 ') + title(day) : KIND === 'phase' ? (cur ? cur.n + ' ' + cur.done + '/' + cur.total : '일본어') : goal ? goal.name + ' ' + dday(goal.date) : '일본어'
+      const s = KIND === 'today' ? (day && day.done ? '끝냄 · ' : '오늘 ') + title(day) + (K ? ' · ' + title(kday) : '') : KIND === 'phase' ? [cur && cur.n, kcur && '한능검 ' + kcur.n].filter(Boolean).join(' · ') || '일본어' : goals.map((g) => g.name.split(' ')[0] + ' ' + dday(g.date)).join(' · ') || '일본어'
       const it = w.addText(s.length > 28 ? s.slice(0, 27) + '…' : s); if (FN) it.font = F(12)
       return done()
     }
     if (circ) {
       w.addSpacer()
-      const big = KIND === 'today' ? (day && day.done ? '끝' : day && !day.x ? String((day.st || []).length) : '쉼') : KIND === 'phase' ? (cur ? String(cur.done) : '—') : goal ? dday(goal.date).replace('D-', '') : '—'
-      const sub = KIND === 'today' ? (day && day.done ? 'DONE' : 'TODAY') : KIND === 'phase' ? (cur ? '/ ' + cur.total : 'PHASE') : 'N5'
+      const g = KIND === 'dday' && kgoal ? kgoal : goal, left = [day, kday].filter((d) => d && !d.x && !d.e && !d.done).length
+      const big = KIND === 'today' ? (left ? String(left) : '끝') : KIND === 'phase' ? (cur ? String(cur.done) : '—') : g ? dday(g.date).replace('D-', '') : '—'
+      const sub = KIND === 'today' ? (left ? 'TODAY' : 'DONE') : KIND === 'phase' ? (cur ? '/ ' + cur.total : 'PHASE') : g === kgoal ? '한능검' : 'N5'
       const a = t(w, big, F(big.length > 3 ? 14 : 20, 't'), INK); a.centerAlignText(); a.minimumScaleFactor = 0.5
       const b = t(w, sub, LAB(7), SOFT); b.centerAlignText(); b.minimumScaleFactor = 0.6
       w.addSpacer()
       return done()
     }
     const rRow = (l, r) => { const s = w.addStack(); s.centerAlignContent(); t(s, l, F(11), INK).minimumScaleFactor = 0.8; s.addSpacer(); if (r) t(s, r, LAB(9), SOFT); w.addSpacer(1) }
-    if (KIND === 'today') { rRow(title(day), day && day.done ? '끝냄' : day ? day.bk : ''); if (day && !day.x) rRow(day.dt, ''); w.url = toggle }
-    else if (KIND === 'phase') { if (cur) { rRow(cur.n, cur.done + ' / ' + cur.total); rRow(cur.r, '') } if (cnt) rRow(cnt, '') } // 잠금 화면엔 끝낸 날 없음
-    else { if (goal) rRow(goal.name, dday(goal.date)); rRow(title(day), day && day.done ? '끝냄' : day ? day.bk : ''); if (day && !day.x) rRow(day.dt, '') }
+    const tRow = (d) => rRow(title(d), d && d.done ? '끝냄' : d ? d.bk : '')
+    if (KIND === 'today') { tRow(day); if (K) tRow(kday); else if (day && !day.x) rRow(day.dt, ''); w.url = toggle }
+    else if (KIND === 'phase') { if (cur) rRow(cur.n, cur.done + ' / ' + cur.total); if (kcur) rRow('한능검 ' + kcur.n, kcur.done + ' / ' + kcur.total); if (cnt) rRow(cnt, '') } // 잠금 화면엔 끝낸 날 없음
+    else { for (const g of goals) rRow(g.name, dday(g.date)); tRow(day) }
     return done()
   }
 
   // ── 홈 화면 조각 ──
   const head = (p, l, r) => { const h = p.addStack(); h.centerAlignContent(); cap(h, l); h.addSpacer(); if (r) t(h, r, LAB(8), SOFT); p.addSpacer(8) }
-  const ddBlock = (p, size) => {
-    if (!goal) { t(p, '목표 없음', F(12), SOFT); return }
-    t(p, dday(goal.date), F(size, 't'), ACC).minimumScaleFactor = 0.6
-    p.addSpacer(2)
-    t(p, goal.name + '  ·  ' + md(goal.date), F(11, 'b'), INK).minimumScaleFactor = 0.8
+  const ddBlock = (p, g, size) => {
+    if (!g) { t(p, '목표 없음', F(12), SOFT); return }
+    t(p, dday(g.date), F(size, 't'), ACC).minimumScaleFactor = 0.6
+    p.addSpacer(1)
+    t(p, g.name + '  ·  ' + md(g.date), F(10, 'b'), INK).minimumScaleFactor = 0.7
   }
-  const progBlock = (p, wd) => { const r = p.addStack(); t(r, '끝낸 날', F(10), SOFT); r.addSpacer(); t(r, prog.done + ' / ' + prog.total, F(10), SOFT); p.addSpacer(4); pline(p, prog.total ? prog.done / prog.total : 0, wd) }
+  const progBlock = (p, label, pr, wd) => { const r = p.addStack(); t(r, label, F(9), SOFT); r.addSpacer(); t(r, pr.done + ' / ' + pr.total, F(9), SOFT); p.addSpacer(3); pline(p, pr.total ? pr.done / pr.total : 0, wd) }
+  const progs = (p, wd) => { progBlock(p, K ? '일본어' : '끝낸 날', prog, wd); if (K) { p.addSpacer(5); progBlock(p, '한능검', kprog, wd) } }
   const dayHead = (p, k, d, label) => head(p, label, d ? (d.done ? mdw(k) + ' 끝냄' : d.x ? mdw(k) + ' 쉼' : mdw(k)) : mdw(k))
-  // 그날 할 일: [교재] 제목 · 범위 · 순서 (n 줄까지)
+  // 그날 할 일: [교재 · 구분] 제목 · 범위 · 순서 (n 줄까지)
   const dayBody = (p, d, n, fs, url) => {
     if (!d || d.x) { t(p, d ? '쉬는 날이에요' : '일정이 없어요', F(fs), SOFT); return }
     const r = p.addStack(); r.centerAlignContent(); r.spacing = 6; if (url) r.url = url
-    if (d.bk) { const chip = r.addStack(); chip.size = new Size(fs * 2.6, fs + 3); chip.backgroundColor = C(TH.rule, 0.7); chip.cornerRadius = 1; chip.centerAlignContent(); t(chip, d.bk, LAB(fs - 3.5), SOFT).centerAlignText() }
+    if (d.bk) { const chip = r.addStack(); chip.size = new Size(fs * 2.9, fs + 3); chip.backgroundColor = C(TH.rule, 0.7); chip.cornerRadius = 1; chip.centerAlignContent(); const c = t(chip, d.bk, LAB(fs - 3.5), SOFT); c.centerAlignText(); c.minimumScaleFactor = 0.6 }
     t(r, d.tx, F(fs + 1, 'b'), d.done ? SOFT : INK).minimumScaleFactor = 0.75
     r.addSpacer()
     p.addSpacer(2); t(p, d.dt, F(fs - 1), SOFT).minimumScaleFactor = 0.8
     const st = (d.st || []).slice(0, n)
-    if (st.length) p.addSpacer(5)
+    if (st.length) p.addSpacer(4)
     st.forEach((s) => { t(p, s, F(fs - 1), d.done ? SOFT : INK, 1).minimumScaleFactor = 0.75; p.addSpacer(2) })
-    if ((d.st || []).length > n) t(p, '+ ' + (d.st.length - n), F(9), SOFT)
+    if (n && (d.st || []).length > n) t(p, '+ ' + (d.st.length - n), F(9), SOFT)
   }
+  const both = (p, n, fs, gap) => { dayBody(p, day, n, fs, toggle); if (K) { p.addSpacer(gap); dayBody(p, kday, n, fs, ktoggle) } }
   const col = (p, wd) => { const s = p.addStack(); s.layoutVertically(); if (wd) s.size = new Size(wd, 0); return s }
   const vrule = (p, h) => { const s = p.addStack(); s.size = new Size(0.6, h); s.backgroundColor = RULE }
+  const phRows = (p, L, c, n, wd) => {
+    const i0 = n < L.length ? Math.max(0, Math.min(L.length - n, L.indexOf(c) - (n > 2 ? 1 : 0))) : 0
+    for (const x of L.slice(i0, i0 + n)) {
+      const on = x === c, r = p.addStack(); r.centerAlignContent()
+      t(r, x.n, on ? F(11, 'b') : F(11), on ? ACC : x.to < today ? SOFT : INK).minimumScaleFactor = 0.8
+      r.addSpacer(); t(r, fam === 'small' ? x.done + '/' + x.total : x.r + '   ' + x.done + ' / ' + x.total, F(9), SOFT)
+      p.addSpacer(2); pline(p, x.total ? x.done / x.total : 0, wd); p.addSpacer(fam === 'large' ? 8 : 4)
+    }
+  }
+  const big = fam === 'large' || fam === 'extraLarge'
 
   if (KIND === 'dday') {
     head(w, 'D-DAY', cur ? cur.n : '')
-    ddBlock(w, fam === 'small' ? 34 : 44)
-    if (fam !== 'small' && cnt) { w.addSpacer(6); t(w, '누적 ' + cnt, F(11), SOFT) }
-    w.addSpacer(); progBlock(w, inner)
+    if (fam === 'small') { for (const g of goals) { ddBlock(w, g, goals.length > 1 ? 24 : 34); w.addSpacer(6) } w.addSpacer() }
+    else {
+      const row = w.addStack(); row.topAlignContent(); const cw = Math.floor((inner - 25) / Math.max(1, goals.length))
+      goals.forEach((g, i) => { if (i) { row.addSpacer(12); vrule(row, big ? 120 : 70); row.addSpacer(12) } const c = col(row, cw); ddBlock(c, g, big ? 44 : 34); c.addSpacer(8); progBlock(c, g === kgoal ? '한능검' : '일본어', g === kgoal ? kprog : prog, cw) })
+      if (big && cnt) { w.addSpacer(12); t(w, '일본어 누적 ' + cnt, F(10), SOFT) }
+      w.addSpacer()
+    }
   } else if (KIND === 'today') {
     dayHead(w, today, day, 'TODAY')
-    dayBody(w, day, fam === 'small' ? 2 : fam === 'medium' ? 3 : 5, fam === 'small' ? 11 : 12, toggle)
-    const s2 = fam !== 'small' && second(fam === 'large' || fam === 'extraLarge'); if (s2) { w.addSpacer(12); dayHead(w, s2[0].k, s2[0], s2[1]); dayBody(w, s2[0], fam === 'medium' ? 1 : 4, 12) }
+    both(w, fam === 'small' ? 0 : fam === 'medium' ? (K ? 0 : 3) : 3, fam === 'small' ? 11 : 12, fam === 'small' ? 6 : 10)
+    if (big) { const s2 = second(); if (s2) { w.addSpacer(14); dayHead(w, s2[0].k, s2[0], s2[1]); dayBody(w, s2[0], 0, 11); const k2 = kdOf(s2[0].k); if (K && k2) { w.addSpacer(6); dayBody(w, k2, 0, 11) } } }
     w.addSpacer()
   } else if (KIND === 'phase') {
-    head(w, 'JLPT N5', prog.done + ' / ' + prog.total)
-    const n = fam === 'small' ? 3 : fam === 'medium' ? 4 : PH.length, i0 = n < PH.length ? Math.max(0, Math.min(PH.length - n, PH.indexOf(cur) - 1)) : 0
-    for (const p of PH.slice(i0, i0 + n)) {
-      const on = p === cur, r = w.addStack(); r.centerAlignContent()
-      t(r, p.n, on ? F(11, 'b') : F(11), on ? ACC : p.to < today ? SOFT : INK).minimumScaleFactor = 0.8
-      r.addSpacer(); t(r, fam === 'small' ? p.done + '/' + p.total : p.r + '   ' + p.done + ' / ' + p.total, F(9), SOFT)
-      w.addSpacer(2); pline(w, p.total ? p.done / p.total : 0, inner); w.addSpacer(fam === 'large' ? 10 : 4)
-    }
-    if ((fam === 'large' || fam === 'extraLarge') && cnt) { w.addSpacer(); t(w, '누적 ' + cnt, F(10), SOFT) }
-  } else {
-    // 기본: 소형 D-day + 오늘 할 일 + 끝낸 날 · 중형 이상 왼쪽 D-day · 끝낸 날 / 오른쪽 오늘 (대형은 + 내일)
-    if (fam === 'small') { ddBlock(w, 30); w.addSpacer(); t(w, (day && day.done ? '끝냄 · ' : '오늘 ') + title(day), F(10), day && day.done ? SOFT : INK).minimumScaleFactor = 0.7; w.addSpacer(4); progBlock(w, inner) }
+    if (fam === 'small') { head(w, 'PHASE', ''); if (cur) phRows(w, PH, cur, 1, inner); if (kcur) phRows(w, KPH, kcur, 1, inner) }
     else {
+      head(w, 'JLPT N5', prog.done + ' / ' + prog.total); phRows(w, PH, cur, big ? PH.length : K ? 2 : 4, inner)
+      if (K) { w.addSpacer(big ? 6 : 2); head(w, '한능검', kprog.done + ' / ' + kprog.total); phRows(w, KPH, kcur, big ? KPH.length : 1, inner) }
+      if (big && cnt && !K) { w.addSpacer(); t(w, '누적 ' + cnt, F(10), SOFT) }
+    }
+  } else {
+    // 기본: 소형 D-day 둘 + 오늘 · 중형 이상 왼쪽 D-day · 끝낸 날 / 오른쪽 오늘 일본어 · 한능검 (대형은 할 일 순서까지)
+    if (fam === 'small') {
+      for (const g of goals) { const r = w.addStack(); r.bottomAlignContent(); t(r, dday(g.date), F(goals.length > 1 ? 22 : 30, 't'), ACC); r.addSpacer(4); t(r, g === kgoal ? '한능검' : 'N5', F(9), SOFT); w.addSpacer(2) }
+      w.addSpacer()
+      t(w, (day && day.done ? '끝냄 · ' : '') + title(day), F(10), day && day.done ? SOFT : INK).minimumScaleFactor = 0.7
+      if (K) { w.addSpacer(2); t(w, (kday && kday.done ? '끝냄 · ' : '') + title(kday), F(10), kday && kday.done ? SOFT : INK).minimumScaleFactor = 0.7 }
+    } else {
       const row = w.addStack(); row.topAlignContent()
-      const lw = Math.floor(inner * (fam === 'extraLarge' ? 0.32 : 0.38)), L0 = col(row, lw)
-      ddBlock(L0, fam === 'medium' ? 30 : 40)
-      if (cur) { L0.addSpacer(6); t(L0, cur.n, F(10), SOFT) }
-      if (cnt && fam !== 'medium') { L0.addSpacer(2); t(L0, '누적 ' + cnt, F(10), SOFT) }
-      L0.addSpacer(); progBlock(L0, lw)
+      const lw = Math.floor(inner * (fam === 'extraLarge' ? 0.3 : 0.36)), L0 = col(row, lw)
+      goals.forEach((g, i) => { if (i) L0.addSpacer(big ? 12 : 6); ddBlock(L0, g, big ? 36 : goals.length > 1 ? 22 : 30) })
+      if (big) { if (cur) { L0.addSpacer(10); t(L0, cur.n + (kcur ? ' · ' + kcur.n : ''), F(10), SOFT).minimumScaleFactor = 0.7 } if (cnt) { L0.addSpacer(2); t(L0, '누적 ' + cnt, F(10), SOFT) } }
+      L0.addSpacer(); progs(L0, lw)
       row.addSpacer(12); vrule(row, fam === 'medium' ? 110 : 300); row.addSpacer(12)
       const R0 = col(row, inner - lw - 25)
-      dayHead(R0, today, day, 'TODAY'); dayBody(R0, day, fam === 'medium' ? 3 : 5, fam === 'medium' ? 11 : 12, toggle)
-      const s2 = second(fam !== 'medium'); if (s2) { R0.addSpacer(fam === 'medium' ? 6 : 12); dayHead(R0, s2[0].k, s2[0], s2[1]); dayBody(R0, s2[0], fam === 'medium' ? 1 : 4, fam === 'medium' ? 11 : 12) }
+      dayHead(R0, today, day, 'TODAY'); both(R0, big ? 3 : K ? 0 : 3, fam === 'medium' ? 11 : 12, big ? 12 : 8)
       R0.addSpacer()
     }
   }

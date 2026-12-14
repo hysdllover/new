@@ -7,7 +7,7 @@ import { loadState, settings, setSettings } from './store/store.js'
 import { loadFont, applyTextScale, fontInfo } from './lib/fonts.js'
 import { seedDemo } from './lib/seed.js'
 import { go } from './lib/nav.js'
-import { seedMocks, migrateChecks, toggleJp } from './lib/data.js'
+import { seedMocks, migrateChecks, toggleJp, toggleKh } from './lib/data.js'
 import { toast } from './components/toast.js'
 
 async function boot() {
@@ -17,10 +17,12 @@ async function boot() {
   if (q.has('demo')) seedDemo()
   seedMocks(); migrateChecks()
   { const ps = fontInfo()?.ps; if (ps && !settings().widgetFont) setSettings({ widgetFont: ps }) } // 위젯도 앱 글꼴로 (이름만 넘김)
-  // 위젯 링크: ?go=탭.세그먼트 · ?done=YYYY-MM-DD (누르면 그날 일본어 끝냄 · 다시 누르면 취소)
+  // 위젯 링크: ?go=탭.세그먼트 · ?done=YYYY-MM-DD (누르면 그날 일본어 끝냄 · 다시 누르면 취소) · ?khdone= (한능검)
   const g = q.get('go'); if (g) { const [tab, seg] = g.split('.'); go(tab, seg) }
   const dn = q.get('done')
   if (/^\d{4}-\d{2}-\d{2}$/.test(dn || '')) { go('jp'); const on = toggleJp(dn, { quiet: true }); setTimeout(() => toast(`일본어 ${+dn.slice(5, 7)}月${+dn.slice(8)}日 ${on ? '끝냄' : '끝냄 취소'}`, { label: '되돌리기', fn: () => toggleJp(dn, { quiet: true }) }), 400) }
+  const kd = q.get('khdone') // 위젯 한능검 줄: 그날 한능검 끝냄
+  if (/^\d{4}-\d{2}-\d{2}$/.test(kd || '')) { go('kh'); toggleKh(kd) }
   if (q.toString()) history.replaceState(null, '', location.pathname)
   createRoot(document.getElementById('root')).render(<App />)
   if ('serviceWorker' in navigator && import.meta.env.PROD) {
