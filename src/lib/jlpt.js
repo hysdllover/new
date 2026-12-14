@@ -1,9 +1,9 @@
 // 일본어(JLPT) 진도 달력 — 아티팩트 '일본어 진도 달력'에서 옮김 (순수 모듈, tests 에서도 씀)
 // 2026.12.1 시작 · 12/13부터 원래 하루 분량을 이틀로 · JLPT 한권으로 끝내기 N5 한 권 (착붙는 일본어는 안 씀) → N4
-export const JP_SRC = '1 · 2장 어휘 (5분 복습 · 20분 진도 · 5분 확인) → 3장 핵심문법 하루 2~3개 → 4장 독해 → 5장 청해 → 실전모의테스트 2회 (한 회를 나흘에)'
+export const JP_SRC = '1 · 2장 어휘 (10분 복습 · 35분 진도 · 15분 오답) → 3장 핵심문법 하루 5개 → 4장 독해 → 5장 청해 → 실전모의테스트 2회'
 export const JP_BOOKS = [['h', '한권', 'JLPT 한권으로 끝내기 N5'], ['q', '퀴즈', '교재 없이 Claude와 푸는 퀴즈']]
 export const JP_FOOT = [
-  ['문법 날', '지난 단어 퀴즈 → 핵심문법 2~3개 → 예문 소리 내어 읽기 → 문장 1개 만들어 첨삭'],
+  ['문법 날', '지난 단어 퀴즈 → 핵심문법 5개 → 예문 소리 내어 읽기 → 문장 1개 만들어 첨삭'],
   ['독해 · 청해 날', '예제 → 확인문제 → 해설집 채점 → 모르는 문장 · 단어 질문 · 듣기는 한권 MP3'],
 ]
 export const JP_PH = [null, { n: '가나 · 발음' }, { n: '한권 N5 어휘' }, { n: '한권 N5 문법' }, { n: '독해' }, { n: '청해' }, { n: 'N5 마무리' }] // 기간(r)은 아래에서 날짜로 채움
@@ -95,9 +95,11 @@ const pad = (n) => String(n).padStart(2, '0')
 // 날짜는 일본식: 12月13日（日）
 export const JWD = ['日', '月', '火', '水', '木', '金', '土']
 export const jpDate = (k, wd = false) => `${+k.slice(5, 7)}月${+k.slice(8)}日` + (wd ? `（${JWD[new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8)).getDay()]}）` : '')
-
+// 12/13 분량만 이틀(12/13 · 12/14)로 나눠 했고, 12/15부터는 원래 하루 분량 — RAW 는 원래 하루 분량 그대로 둠
 // 12/13부터는 원래 하루 분량을 이틀로 나눔 (공부량 반으로) — RAW 는 원래 하루 분량 그대로 둠
 export const JP_SPLIT = '2026-12-13'
+// 이틀로 나눈 날 (원래 날짜) — 12/13 분량만 12/13 · 12/14 이틀에 했고, 12/15부터는 다시 하루 분량 (원래 날짜에서 이틀씩 밀림)
+export const JP_HALVED = new Set(['2026-12-13'])
 const kOf = (md) => { const [m, d] = md.split('-').map(Number); return `${m === 12 ? 2026 : 2027}-${pad(m)}-${pad(d)}` }
 const nextK = (k) => { const d = new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8) + 1); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` }
 const LIST = ' · '
@@ -130,7 +132,7 @@ export const JP_DAYS = (() => {
   const out = []
   for (const l of RAW.split('\n')) {
     const [md, ph, t, tx, dt, kd] = l.split('|'), ok = kOf(md), o = { ph: +ph, t, tx, dt, kd, ok }
-    const parts = ok < JP_SPLIT ? [o] : halves(o)
+    const parts = JP_HALVED.has(ok) ? halves(o) : [o]
     parts.forEach((x, i) => {
       k = ok < JP_SPLIT ? ok : k && k >= JP_SPLIT ? nextK(k) : JP_SPLIT
       const s = x.t === 's' && x.ph >= 3, kj0 = s && ok <= '2027-01-31' ? 3 : 0
@@ -143,7 +145,7 @@ export const JP_DAYS = (() => {
 })()
 // 구간마다 첫날〜끝날 ('12月7日〜12月31日')
 for (let ph = 1; ph < JP_PH.length; ph++) { const ds = JP_DAYS.filter((e) => e.ph === ph).map((e) => e.k); JP_PH[ph].r = ds.length ? `${jpDate(ds[0])}〜${jpDate(ds[ds.length - 1])}` : '' }
-export const JP_HEAD = `2026年12月1日〜${JP_DAYS[JP_DAYS.length - 1].k.slice(0, 4)}年${jpDate(JP_DAYS[JP_DAYS.length - 1].k)} · 12月13日부터 하루 분량을 이틀로 (하루 30분) · JLPT 한권으로 끝내기 N5 (어휘 → 문법 → 독해 → 청해 → 모의) → N4`
+export const JP_HEAD = `2026年12月1日〜${JP_DAYS[JP_DAYS.length - 1].k.slice(0, 4)}年${jpDate(JP_DAYS[JP_DAYS.length - 1].k)} · 하루 1시간 (12月13日 분량만 이틀에 나눠 함) · JLPT 한권으로 끝내기 N5 (어휘 → 문법 → 독해 → 청해 → 모의) → N4`
 export const jpStudyDays = () => JP_DAYS.filter((e) => e.t !== 'x')
 
 // 교재 표시: 한권 · 퀴즈 (가나 · 발음 주간과 Claude 퀴즈 날은 '퀴즈')
