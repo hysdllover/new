@@ -93,7 +93,7 @@ module.exports = async function ({ SRC, APP }) {
       w.addSpacer()
       const g = KIND === 'dday' && kgoal ? kgoal : goal, left = [day, kday].filter((d) => d && !d.x && !d.e && !d.done).length
       const big = KIND === 'today' ? (left ? String(left) : '끝') : KIND === 'phase' ? (cur ? String(cur.done) : '—') : g ? dday(g.date).replace('D-', '') : '—'
-      const sub = KIND === 'today' ? (left ? 'TODAY' : 'DONE') : KIND === 'phase' ? (cur ? '/ ' + cur.total : 'PHASE') : g === kgoal ? '한능검' : 'N5'
+      const sub = KIND === 'today' ? (left ? 'TODAY' : 'DONE') : KIND === 'phase' ? (cur ? '/ ' + cur.total : 'PHASE') : g === kgoal ? '한능검' : 'N4'
       const a = t(w, big, F(big.length > 3 ? 14 : 20, 't'), INK); a.centerAlignText(); a.minimumScaleFactor = 0.5
       const b = t(w, sub, LAB(7), SOFT); b.centerAlignText(); b.minimumScaleFactor = 0.6
       w.addSpacer()
@@ -162,14 +162,14 @@ module.exports = async function ({ SRC, APP }) {
   } else if (KIND === 'phase') {
     if (fam === 'small') { head(w, 'PHASE', ''); if (cur) phRows(w, PH, cur, 1, inner); if (kcur) phRows(w, KPH, kcur, 1, inner) }
     else {
-      head(w, 'JLPT N5', prog.done + ' / ' + prog.total); phRows(w, PH, cur, big ? PH.length : K ? 2 : 4, inner)
+      head(w, 'JLPT', prog.done + ' / ' + prog.total); phRows(w, PH, cur, big ? Math.min(PH.length, 6) : K ? 2 : 4, inner)
       if (K) { w.addSpacer(big ? 6 : 2); head(w, '한능검', kprog.done + ' / ' + kprog.total); phRows(w, KPH, kcur, big ? KPH.length : 1, inner) }
       if (big && cnt && !K) { w.addSpacer(); t(w, '누적 ' + cnt, F(10), SOFT) }
     }
   } else {
     // 기본: 소형 D-day 둘 + 오늘 · 중형 이상 왼쪽 D-day · 끝낸 날 / 오른쪽 오늘 일본어 · 한능검 (대형은 할 일 순서까지)
     if (fam === 'small') {
-      for (const g of goals) { const r = w.addStack(); r.bottomAlignContent(); t(r, dday(g.date), F(goals.length > 1 ? 22 : 30, 't'), ACC); r.addSpacer(4); t(r, g === kgoal ? '한능검' : 'N5', F(9), SOFT); w.addSpacer(2) }
+      for (const g of goals) { const r = w.addStack(); r.bottomAlignContent(); t(r, dday(g.date), F(goals.length > 1 ? 22 : 30, 't'), ACC); r.addSpacer(4); t(r, g === kgoal ? '한능검' : 'N4', F(9), SOFT); w.addSpacer(2) }
       w.addSpacer()
       t(w, (day && day.done ? '끝냄 · ' : '') + title(day), F(10), day && day.done ? SOFT : INK).minimumScaleFactor = 0.7
       if (K) { w.addSpacer(2); t(w, (kday && kday.done ? '끝냄 · ' : '') + title(kday), F(10), kday && kday.done ? SOFT : INK).minimumScaleFactor = 0.7 }

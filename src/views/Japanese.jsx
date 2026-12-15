@@ -20,7 +20,7 @@ function DaySheet({ k }) {
       <div className="jp-task"><Tag e={e} />{e.tx}</div>
       <div className="small soft">{e.dt}{jpMeta(e) ? ' · ' + jpMeta(e) : ''}</div>
       <Steps e={e} />
-      {e.t !== 'x' && <button className={'btn' + (done ? '' : ' primary')} onClick={() => toggleJp(k)}>{done ? '끝냄 취소' : '이 날 끝냄'}</button>}
+      {e.t !== 'x' && e.t !== 'e' && <button className={'btn' + (done ? '' : ' primary')} onClick={() => toggleJp(k)}>{done ? '끝냄 취소' : '이 날 끝냄'}</button>}
     </div>
   )
 }
@@ -47,7 +47,7 @@ export default function Japanese() {
           <div className="jp-task"><Tag e={cur} />{cur.tx}</div>
           <div className="small soft">{cur.dt}{jpMeta(cur) ? ' · ' + jpMeta(cur) : ''}</div>
           <Steps e={cur} />
-          {cur.t !== 'x' && <button className={'btn sm' + (checks[jpId(cur.k)] ? '' : ' primary')} onClick={() => toggleJp(cur.k)}>{checks[jpId(cur.k)] ? '끝냄 취소' : '이 날 끝냄'}</button>}
+          {cur.t !== 'x' && cur.t !== 'e' && <button className={'btn sm' + (checks[jpId(cur.k)] ? '' : ' primary')} onClick={() => toggleJp(cur.k)}>{checks[jpId(cur.k)] ? '끝냄 취소' : '이 날 끝냄'}</button>}
         </Card>
       )}
       <div className="legend jp-legend">
@@ -67,14 +67,14 @@ export default function Japanese() {
 }
 
 function JDay({ e, done, t0 }) {
-  const cls = 'cal-d jp-d' + (e.t === 'm' ? ' mock' : '') + (e.t === 'x' ? ' rest' : '') + (e.k === t0 ? ' today' : '') + (e.k < t0 ? ' past' : '') + (done ? ' done' : '')
+  const cls = 'cal-d jp-d' + (e.t === 'm' ? ' mock' : '') + (e.t === 'x' ? ' rest' : '') + (e.t === 'e' ? ' exam' : '') + (e.k === t0 ? ' today' : '') + (e.k < t0 ? ' past' : '') + (done ? ' done' : '')
   const open = () => openJp(e.k)
   return (
     <div className={cls} id={'jd-' + e.k} role="button" tabIndex={0} onClick={open} onKeyDown={(ev) => ev.key === 'Enter' && open()} aria-label={`일본어 ${md(e.k)} 할 일`}>
       <div className="cal-top">
         <span className="cal-dt num"><span className={'jp-m' + (e.k.endsWith('-01') || e.k === JP_DAYS[0].k ? ' on' : '')}>{+e.k.slice(5, 7)}月</span>{+e.k.slice(8)}日<small>{WD[parseYmd(e.k).getDay()]}{e.k === t0 ? ' · 오늘' : ''}</small></span>
-        {e.t === 'r' && <span className="cal-tag">복습</span>}{e.t === 'm' && <span className="cal-tag">모의</span>}
-        {e.t !== 'x' && <Check on={done} onClick={() => toggleJp(e.k)} label={done ? '끝냄 취소' : '이 날 끝냄'} />}
+        {e.t === 'r' && <span className="cal-tag">복습</span>}{e.t === 'm' && <span className="cal-tag">모의</span>}{e.t === 'e' && <span className="cal-tag">시험</span>}
+        {e.t !== 'x' && e.t !== 'e' && <Check on={done} onClick={() => toggleJp(e.k)} label={done ? '끝냄 취소' : '이 날 끝냄'} />}
       </div>
       <div className="cal-i jp-i"><Tag e={e} /><span>{e.tx}</span></div>
       <div className="jp-dt">{e.dt}{jpMeta(e) ? ' · ' + jpMeta(e) : ''}</div>
