@@ -1,12 +1,15 @@
 // 일본어(JLPT) 진도 달력 — 아티팩트 '일본어 진도 달력'에서 옮김 (순수 모듈, tests 에서도 씀)
-// 2026.12.1 시작 · 12/13부터 원래 하루 분량을 이틀로 · JLPT 한권으로 끝내기 N5 한 권 (착붙는 일본어는 안 씀) → N4
-export const JP_SRC = '1 · 2장 어휘 (10분 복습 · 35분 진도 · 15분 오답) → 3장 핵심문법 하루 5개 → 4장 독해 → 5장 청해 → 실전모의테스트 2회'
-export const JP_BOOKS = [['h', '한권', 'JLPT 한권으로 끝내기 N5'], ['q', '퀴즈', '교재 없이 Claude와 푸는 퀴즈']]
+// 2026.12.1 시작 · 12/15부터 하루 2시간 · JLPT 한권으로 끝내기 N5 (남은 것 1시간 분량 두 개씩) → 한권으로 끝내기 N4 → 2027.7.4 JLPT N4
+export const JP_SRC = 'N5 남은 것(~1월 중순, 원래 하루 분량 두 개씩) → N4 1회독: 문자 · 어휘 → 문법(하루 6개) → 독해 → 청해 → N4 2회독(어휘 · 문법 + 독해 · 청해 실전) → 모의고사 · 약점 보강 → 7/4 시험 · 합격선 총점 90/180, 언어지식·독해 38/120, 청해 19/60'
+export const JP_BOOKS = [['h', '한권', 'JLPT 한권으로 끝내기 N5'], ['n', 'N4', 'JLPT 한권으로 끝내기 N4'], ['q', '퀴즈', '교재 없이 Claude와 푸는 퀴즈']]
 export const JP_FOOT = [
-  ['문법 날', '지난 단어 퀴즈 → 핵심문법 5개 → 예문 소리 내어 읽기 → 문장 1개 만들어 첨삭'],
-  ['독해 · 청해 날', '예제 → 확인문제 → 해설집 채점 → 모르는 문장 · 단어 질문 · 듣기는 한권 MP3'],
+  ['하루 2시간', 'N5는 원래 하루 분량 두 개 · N4는 어제 복습 15~20분 → 진도 60분 → 확인문제 30분 → 정리 · Claude 15분'],
+  ['문법 날', '어제 문법 예문 다시 읽기 → 핵심문법 6개 → 확인문제 → 문장 3개 만들어 첨삭'],
+  ['독해 · 청해 날', '예제 → 확인문제 → 해설집 채점 → 근거 문장 찾기 · 듣기는 MP3 → 스크립트 → 쉐도잉'],
+  ['모의고사', 'N4는 한 번에 115분 (문자·어휘 25 · 문법·독해 55 · 청해 35), 채점은 다음 날'],
 ]
-export const JP_PH = [null, { n: '가나 · 발음' }, { n: '한권 N5 어휘' }, { n: '한권 N5 문법' }, { n: '독해' }, { n: '청해' }, { n: 'N5 마무리' }] // 기간(r)은 아래에서 날짜로 채움
+export const JP_PH = [null, { n: '가나 · 발음' }, { n: '한권 N5 어휘' }, { n: '한권 N5 문법' }, { n: 'N5 독해' }, { n: 'N5 청해' }, { n: 'N5 마무리' }, { n: 'N4 문자 · 어휘' }, { n: 'N4 문법' }, { n: 'N4 독해' }, { n: 'N4 청해' }, { n: 'N4 2 · 3회독' }, { n: 'N4 실전' }] // 기간(r)은 아래에서 날짜로 채움
+export const JP_EXAM = { k: '2027-07-04', name: 'JLPT N4' } // 7월 첫째 일요일 (예정 — 접수 · 시험 시간은 공식 공고로 확인)
 // 날짜|구간|유형(s 공부 · r 복습 · m 모의 · x 휴식)|제목|세부|할 일 종류
 const RAW = `12-01|1|s|가타카나 ①|1~5단계 27자|k
 12-02|1|s|가타카나 ②|ア ク ケ サ タ テ マ ム ラ ワ|k
@@ -95,11 +98,11 @@ const pad = (n) => String(n).padStart(2, '0')
 // 날짜는 일본식: 12月13日（日）
 export const JWD = ['日', '月', '火', '水', '木', '金', '土']
 export const jpDate = (k, wd = false) => `${+k.slice(5, 7)}月${+k.slice(8)}日` + (wd ? `（${JWD[new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8)).getDay()]}）` : '')
-// 12/13 분량만 이틀(12/13 · 12/14)로 나눠 했고, 12/15부터는 원래 하루 분량 — RAW 는 원래 하루 분량 그대로 둠
-// 12/13부터는 원래 하루 분량을 이틀로 나눔 (공부량 반으로) — RAW 는 원래 하루 분량 그대로 둠
 export const JP_SPLIT = '2026-12-13'
-// 이틀로 나눈 날 (원래 날짜) — 12/13 분량만 12/13 · 12/14 이틀에 했고, 12/15부터는 다시 하루 분량 (원래 날짜에서 이틀씩 밀림)
+// 12/13 분량만 이틀(12/13 · 12/14)로 나눠 했음
 export const JP_HALVED = new Set(['2026-12-13'])
+// 12/15부터 하루 2시간: N5 남은 것은 원래 하루(1시간) 분량을 두 개씩 묶고, 끝나면 N4 → 2027.7.4 시험
+export const JP_TWO = '2026-12-15'
 const kOf = (md) => { const [m, d] = md.split('-').map(Number); return `${m === 12 ? 2026 : 2027}-${pad(m)}-${pad(d)}` }
 const nextK = (k) => { const d = new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8) + 1); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` }
 const LIST = ' · '
@@ -126,31 +129,103 @@ function halves(o) {
   return byStep()
 }
 
-// 날마다: { k, ph, t, tx, dt, kd, w(단어 수), kj(한자 수), wc · kc(누적), ok(원래 날짜), half(분량 반) · sp(할 일 순서 반) }
-export const JP_DAYS = (() => {
-  let wc = 0, kc = 0, k = null
+// ── N4: 하루 2시간 한 덩어리씩 (교재는 JLPT 한권으로 끝내기 N4, 순서는 시험 문제 유형 기준) ──
+const n4 = (ph, t, tx, dt, kd) => ({ ph, t, tx, dt, kd, b: 'n' })
+// 1회독: 6일 공부 + 1일 주간 복습
+function n4First() {
+  const U = []
+  const V = [['もんだい1 한자읽기', 4], ['もんだい2 표기', 4], ['もんだい3 문맥규정', 5], ['もんだい4 유의표현', 4], ['もんだい5 용법', 4]]
+  for (const [n, c] of V) for (let i = 1; i <= c; i++) U.push(n4(7, 's', `${n.split(' ')[0]} ${'①②③④⑤'[i - 1]}`, `${n.split(' ')[1]} ${i}/${c}`, 'n4v'))
+  for (const [n, c] of [['명사', 3], ['동사', 3], ['い · な형용사', 2], ['부사 · 접속사', 2], ['가타카나어 · 기타', 1]]) for (let i = 1; i <= c; i++) U.push(n4(7, 's', `예상어휘 ${n}${c > 1 ? ' ' + '①②③'[i - 1] : ''}`, `예상어휘 ${n} ${i}/${c}`, 'n4w'))
+  U.push(n4(7, 'r', '문자 · 어휘 총복습', '1장 확인문제 오답 · 단어장', 'n4wk'))
+  U.push(n4(8, 's', '문법 유형 ①', 'もんだい1 문법형식 판단 · もんだい2 문장 만들기(★)', 'n4gt'), n4(8, 's', '문법 유형 ②', 'もんだい3 글의 문법', 'n4gt'))
+  for (let a = 1; a <= 120; a += 6) U.push(n4(8, 's', `N4 문법 ${a}–${a + 5}`, `핵심문법 ${a}~${a + 5}번`, 'n4g'))
+  U.push(n4(8, 'r', '문법 총복습', '핵심문법 1~120번 확인문제 오답', 'n4wk'))
+  for (const [n, c] of [['もんだい4 내용 이해(단문)', 3], ['もんだい5 내용 이해(중문)', 3], ['もんだい6 정보 검색', 2]]) for (let i = 1; i <= c; i++) U.push(n4(9, 's', `독해 ${n.split(' ')[0]} ${'①②③'[i - 1]}`, `${n} ${i}/${c}`, 'n4r'))
+  U.push(n4(9, 'r', '독해 오답', '독해 확인문제 오답 · 근거 문장', 'n4wk'))
+  U.push(n4(10, 's', '청해 요령', '청해 요령 · 틀리기 쉬운 음', 'n4l'))
+  for (const [n, c] of [['もんだい1 과제 이해', 3], ['もんだい2 포인트 이해', 3], ['もんだい3 발화 표현', 2], ['もんだい4 즉시 응답', 2]]) for (let i = 1; i <= c; i++) U.push(n4(10, 's', `청해 ${n.split(' ')[0]} ${'①②③'[i - 1]}`, `${n} ${i}/${c}`, 'n4l'))
+  U.push(n4(10, 'r', '청해 오답', '청해 확인문제 오답 · 다시 듣기', 'n4wk'))
   const out = []
+  U.forEach((u, i) => { out.push(u); if ((i + 1) % 6 === 0 && u.kd !== 'n4wk' && U[i + 1]?.kd !== 'n4wk') out.push(n4(u.ph, 'r', '주간 복습', '이번 주 틀린 문제 · 단어 · 문법', 'n4wk')) })
+  return out
+}
+// 2회독: 어휘 · 문법 다시 + 독해 · 청해 실전 한 덩어리씩 (남는 날만큼 돌림)
+const N4_RE = [
+  ['어휘 2회독 ①', 'もんだい1 한자읽기 · もんだい2 표기 틀린 단어', '독해 もんだい4 단문 2지문'],
+  ['어휘 2회독 ②', 'もんだい3 문맥규정 틀린 단어', '청해 もんだい1 과제 이해 다시 듣기'],
+  ['어휘 2회독 ③', 'もんだい4 유의표현 · もんだい5 용법 틀린 단어', '독해 もんだい5 중문 1지문'],
+  ['어휘 2회독 ④', '예상어휘 명사 · 동사', '청해 もんだい2 포인트 이해'],
+  ['어휘 2회독 ⑤', '예상어휘 형용사 · 부사 · 가타카나어', '독해 もんだい6 정보 검색'],
+  ['문법 2회독 ①', '핵심문법 1~30번', '청해 もんだい3 · 4 발화 표현 · 즉시 응답'],
+  ['문법 2회독 ②', '핵심문법 31~60번', '문법 もんだい2 문장 만들기(★) 10문제'],
+  ['문법 2회독 ③', '핵심문법 61~90번', '독해 もんだい4 · 5 한 지문씩'],
+  ['문법 2회독 ④', '핵심문법 91~120번', '청해 もんだい1 · 2 다시 듣기'],
+  ['문법 2회독 ⑤', '헷갈리는 문법 비교 정리', '문법 もんだい3 글의 문법'],
+]
+function n4Re(n) {
+  const out = []; let i = 0, c = 0
+  while (out.length < n) {
+    if (c === 6) { out.push(n4(out.at(-1).ph, 'r', '주간 복습', '이번 주 틀린 문제 · 단어 · 문법', 'n4wk')); c = 0; continue }
+    const round = Math.floor(i / N4_RE.length)
+    if (round < 2) { const [tx, a, b2] = N4_RE[i % N4_RE.length]; out.push({ ...n4(11, 's', round ? tx.replace('2회독', '3회독') : tx, `${a} / ${b2}`, 'n4rv'), pa: a, pb: b2 }) }
+    else { const j = i - 2 * N4_RE.length, a = ['문자 · 어휘 실전 1세트 (もんだい1~5)', '문법 실전 1세트 (もんだい1~3)'][j % 2], b2 = ['독해 실전 2지문 (もんだい4~6)', '청해 실전 1세트 (もんだい1~4)'][Math.floor(j / 2) % 2]; out.push({ ...n4(12, 's', `실전 연습 ${'①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳'[j] || j + 1}`, `${a} / ${b2}`, 'n4rv'), pa: 'Claude에게 N4 ' + a + ' 요청 → 풀고 채점', pb: b2.startsWith('청해') ? '한권 N4 청해 MP3 · 모의고사 청해 중 한 세트 다시 듣기' : 'Claude에게 N4 ' + b2 + ' 요청 → 풀고 근거 찾기' }) }
+    i++; c++
+  }
+  return out
+}
+// 마지막: 모의고사 5번 (치는 날 → 채점 · 오답 → 약점 보강 둘) + 마지막 주
+function n4Last() {
+  const out = []
+  for (const m of ['한권 N4 실전모의테스트 1회', '한권 N4 실전모의테스트 2회', '공식 문제집 1회', '공식 문제집 2회', '한권 N4 실전모의테스트 1회 (다시)']) {
+    out.push(n4(12, 'm', '모의고사', m, 'n4m'), n4(12, 'r', '모의 채점 · 오답', m, 'n4mo'), n4(12, 's', '약점 보강 ①', `${m}에서 약했던 영역`, 'n4fix'), n4(12, 's', '약점 보강 ②', '단어 · 문법 총복습 + 청해 한 파트', 'n4fix2'))
+  }
+  out.push(n4(12, 'r', '단어 총정리 ①', '1장 예상어휘 · 단어장 전체', 'n4end'), n4(12, 'r', '단어 총정리 ②', '틀린 단어만 다시', 'n4end'), n4(12, 'r', '문법 총정리', '핵심문법 정리 노트 · 비슷한 문법 비교', 'n4end'), n4(12, 'r', '청해 총정리', '모의고사 청해 다시 듣기', 'n4end'), n4(12, 'r', '가볍게 한 바퀴', '오답 노트 · 단어 · 문법 훑기', 'n4end'))
+  out.push(n4(12, 'r', '시험 전날', '가볍게 훑기 · 준비물', 'n4eve'), n4(12, 'e', 'JLPT N4 시험', '시간 · 장소는 수험표 확인', 'n4exam'))
+  return out
+}
+
+// 날마다: { k, ph, t, tx, dt, kd, w(단어 수), kj(한자 수), wc · kc(누적), ok(원래 날짜), half · sp(반으로 나눈 날), parts(두 개 묶은 날), b('n' = N4 교재) }
+const diffD = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5)
+export const JP_DAYS = (() => {
+  let wc = 0, kc = 0
+  const out = [], push = (x, k) => {
+    const sub = x.parts || [x]
+    const w = sub.reduce((n, y) => n + (y.b ? (y.t === 's' ? 15 : 0) : y.t === 's' && y.ph >= 3 ? (y.half ? 5 : 10) : 0), 0)
+    const kj = sub.reduce((n, y) => n + (y.b ? (y.t === 's' ? 2 : 0) : y.t === 's' && y.ph >= 3 && y.ok <= '2027-01-31' ? (y.half ? (y.tx.endsWith('後半') ? 1 : 2) : 3) : 0), 0)
+    wc += w; kc += kj; out.push({ ...x, k, w, kj, wc, kc })
+  }
+  const rest = []
   for (const l of RAW.split('\n')) {
     const [md, ph, t, tx, dt, kd] = l.split('|'), ok = kOf(md), o = { ph: +ph, t, tx, dt, kd, ok }
-    const parts = JP_HALVED.has(ok) ? halves(o) : [o]
-    parts.forEach((x, i) => {
-      k = ok < JP_SPLIT ? ok : k && k >= JP_SPLIT ? nextK(k) : JP_SPLIT
-      const s = x.t === 's' && x.ph >= 3, kj0 = s && ok <= '2027-01-31' ? 3 : 0
-      const w = s ? (parts.length > 1 ? 5 : 10) : 0, kj = parts.length > 1 ? (i ? Math.max(0, kj0 - 2) : Math.min(2, kj0)) : kj0
-      wc += w; kc += kj
-      out.push({ ...x, k, w, kj, wc, kc })
-    })
+    if (JP_HALVED.has(ok)) halves(o).forEach((x, i) => push(x, i ? nextK(ok) : ok))
+    else if (ok < JP_SPLIT) push(o, ok)
+    else rest.push(o)
   }
+  // N5 남은 것: 원래 하루 분량 두 개씩 (모의 1부 · 2부는 같은 날)
+  let k = JP_TWO
+  for (let i = 0; i < rest.length;) {
+    const a = rest[i], b = rest[i + 1]
+    if (b && !(b.kd === 'hm1' && a.kd !== 'hm1')) { push({ ph: a.ph, t: [a.t, b.t].includes('m') ? 'm' : [a.t, b.t].includes('s') ? 's' : 'r', tx: `${a.tx} · ${b.tx}`, dt: `${a.dt} / ${b.dt}`, kd: 'pair', ok: a.ok, parts: [a, b] }, k); i += 2 }
+    else { push(a, k); i++ }
+    k = nextK(k)
+  }
+  // N4: 1회독 → 2회독(남는 날 채움) → 모의 · 마지막 주, 시험 날에 꼭 맞게
+  const first = n4First(), last = n4Last(), fill = diffD(k, JP_EXAM.k) + 1 - first.length - last.length
+  if (fill < 0) throw new Error('N4 계획이 시험 날까지 안 맞아요')
+  for (const x of [...first, ...n4Re(fill), ...last]) { push(x, k); k = nextK(k) }
   return out
 })()
 // 구간마다 첫날〜끝날 ('12月7日〜12月31日')
 for (let ph = 1; ph < JP_PH.length; ph++) { const ds = JP_DAYS.filter((e) => e.ph === ph).map((e) => e.k); JP_PH[ph].r = ds.length ? `${jpDate(ds[0])}〜${jpDate(ds[ds.length - 1])}` : '' }
-export const JP_HEAD = `2026年12月1日〜${JP_DAYS[JP_DAYS.length - 1].k.slice(0, 4)}年${jpDate(JP_DAYS[JP_DAYS.length - 1].k)} · 하루 1시간 (12月13日 분량만 이틀에 나눠 함) · JLPT 한권으로 끝내기 N5 (어휘 → 문법 → 독해 → 청해 → 모의) → N4`
-export const jpStudyDays = () => JP_DAYS.filter((e) => e.t !== 'x')
+export const JP_HEAD = `2026年12月1日〜2027年${jpDate(JP_EXAM.k)} JLPT N4 · 12月15日부터 하루 2시간 · 한권으로 끝내기 N5 남은 것 → N4 (문자·어휘 → 문법 → 독해 → 청해 → 2회독 → 모의고사)`
+export const jpStudyDays = () => JP_DAYS.filter((e) => e.t !== 'x' && e.t !== 'e')
 
 // 교재 표시: 한권 · 퀴즈 (가나 · 발음 주간과 Claude 퀴즈 날은 '퀴즈')
 export function jpBook(e) {
   if (e.t === 'x') return ''
+  if (e.parts) return jpBook(e.parts[0])
+  if (e.b) return e.b
   if (e.ph === 1 || ['wk', 'm15'].includes(e.kd)) return 'q'
   return 'h'
 }
@@ -158,6 +233,8 @@ export const jpMeta = (e) => [e.w && `단어 ${e.w}`, e.kj && `한자 ${e.kj}`].
 
 // 그날 할 일 (순서대로)
 export function jpSteps(e) {
+  if (e.parts) return e.parts.flatMap((p) => jpSteps(p).map((x, i) => (i ? x : `${p.tx} — ${x}`)))
+  if (e.b) return n4Steps(e)
   const W = e.w ? `한권 단어 ${e.w}개${e.kj ? ` + 한자 ${e.kj}개` : ''}` : '단어 복습'
   const S = {
     k: [`Claude와 가타카나 학습: ${e.dt}`, '히라가나 가타카나 암기표로 오늘 글자 3번씩 쓰기', '헷갈리는 글자 짝(シ · ツ / ソ · ン) 다시 보기'],
@@ -190,3 +267,27 @@ export function jpSteps(e) {
 }
 // 끝냄 기록 id ('checks' 컬렉션, 토익 날과 겹치지 않게)
 export const jpId = (k) => 'jp:' + k
+
+// N4 하루 2시간 할 일 (어제 복습 → 진도 → 확인문제 → 정리) · 3/15엔 7월 시험 접수 확인
+const N4_W = '15분 · 오늘 단어 15개 + 한자 2개 단어장에 정리'
+function n4Steps(e) {
+  const S = {
+    n4v: ['20분 · 어제 단어 · 한자 뜻 가리고 다시 보기', `50분 · 한권 N4 1장 ${e.dt}: 기출 · 예상 어휘 외우기`, '35분 · 확인문제 풀고 해설집으로 채점', N4_W],
+    n4w: ['20분 · 어제 단어 뜻 가리고 다시 보기', `50분 · 한권 N4 1장 ${e.dt} 외우기 (예문 소리 내어)`, '35분 · Claude 퀴즈 20문제 → 틀린 것만 다시', N4_W],
+    n4gt: ['20분 · 어제 단어 복습', `60분 · 한권 N4 2장 「문제 유형 공략하기」: ${e.dt}`, '30분 · 유형별 예제 풀고 채점', '10분 · Claude: 유형별 문제 5개'],
+    n4g: ['15분 · 어제 문법 예문 다시 읽기', `60분 · ${e.dt} 읽기 → 예문 소리 내어 읽기`, '30분 · 해당 확인문제 풀고 채점', '15분 · Claude: 오늘 문법으로 문장 3개 만들어 첨삭'],
+    n4r: ['15분 · 어제 단어 복습', `60분 · 한권 N4 3장 독해: ${e.dt} (예제 → 확인문제)`, '30분 · 해설집 채점 → 틀린 문제는 근거 문장 찾기', '15분 · 모르는 단어 · 문장 Claude에게 질문'],
+    n4l: ['15분 · 어제 단어 복습', `60분 · 한권 N4 4장 청해: ${e.dt} (MP3로 풀기)`, '30분 · 스크립트 보며 다시 듣기 → 쉐도잉', '15분 · 못 알아들은 표현 정리'],
+    n4wk: [`40분 · ${e.dt}: 틀린 것 다시 풀기`, '40분 · Claude 퀴즈 (단어 · 한자 · 문법)', '40분 · 범위 가볍게 훑어보기'],
+    n4rv: [`60분 · ${e.pa}`, `50분 · ${e.pb}`, '10분 · 틀린 것 단어장 · 오답 노트에'],
+    n4m: [`실전처럼 한 번에: ${e.dt}`, '25분 · 언어지식 (문자 · 어휘)', '55분 · 언어지식 (문법) · 독해', '35분 · 청해', '채점은 내일'],
+    n4mo: ['30분 · 채점 → 영역별 점수 (합격선: 총점 90/180 · 언어지식·독해 38/120 · 청해 19/60)', '60분 · 틀린 문제 해설 읽고 다시 풀기', '30분 · 틀린 단어 · 문법 정리 → Claude에게 약한 유형 질문'],
+    n4fix: [`60분 · ${e.dt} 교재 다시 보기`, '40분 · 그 영역 확인문제 다시 풀기', '20분 · 단어 복습'],
+    n4fix2: ['40분 · 단어장 틀린 단어', '40분 · 문법 정리 노트', '40분 · 청해 한 파트 듣기 → 쉐도잉'],
+    n4end: [`60분 · ${e.dt}`, '40분 · Claude 퀴즈', '20분 · 청해 한 파트 듣기'],
+    n4eve: ['30분 · 단어 · 문법 정리 노트 훑기', '수험표 · 신분증 · 연필 · 지우개 · 시계 챙기기', '일찍 자기'],
+    n4exam: ['시험 전 단어장 · 문법 노트만 가볍게', '청해는 문제 먼저 읽고 듣기'],
+  }
+  const st = S[e.kd] || []
+  return e.k === '2027-03-15' ? [...st, 'JLPT 7월 시험 접수 일정 확인 (보통 4월 초 — jlpt.or.kr 공고)'] : st
+}

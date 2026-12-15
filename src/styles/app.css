@@ -191,7 +191,7 @@ textarea.input { min-height: 70px; resize: vertical; }
 .wp-line { display: block; height: 2px; background: var(--wrule); margin: 5px 0 3px; position: relative; }
 .wp-line b { position: absolute; inset: 0 auto 0 0; background: var(--wacc); }
 .wp-row { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; margin-bottom: 2px; }
-.wp-row > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wp-row > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; } .wp-row > span:last-child:not(:first-child) { flex: none; white-space: nowrap; }
 .wp-task { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; white-space: nowrap; overflow: hidden; }
 .wp-task i { width: 9px; height: 9px; border: 1px solid var(--wacc); border-radius: 1px; flex-shrink: 0; }
 .wp-task.done { color: var(--wsoft); } .wp-task.done i { border-color: var(--wsoft); background: color-mix(in srgb, var(--wsoft) 35%, transparent); }
@@ -411,6 +411,7 @@ input.input[type="date"]::-webkit-date-and-time-value { text-align: left; }
 .jp-bk.jp-h { background: color-mix(in srgb, #a99bc4 22%, transparent); border-color: transparent; color: var(--text); }
 .jp-bk.jp-c { background: color-mix(in srgb, #8a9bb5 20%, transparent); border-color: transparent; color: var(--text); }
 .jp-bk.jp-q { border-style: dashed; }
+.jp-bk.jp-n { background: color-mix(in srgb, #8f9c78 24%, transparent); border-color: transparent; color: var(--text); }
 .jp-legend > span, .jp-ph > span { gap: 6px; }
 .jp-phn { width: auto !important; height: auto !important; font-weight: var(--fw-b); color: var(--text); background: none; }
 .jp-src { margin: -4px 0 10px; }
