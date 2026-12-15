@@ -77,6 +77,8 @@ module.exports = async function ({ SRC, APP }) {
   const toggle = day && !day.x ? APP + '?done=' + today : APP + '?go=jp'
   const ktoggle = kday && !kday.e ? APP + '?khdone=' + today : APP + '?go=kh'
   const title = (d) => (!d ? '일정 없음' : d.x ? '쉬는 날' : d.tx)
+  const kwait = K && !kday && K.start && today < K.start ? '한능검 ' + md(K.start) + ' 시작' : '' // 한능검 시작 전
+  const ktitle = () => kwait || title(kday)
   const cnt = day ? '단어 ' + day.wc + ' · 한자 ' + day.kc : ''
   const goals = [goal, kgoal].filter(Boolean)
   const nextD = (D.days || []).find((d) => d.k > today && !d.x)
@@ -85,7 +87,7 @@ module.exports = async function ({ SRC, APP }) {
   // ── 잠금 화면 ──
   if (lock) {
     if (inline) {
-      const s = KIND === 'today' ? (day && day.done ? '끝냄 · ' : '오늘 ') + title(day) + (K ? ' · ' + title(kday) : '') : KIND === 'phase' ? [cur && cur.n, kcur && '한능검 ' + kcur.n].filter(Boolean).join(' · ') || '일본어' : goals.map((g) => g.name.split(' ')[0] + ' ' + dday(g.date)).join(' · ') || '일본어'
+      const s = KIND === 'today' ? (day && day.done ? '끝냄 · ' : '오늘 ') + title(day) + (K ? ' · ' + ktitle() : '') : KIND === 'phase' ? [cur && cur.n, kcur && '한능검 ' + kcur.n].filter(Boolean).join(' · ') || '일본어' : goals.map((g) => g.name.split(' ')[0] + ' ' + dday(g.date)).join(' · ') || '일본어'
       const it = w.addText(s.length > 28 ? s.slice(0, 27) + '…' : s); if (FN) it.font = F(12)
       return done()
     }
@@ -101,7 +103,7 @@ module.exports = async function ({ SRC, APP }) {
     }
     const rRow = (l, r) => { const s = w.addStack(); s.centerAlignContent(); t(s, l, F(11), INK).minimumScaleFactor = 0.8; s.addSpacer(); if (r) t(s, r, LAB(9), SOFT); w.addSpacer(1) }
     const tRow = (d) => rRow(title(d), d && d.done ? '끝냄' : d ? d.bk : '')
-    if (KIND === 'today') { tRow(day); if (K) tRow(kday); else if (day && !day.x) rRow(day.dt, ''); w.url = toggle }
+    if (KIND === 'today') { tRow(day); if (K) { if (kwait) rRow(kwait, ''); else tRow(kday) } else if (day && !day.x) rRow(day.dt, ''); w.url = toggle }
     else if (KIND === 'phase') { if (cur) rRow(cur.n, cur.done + ' / ' + cur.total); if (kcur) rRow('한능검 ' + kcur.n, kcur.done + ' / ' + kcur.total); if (cnt) rRow(cnt, '') } // 잠금 화면엔 끝낸 날 없음
     else { for (const g of goals) rRow(g.name, dday(g.date)); tRow(day) }
     return done()
@@ -131,7 +133,7 @@ module.exports = async function ({ SRC, APP }) {
     st.forEach((s) => { t(p, s, F(fs - 1), d.done ? SOFT : INK, 1).minimumScaleFactor = 0.75; p.addSpacer(2) })
     if (n && (d.st || []).length > n) t(p, '+ ' + (d.st.length - n), F(9), SOFT)
   }
-  const both = (p, n, fs, gap) => { dayBody(p, day, n, fs, toggle); if (K) { p.addSpacer(gap); dayBody(p, kday, n, fs, ktoggle) } }
+  const both = (p, n, fs, gap) => { dayBody(p, day, n, fs, toggle); if (K) { p.addSpacer(gap); if (kwait) t(p, kwait, F(fs - 1), SOFT); else dayBody(p, kday, n, fs, ktoggle) } }
   const col = (p, wd) => { const s = p.addStack(); s.layoutVertically(); if (wd) s.size = new Size(wd, 0); return s }
   const vrule = (p, h) => { const s = p.addStack(); s.size = new Size(0.6, h); s.backgroundColor = RULE }
   const phRows = (p, L, c, n, wd) => {
@@ -172,7 +174,7 @@ module.exports = async function ({ SRC, APP }) {
       for (const g of goals) { const r = w.addStack(); r.bottomAlignContent(); t(r, dday(g.date), F(goals.length > 1 ? 22 : 30, 't'), ACC); r.addSpacer(4); t(r, g === kgoal ? '한능검' : 'N4', F(9), SOFT); w.addSpacer(2) }
       w.addSpacer()
       t(w, (day && day.done ? '끝냄 · ' : '') + title(day), F(10), day && day.done ? SOFT : INK).minimumScaleFactor = 0.7
-      if (K) { w.addSpacer(2); t(w, (kday && kday.done ? '끝냄 · ' : '') + title(kday), F(10), kday && kday.done ? SOFT : INK).minimumScaleFactor = 0.7 }
+      if (K) { w.addSpacer(2); t(w, (kday && kday.done ? '끝냄 · ' : '') + ktitle(), F(10), kday && kday.done ? SOFT : INK).minimumScaleFactor = 0.7 }
     } else {
       const row = w.addStack(); row.topAlignContent()
       const lw = Math.floor(inner * (fam === 'extraLarge' ? 0.3 : 0.36)), L0 = col(row, lw)

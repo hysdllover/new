@@ -24,6 +24,7 @@ export function WidgetPreview({ kind, size, theme, font }) {
   const goals = [goal, kgoal].filter(Boolean)
   const cnt = day ? `단어 ${day.wc} · 한자 ${day.kc}` : ''
   const nextD = D.days.find((d) => d.k > t0 && !d.x)
+  const kwait = K && !kday && K.start && t0 < K.start ? '한능검 ' + fmtShort(K.start) + ' 시작' : ''
   const title = (d) => (!d ? '일정 없음' : d.x ? '쉬는 날' : d.tx)
   const st = { ...(font ? { fontFamily: 'var(--font)' } : { fontFamily: '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Hiragino Sans", sans-serif' }), '--wbg': lock ? '#4a5160' : bg, '--wink': lock ? '#fff' : ink, '--wsoft': lock ? 'rgba(255,255,255,.7)' : soft, '--wrule': lock ? 'rgba(255,255,255,.35)' : rule, '--wacc': lock ? '#fff' : acc }
   const Line = ({ r }) => <i className="wp-line"><b style={{ width: Math.min(1, r || 0) * 100 + '%' }} /></i>
@@ -39,13 +40,13 @@ export function WidgetPreview({ kind, size, theme, font }) {
       {n > 0 && <ol className="wp-steps">{d.st.slice(0, n).map((s, i) => <li key={i} className={d.done ? 'done' : ''}>{s}</li>)}</ol>}
     </div>
   )
-  const Both = ({ n }) => <><Body d={day} n={n} />{K && <Body d={kday} n={n} />}</>
+  const Both = ({ n }) => <><Body d={day} n={n} />{K && (kwait ? <div className="wp-s">{kwait}</div> : <Body d={kday} n={n} />)}</>
   const Ph = ({ L, c, n }) => { const i0 = n < L.length ? Math.max(0, Math.min(L.length - n, L.indexOf(c) - (n > 2 ? 1 : 0))) : 0; return L.slice(i0, i0 + n).map((p) => <div key={p.n}><div className="wp-row"><span style={p === c ? { color: acc, fontWeight: 500 } : p.to < t0 ? { color: soft } : null}>{p.n}</span><span className="wp-s">{size === 'small' ? `${p.done}/${p.total}` : `${p.r}  ${p.done} / ${p.total}`}</span></div><Line r={p.total ? p.done / p.total : 0} /></div>) }
   let body
   if (lock) {
     const Row = ({ l, r }) => <div className="wp-row"><span>{l}</span><span>{r}</span></div>
     const TRow = ({ d }) => <Row l={title(d)} r={d?.done ? '끝냄' : d?.bk} />
-    body = kind === '오늘' ? <><TRow d={day} />{K && <TRow d={kday} />}</>
+    body = kind === '오늘' ? <><TRow d={day} />{K && (kwait ? <Row l={kwait} /> : <TRow d={kday} />)}</>
       : kind === '구간' ? <>{cur && <Row l={cur.n} r={`${cur.done} / ${cur.total}`} />}{kcur && <Row l={'한능검 ' + kcur.n} r={`${kcur.done} / ${kcur.total}`} />}<div className="wp-row wp-s"><span>{cnt}</span></div></>
       : <>{goals.map((g) => <Row key={g.name} l={g.name} r={dday(g.date)} />)}<TRow d={day} /></>
   } else if (kind === '디데이') {
@@ -58,7 +59,7 @@ export function WidgetPreview({ kind, size, theme, font }) {
     body = size === 'small' ? <><Head l="PHASE" />{cur && <Ph L={D.ph} c={cur} n={1} />}{kcur && <Ph L={K.ph} c={kcur} n={1} />}</>
       : <><Head l="JLPT" r={`${prog.done} / ${prog.total}`} /><Ph L={D.ph} c={cur} n={big ? Math.min(D.ph.length, 6) : K ? 2 : 4} />{K && <><div style={{ height: 4 }} /><Head l="한능검" r={`${kprog.done} / ${kprog.total}`} /><Ph L={K.ph} c={kcur} n={big ? K.ph.length : 1} /></>}{big && !K && <div className="wp-s">누적 {cnt}</div>}</>
   } else body = size === 'small'
-    ? <>{goals.map((g) => <div key={g.name} className="wp-row" style={{ justifyContent: 'flex-start', alignItems: 'baseline' }}><span className="wp-dd" style={{ fontSize: goals.length > 1 ? 22 : 30, color: acc }}>{dday(g.date)}</span><span className="wp-s">{g === kgoal ? '한능검' : 'N4'}</span></div>)}<div style={{ flex: 1 }} /><div className="wp-s" style={{ color: ink }}>{title(day)}</div>{K && <div className="wp-s" style={{ color: ink }}>{title(kday)}</div>}</>
+    ? <>{goals.map((g) => <div key={g.name} className="wp-row" style={{ justifyContent: 'flex-start', alignItems: 'baseline' }}><span className="wp-dd" style={{ fontSize: goals.length > 1 ? 22 : 30, color: acc }}>{dday(g.date)}</span><span className="wp-s">{g === kgoal ? '한능검' : 'N4'}</span></div>)}<div style={{ flex: 1 }} /><div className="wp-s" style={{ color: ink }}>{title(day)}</div>{K && <div className="wp-s" style={{ color: ink }}>{kwait || title(kday)}</div>}</>
     : <div className="wp-split"><div style={{ display: 'flex', flexDirection: 'column' }}>{goals.map((g) => <DD key={g.name} g={g} big={big ? 36 : goals.length > 1 ? 20 : 30} />)}{big && cur && <div className="wp-s">{cur.n}{kcur ? ' · ' + kcur.n : ''}</div>}<div style={{ flex: 1 }} /><Progs /></div><i className="wp-vr" /><div>{dh(t0, day, 'TODAY')}<Both n={big ? 3 : K ? 0 : 3} /></div></div>
   return <div className={'wprev wp-' + size} style={st}>{body}</div>
 }
