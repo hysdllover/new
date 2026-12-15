@@ -79,6 +79,7 @@ test('위젯 본체: 가짜 Scriptable 에서 모든 형태 · 크기가 오류 
   assert.ok((await run('', 'medium')).texts.filter((x) => /^D-\d+$/.test(x)).length === 2)
   assert.ok((await run('구간', 'medium')).texts.includes('1회독'))
   for (const fam of ['accessoryInline', 'accessoryRectangular']) assert.ok((await run('', fam)).texts.some((x) => /한능검/.test(x)), fam)
+  { const kd = D.kh.days; D.kh.days = []; D.kh.start = '2999-01-24'; for (const fam of ['medium', 'small', 'accessoryRectangular']) assert.ok((await run('오늘', fam)).texts.some((x) => x.includes('한능검 1月24日 시작')), fam); D.kh.days = kd; delete D.kh.start } // 한능검 시작 전
   { const kh = D.kh; delete D.kh; for (const k of ['', '디데이', '오늘', '구간']) assert.ok((await run(k, 'large')).texts.length > 0); D.kh = kh } // 한능검 없는 예전 요약도
   for (const k of ['', '디데이', '구간']) for (const fam of ['accessoryInline', 'accessoryCircular', 'accessoryRectangular']) assert.ok(!(await run(k, fam)).texts.some((x) => /끝낸 날|\/ 80/.test(x)), '잠금 화면엔 끝낸 날 없음 ' + k + fam)
   D.font = 'MyHand-Regular' // 설치된 글꼴 이름으로 그려도 오류 없음
