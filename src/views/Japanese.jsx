@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { useChecks, toggleJp } from '../lib/data.js'
 import { JP_DAYS, JP_HEAD, JP_SRC, JP_BOOKS, JP_FOOT, JP_PH, JWD, jpBook, jpMeta, jpSteps, jpId, jpStudyDays, jpDate } from '../lib/jlpt.js'
+import { KJ_BOOK, kjOf } from '../lib/kanji.js'
 import { Card, Check, Line } from '../components/ui.jsx'
 import { openSheet } from '../components/toast.js'
 import { today, addDays, parseYmd } from '../lib/date.js'
@@ -11,6 +12,8 @@ const md = (k) => jpDate(k), WD = JWD // 날짜는 일본식 (12月13日 · 日)
 const byK = Object.fromEntries(JP_DAYS.map((e) => [e.k, e]))
 const Tag = ({ e }) => { const b = jpBook(e); return b ? <em className={'jp-bk jp-' + b}>{BK[b]}</em> : null }
 const Steps = ({ e }) => <ol className="pdl-ol jp-ol">{jpSteps(e).map((s, i) => <li key={i}>{s}</li>)}</ol>
+// 상용한자 (하루 30분) — 그날 일본어 끝냄 체크에 같이 들어감
+const Kanji = ({ k }) => { const j = kjOf(k); return j ? <div className="jp-kj"><div className="jp-kt"><em className="jp-bk jp-k">한자</em>{j.rg}</div><ol className="pdl-ol jp-ol">{j.st.map((s, i) => <li key={i}>{s}</li>)}</ol></div> : null }
 
 function DaySheet({ k }) {
   const checks = useChecks(), e = byK[k], done = !!checks[jpId(k)]
@@ -20,6 +23,7 @@ function DaySheet({ k }) {
       <div className="jp-task"><Tag e={e} />{e.tx}</div>
       <div className="small soft">{e.dt}{jpMeta(e) ? ' · ' + jpMeta(e) : ''}</div>
       <Steps e={e} />
+      <Kanji k={k} />
       {e.t !== 'x' && e.t !== 'e' && <button className={'btn' + (done ? '' : ' primary')} onClick={() => toggleJp(k)}>{done ? '끝냄 취소' : '이 날 끝냄'}</button>}
     </div>
   )
@@ -47,11 +51,12 @@ export default function Japanese() {
           <div className="jp-task"><Tag e={cur} />{cur.tx}</div>
           <div className="small soft">{cur.dt}{jpMeta(cur) ? ' · ' + jpMeta(cur) : ''}</div>
           <Steps e={cur} />
+          <Kanji k={cur.k} />
           {cur.t !== 'x' && cur.t !== 'e' && <button className={'btn sm' + (checks[jpId(cur.k)] ? '' : ' primary')} onClick={() => toggleJp(cur.k)}>{checks[jpId(cur.k)] ? '끝냄 취소' : '이 날 끝냄'}</button>}
         </Card>
       )}
       <div className="legend jp-legend">
-        {JP_BOOKS.map(([c, l, name]) => <span key={c}><em className={'jp-bk jp-' + c}>{l}</em>{name}</span>)}
+        {JP_BOOKS.map(([c, l, name]) => <span key={c}><em className={'jp-bk jp-' + c}>{l}</em>{name}</span>)}<span><em className="jp-bk jp-k">한자</em>{KJ_BOOK} · 12/17부터 하루 30분</span>
         <span className="grow" />
         {JP_DAYS.some((e) => e.k < t0) && <button className="btn sm only-phone" onClick={() => setAll(!all)}>{all ? '지난 날짜 숨기기' : '지난 날짜 보기'}</button>}
       </div>
@@ -78,6 +83,7 @@ function JDay({ e, done, t0 }) {
       </div>
       <div className="cal-i jp-i"><Tag e={e} /><span>{e.tx}</span></div>
       <div className="jp-dt">{e.dt}{jpMeta(e) ? ' · ' + jpMeta(e) : ''}</div>
+      {kjOf(e.k) && <div className="cal-i jp-i jp-kx"><em className="jp-bk jp-k">한자</em><span>{kjOf(e.k).rg.split(' · ')[0]}</span></div>}
     </div>
   )
 }
