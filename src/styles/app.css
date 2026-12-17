@@ -414,7 +414,10 @@ input.input[type="date"]::-webkit-date-and-time-value { text-align: left; }
 .jp-bk.jp-k { background: color-mix(in srgb, #c4a0aa 24%, transparent); border-color: transparent; color: var(--text); }
 .jp-kj { margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--line); }
 .jp-kt { display: flex; gap: 6px; align-items: baseline; font-size: calc(13px * var(--ts, 1)); }
-.jp-kx { margin-top: 4px; font-size: calc(11px * var(--ts, 1)); color: var(--soft); }
+.jp-kx { margin-top: 4px; align-items: center; font-size: calc(11px * var(--ts, 1)); color: var(--soft); }
+.jp-kx > span { flex: 1; min-width: 0; } .jp-kx .check { width: 15px; height: 15px; } .jp-kx .check.on::after { left: 4.3px; top: 1.2px; width: 3.5px; height: 7.5px; }
+.jp-kx.done > span { text-decoration: line-through; text-decoration-thickness: 1px; }
+.jp-kj .btn { margin-top: 2px; }
 .jp-d .jp-kx { grid-column: 2; }
 .jp-bk.jp-n { background: color-mix(in srgb, #8f9c78 24%, transparent); border-color: transparent; color: var(--text); }
 .jp-legend > span, .jp-ph > span { gap: 6px; }

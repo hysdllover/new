@@ -18,5 +18,6 @@ test('상용한자: 12/17부터 매일 · N4 · N5 한자만 하루 한 과 (51�
   assert.ok(KJ_DAYS.filter((d) => d.t === 'r').length >= 20)
   assert.equal(KJ_DAYS.filter((d) => d.t === 'v').length, 28); assert.ok(KJ_DAYS.some((d) => d.t === 'n'))
   assert.ok(KJ_DAYS.every((d) => d.st.reduce((n, x) => n + (+(x.match(/^(\d+)분/) || [0, 0])[1]), 0) === 30), '하루 30분')
+  assert.ok(KJ_DAYS.every((d) => d.sh && d.sh.length <= 12), '달력 칸용 짧은 이름'); assert.equal(kjOf('2026-12-19').sh, '01 숫자')
   assert.equal(kjOf('2026-12-16'), null); assert.ok(kjOf('2026-12-17').rg.includes('학습법'))
 })
