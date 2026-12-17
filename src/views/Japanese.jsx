@@ -56,7 +56,7 @@ export default function Japanese() {
         </Card>
       )}
       <div className="legend jp-legend">
-        {JP_BOOKS.map(([c, l, name]) => <span key={c}><em className={'jp-bk jp-' + c}>{l}</em>{name}</span>)}<span><em className="jp-bk jp-k">한자</em>{KJ_BOOK} · 12/17부터 하루 30분</span>
+        {JP_BOOKS.map(([c, l, name]) => <span key={c}><em className={'jp-bk jp-' + c}>{l}</em>{name}</span>)}<span><em className="jp-bk jp-k">한자</em>{KJ_BOOK} · N4 · N5 한자만 · 하루 한 과 30분</span>
         <span className="grow" />
         {JP_DAYS.some((e) => e.k < t0) && <button className="btn sm only-phone" onClick={() => setAll(!all)}>{all ? '지난 날짜 숨기기' : '지난 날짜 보기'}</button>}
       </div>

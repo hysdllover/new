@@ -1,5 +1,6 @@
-// 상용한자 (교재: 1214자 · 준비마당 → 첫째마당 기본 부수 · 상형자 → 둘째마당 7마디 주제별 파생 → 특별 보너스 24법칙)
-// 12/17부터 하루 30분 · 하루 4쪽 안팎 (긴 과는 나눔, 과 마지막 날 확인문제) · 7일째는 순환 복습 → 다 끝나면 7/3까지 2회독 · N4 한자
+// 상용한자 (교재: 1214자 · 준비마당 → 첫째마당 기본 부수 · 상형자 → 둘째마당 7마디 주제별 파생)
+// 지금은 N4 · N5 한자만 (책의 JLPT 급수 표시가 N4인 한자 — N5 한자도 N4로 표시됨): 12/17 학습법 · 12/18 준비마당 → 하루 한 과에서 N4 한자만
+// 7일째는 순환 복습 → 1회독 끝나면 마디별 2 · 3회독 → Claude 퀴즈 (7/3까지) · 특별 보너스(24법칙)는 지금은 뺌
 // 일본어 탭 날마다 아래에 붙음 (체크는 그날 일본어 끝냄과 같이)
 import { JP_EXAM } from './jlpt.js'
 
@@ -19,53 +20,46 @@ const L = [
   ['동작·상태 II', '46', '十·廿·其의 파생', 435], ['동작·상태 II', '47', '大·中·小의 파생', 443], ['동작·상태 II', '48', '高·尚·長의 파생', 451], ['동작·상태 II', '49', '止·艮의 파생', 458], ['동작·상태 II', '50', '巳·立의 파생', 467], ['동작·상태 II', '51', '夂·癶·彳·走의 파생', 477],
   ['특별 보너스', '', '한일 한자음 대응관계 24법칙', 489],
 ]
-const END = 505
-const MAX = 4 // 하루 쪽 수 (보너스 · 학습법 · 준비마당은 읽기라 더 많이)
+const END = 488 // 51과 끝 (특별 보너스 p.489~ 는 지금은 안 함)
 
-// 1회독: 과를 하루 4쪽 안팎으로 나눔
+// 1회독: 학습법 · 준비마당은 읽기, 그 뒤는 하루 한 과 (N4 표시 한자만)
 function firstPass() {
   const out = []
-  L.forEach(([g, no, name, a], i) => {
-    const b = (L[i + 1]?.[3] || END + 1) - 1, read = !no || g === '준비마당', cap = read ? 11 : MAX
-    const n = Math.max(1, Math.ceil((b - a + 1) / cap)), step = (b - a + 1) / n
-    for (let j = 0; j < n; j++) {
-      const x = Math.round(a + j * step), y = j === n - 1 ? b : Math.round(a + (j + 1) * step) - 1
-      out.push({ g, no, name, a: x, b: y, part: n > 1 ? `${j + 1}/${n}` : '', last: j === n - 1, read })
-    }
-  })
-  // 준비마당 01 · 02 는 하루에
-  const p = out.findIndex((u) => u.g === '준비마당'), q = out[p + 1]
-  if (q?.g === '준비마당') out.splice(p, 2, { g: '준비마당', no: '01–02', name: '음독과 훈독 · 획순 기본 10원칙', a: out[p].a, b: q.b, part: '', last: true, read: true })
+  L.filter((x) => x[0] !== '특별 보너스').forEach(([g, no, name, a], i, A) => out.push({ g, no, name, a, b: (A[i + 1]?.[3] || END + 1) - 1, read: !no || g === '준비마당' }))
+  const p = out.findIndex((u) => u.g === '준비마당')
+  out.splice(p, 2, { g: '준비마당', no: '01–02', name: '음독과 훈독 · 획순 기본 10원칙', a: out[p].a, b: out[p + 1].b, read: true })
   return out
 }
-// 2회독 (마디 단위, 핵심정리 소책자 + 본문) → 남는 날은 N4 · N5 한자만 다시
+// 2 · 3회독 (마디 단위, N4 한자만)
 const SECOND = [['첫째마당', '01–04 숫자 · 자연 · 동물 · 신체'], ['첫째마당', '05–08 동작 · 도구 · 사회 · 상태'], ['자연 II', '09–12'], ['자연 II', '13–15'], ['동물 II', '16–19'], ['신체·감각 II', '20–23'], ['신체·감각 II', '24–27'], ['무기 II', '28–32'], ['생활 II', '33–36'], ['생활 II', '37–39'], ['사회 II', '40–42'], ['사회 II', '43–45'], ['동작·상태 II', '46–48'], ['동작·상태 II', '49–51']]
 
 const pad = (n) => String(n).padStart(2, '0')
 const nextK = (k) => { const d = new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8) + 1); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` }
+const N4 = 'N4 · N5 한자만'
 
-// 날마다: { k, t: s(진도) · r(복습) · v(2회독) · n(N4 한자), tx(짧게), rg(범위), st(할 일) }
+// 날마다: { k, t: s(진도) · r(복습) · v(2 · 3회독) · n(퀴즈), tx(짧게), rg(범위), st(할 일, 합 30분) }
 export const KJ_DAYS = (() => {
   const out = [], end = '2027-07-03' // 시험 전날까지
   let k = KJ_START, c = 0
   const add = (x) => { out.push({ k, ...x }); k = nextK(k); c++ }
-  const review = (what) => { add({ t: 'r', tx: '한자 순환 복습', rg: what, st: [`15분 · ${what} 핵심정리 소책자로 다시 보기 (음독 1순위 위주)`, '10분 · 확인문제 틀린 것 다시', '5분 · 헷갈리는 한자 짝 표시'] }); c = 0 }
+  const review = (what) => { add({ t: 'r', tx: '한자 순환 복습', rg: `${what} · ${N4}`, st: [`15분 · ${what}: N4 · N5 한자 핵심정리 소책자로 다시 보기 (음독 1순위 위주)`, '10분 · 뜻 가리고 읽기 → 틀린 한자만 본문', '5분 · 헷갈리는 한자 짝 표시'] }); c = 0 }
   let since = []
   for (const u of firstPass()) {
-    if (c === 6) { review(since.length ? `이번 주 범위 p.${since[0]}–${since.at(-1)}` : '이번 주 범위'); since = [] }
+    if (c === 6) { review(since.length ? `이번 주 ${since[0]}–${since.at(-1)}과` : '이번 주 범위'); since = [] }
     const label = u.no ? `${u.no} ${u.name}` : u.name, pg = `p.${u.a}–${u.b}`
     const st = u.read
       ? [`25분 · ${u.g} ${label} 읽기 (${pg})`, '5분 · 기억할 규칙 · 예시만 표시']
-      : ['5분 · 어제 한자 음독 1순위 단어만 다시 보기', `20분 · ${u.g} ${label}${u.part ? ' ' + u.part : ''} (${pg}): 원리 → 훈음 → 음독 · 훈독 단어`, u.last ? '5분 · 이 과 확인문제 → 틀린 건 본문 다시' : '5분 · 오늘 한자 뜻 가리고 읽기']
-    add({ t: 's', tx: `한자 ${u.no || u.g}${u.part ? ' ' + u.part : ''}`, rg: `${u.g} ${label}${u.part ? ' ' + u.part : ''} · ${pg}`, st })
-    if (!u.read) since.push(u.a, u.b)
+      : ['5분 · 어제 한자 음독 1순위 단어만 다시 보기', `20분 · ${u.g} ${label} (${pg}): N4 표시 한자만 골라 원리 → 훈음 → 음독 · 훈독 단어`, '5분 · 오늘 한자 뜻 가리고 읽기 · 확인문제는 N4 한자 문제만']
+    add({ t: 's', tx: u.read ? `한자 ${u.no ? u.g : '학습법'}` : `한자 ${u.no}`, rg: u.read ? `${u.g} ${label} · ${pg}` : `${u.g} ${label} · ${pg} · ${N4}`, st })
+    if (!u.read) since.push(u.no)
   }
-  review('특별 보너스까지 1회독 끝 · 전체 훑기')
+  review('1회독 끝 · 전체 훑기')
   let i = 0
   while (k <= end) {
-    if (c === 6) { review('이번 주 2회독 범위'); continue }
-    if (i < SECOND.length) { const [g, r] = SECOND[i]; add({ t: 'v', tx: `한자 2회독 ${g}`, rg: `${g} ${r}`, st: [`20분 · ${g} ${r}: 핵심정리 소책자 → 모르는 한자만 본문`, '10분 · 그 범위 확인문제 다시 풀기'] }) }
-    else add({ t: 'n', tx: '한자 N4 · N5 다시', rg: `책에서 JLPT N4 · N5 표시 한자 (${i - SECOND.length + 1}번째 바퀴 · 마디 하나씩)`, st: ['20분 · N4 · N5 표시 한자 음독 · 훈독 단어 다시', '10분 · Claude에게 N4 한자 읽기 퀴즈 요청'] })
+    if (c === 6) { review('이번 주 범위'); continue }
+    const R = Math.floor(i / SECOND.length)
+    if (R < 2) { const [g, r] = SECOND[i % SECOND.length]; add({ t: 'v', tx: `한자 ${R + 2}회독 ${g}`, rg: `${g} ${r} · ${N4}`, st: [`20분 · ${g} ${r}: N4 · N5 한자 핵심정리 소책자 → 모르는 한자만 본문`, '10분 · 그 범위 N4 한자 확인문제 다시'] }) }
+    else add({ t: 'n', tx: '한자 N4 퀴즈', rg: `N4 · N5 한자 읽기 · 쓰기 퀴즈 (${SECOND[i % SECOND.length][0]} ${SECOND[i % SECOND.length][1]})`, st: [`20분 · Claude에게 N4 한자 퀴즈 요청: ${SECOND[i % SECOND.length][0]} ${SECOND[i % SECOND.length][1]}`, '10분 · 틀린 한자만 본문 다시'] })
     i++
   }
   return out.filter((d) => d.k < JP_EXAM.k)
