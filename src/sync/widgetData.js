@@ -32,6 +32,6 @@ function khPayload(done, t0) {
     goal: { name: KH_EXAM.name, date: KH_EXAM.k }, start: KH_START,
     prog: { done: S.filter(isDone).length, total: S.length },
     ph: KH_PH.slice(1).map((p, i) => { const ds = S.filter((e) => e.ph === i + 1); return { n: p.n, r: p.r.replace(/ · \d+일$/, ''), from: ds[0]?.k || '', to: ds.at(-1)?.k || '', done: ds.filter(isDone).length, total: ds.length } }),
-    days: KH_DAYS.filter((e) => e.k >= addDays(t0, -1) && e.k <= addDays(t0, 14)).map((e) => ({ k: e.k, e: e.t === 'e' ? 1 : 0, done: isDone(e), bk: khTag(e), tx: e.rg, dt: e.tx, st: khSteps(e) })),
+    days: KH_DAYS.filter((e) => e.k >= addDays(t0, -1) && e.k <= addDays(t0, 14)).map((e) => ({ k: e.k, x: e.t === 'x' ? 1 : 0, e: e.t === 'e' ? 1 : 0, done: isDone(e), bk: khTag(e), tx: e.rg, dt: e.tx, st: khSteps(e) })),
   }
 }

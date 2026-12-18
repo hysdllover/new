@@ -19,7 +19,7 @@ function DaySheet({ k }) {
       <div className="tiny soft">{md(k)} ({WD[parseYmd(k).getDay()]}){e.ph ? ' · ' + KH_PH[e.ph].n : ''}</div>
       <Task e={e} />
       <Steps e={e} />
-      {e.t !== 'e' && <button className={'btn' + (done ? '' : ' primary')} onClick={() => toggleKh(k)}>{done ? '끝냄 취소' : '이 날 끝냄'}</button>}
+      {e.t !== 'e' && e.t !== 'x' && <button className={'btn' + (done ? '' : ' primary')} onClick={() => toggleKh(k)}>{done ? '끝냄 취소' : '이 날 끝냄'}</button>}
     </div>
   )
 }
@@ -28,7 +28,7 @@ const openKh = (k) => openSheet(() => <DaySheet k={k} />, { title: '한능검 ' 
 export default function History() {
   const checks = useChecks(), t0 = today(), [all, setAll] = useState(false)
   const S = khStudyDays(), n = S.filter((e) => checks[khId(e.k)]).length
-  const cur = byK[t0] || KH_DAYS.find((e) => e.k > t0)
+  const cur = (byK[t0]?.t === 'x' ? null : byK[t0]) || KH_DAYS.find((e) => e.k > t0 && e.t !== 'x')
   const first = KH_DAYS[0].k, last = KH_DAYS[KH_DAYS.length - 1].k, weeks = []
   for (let w = addDays(first, -parseYmd(first).getDay()); w <= last; w = addDays(w, 7)) weeks.push(Array.from({ length: 7 }, (_, i) => addDays(w, i)))
   return (
@@ -45,7 +45,7 @@ export default function History() {
           <div className="tiny soft">{cur.k === t0 ? '오늘' : '다음'} {md(cur.k)} ({WD[parseYmd(cur.k).getDay()]}){cur.ph ? ' · ' + KH_PH[cur.ph].n : ''}</div>
           <Task e={cur} />
           <Steps e={cur} />
-          {cur.t !== 'e' && <button className={'btn sm' + (checks[khId(cur.k)] ? '' : ' primary')} onClick={() => toggleKh(cur.k)}>{checks[khId(cur.k)] ? '끝냄 취소' : '이 날 끝냄'}</button>}
+          {cur.t !== 'e' && cur.t !== 'x' && <button className={'btn sm' + (checks[khId(cur.k)] ? '' : ' primary')} onClick={() => toggleKh(cur.k)}>{checks[khId(cur.k)] ? '끝냄 취소' : '이 날 끝냄'}</button>}
         </Card>
       )}
       <div className="legend jp-legend">
@@ -64,15 +64,15 @@ export default function History() {
 }
 
 function KDay({ e, done, t0 }) {
-  const cls = 'cal-d jp-d kh-d' + (e.t === 'm' ? ' mock' : '') + (e.t === 'e' ? ' exam' : '') + (e.k === t0 ? ' today' : '') + (e.k < t0 ? ' past' : '') + (done ? ' done' : '')
+  const cls = 'cal-d jp-d kh-d' + (e.t === 'm' ? ' mock' : '') + (e.t === 'e' ? ' exam' : '') + (e.t === 'x' ? ' rest' : '') + (e.k === t0 ? ' today' : '') + (e.k < t0 ? ' past' : '') + (done ? ' done' : '')
   const open = () => openKh(e.k)
   return (
     <div className={cls} role="button" tabIndex={0} onClick={open} onKeyDown={(ev) => ev.key === 'Enter' && open()} aria-label={`한능검 ${md(e.k)} 할 일`}>
       <div className="cal-top">
         <span className="cal-dt num">{md(e.k)}<small>{WD[parseYmd(e.k).getDay()]}{e.k === t0 ? ' · 오늘' : ''}</small></span>
-        {e.t !== 'e' && <Check on={done} onClick={() => toggleKh(e.k)} label={done ? '끝냄 취소' : '이 날 끝냄'} />}
+        {e.t !== 'e' && e.t !== 'x' && <Check on={done} onClick={() => toggleKh(e.k)} label={done ? '끝냄 취소' : '이 날 끝냄'} />}
       </div>
-      <div className="cal-i jp-i"><Tag e={e} /><span>{e.rg}</span></div>
+      <div className="cal-i jp-i">{e.t !== 'x' && <Tag e={e} />}<span>{e.rg}</span></div>
       <div className="jp-dt">{e.tx}</div>
     </div>
   )
