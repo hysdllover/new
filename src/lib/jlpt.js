@@ -103,6 +103,8 @@ export const JP_SPLIT = '2026-12-13'
 export const JP_HALVED = new Set(['2026-12-13'])
 // 12/15부터 하루 2시간: N5 남은 것은 원래 하루(1시간) 분량을 두 개씩 묶고, 끝나면 N4 → 2027.7.4 시험
 export const JP_TWO = '2026-12-15'
+// 못 한 날: 그날 분량은 다음 날로 밀고, 뒤 계획은 N4 2 · 3회독 날 수로 흡수 (시험 날 그대로)
+export const JP_MISSED = new Set(['2026-12-17'])
 const kOf = (md) => { const [m, d] = md.split('-').map(Number); return `${m === 12 ? 2026 : 2027}-${pad(m)}-${pad(d)}` }
 const nextK = (k) => { const d = new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8) + 1); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` }
 const LIST = ' · '
@@ -205,6 +207,7 @@ export const JP_DAYS = (() => {
   // N5 남은 것: 원래 하루 분량 두 개씩 (모의 1부 · 2부는 같은 날)
   let k = JP_TWO
   for (let i = 0; i < rest.length;) {
+    while (JP_MISSED.has(k)) { push({ ph: 0, t: 'x', tx: '못 함', dt: '이 날 분량은 다음 날로', kd: 'miss' }, k); k = nextK(k) }
     const a = rest[i], b = rest[i + 1]
     if (b && !(b.kd === 'hm1' && a.kd !== 'hm1')) { push({ ph: a.ph, t: [a.t, b.t].includes('m') ? 'm' : [a.t, b.t].includes('s') ? 's' : 'r', tx: `${a.tx} · ${b.tx}`, dt: `${a.dt} / ${b.dt}`, kd: 'pair', ok: a.ok, parts: [a, b] }, k); i += 2 }
     else { push(a, k); i++ }
@@ -258,6 +261,7 @@ export function jpSteps(e) {
     hw: ['Claude에게 "오답" 요청 → 이번 주 틀린 문제 다시 풀기', '표시한 단어 뜻 가리고 다시 보기', '스피드체크북으로 もんだい1–3 범위 체크'],
     hw2: ['지금까지 틀린 확인문제 다시 풀기', '별책 1 해설집으로 확인', 'Claude에게 "오답" 요청'],
     x: ['쉬는 날이에요. 시험 잘 봐요.'],
+    miss: ['이 날 분량은 다음 날로 밀었어요'],
   }
   let st = (S[e.kd] || []).filter(Boolean)
   if (e.half) st = st.map((x) => x.replace(/^10분 · /, '5분 · ').replace(/^35분 · /, '20분 · ').replace(/^15분 · /, '5분 · '))
