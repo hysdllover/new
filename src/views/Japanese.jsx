@@ -35,7 +35,7 @@ export default function Japanese() {
   const S = jpStudyDays(), n = S.filter((e) => checks[jpId(e.k)]).length, kn = KJ_DAYS.filter((d) => checks[kjId(d.k)]).length
   const cur = byK[t0] || JP_DAYS.find((e) => e.k > t0), upto = [...JP_DAYS].reverse().find((e) => e.k <= t0)
   const first = JP_DAYS[0].k, last = JP_DAYS[JP_DAYS.length - 1].k, weeks = []
-  for (let w = addDays(first, -((parseYmd(first).getDay() + 6) % 7)); w <= last; w = addDays(w, 7)) weeks.push(Array.from({ length: 7 }, (_, i) => addDays(w, i)))
+  for (let w = addDays(first, -parseYmd(first).getDay()); w <= last; w = addDays(w, 7)) weeks.push(Array.from({ length: 7 }, (_, i) => addDays(w, i)))
   return (
     <>
       <header className="cal-h">
@@ -64,7 +64,7 @@ export default function Japanese() {
       <div className="legend jp-ph">{JP_PH.slice(1).map((p) => <span key={p.n}><b className="jp-phn">{p.n}</b>{p.r}</span>)}</div>
       <div className="tiny soft jp-src">{JP_SRC}</div>
       <div className={'cal jp-cal' + (all ? ' showall' : '')}>
-        <div className="cal-wk cal-wd" aria-hidden="true">{['月', '火', '水', '木', '金', '土', '日'].map((w) => <div key={w}>{w}</div>)}</div>
+        <div className="cal-wk cal-wd" aria-hidden="true">{['日', '月', '火', '水', '木', '金', '土'].map((w) => <div key={w}>{w}</div>)}</div>
         {weeks.map((W) => <div key={W[0]} className="cal-wk">{W.map((k) => byK[k] ? <JDay key={k} e={byK[k]} done={!!checks[jpId(k)]} kdone={!!checks[kjId(k)]} t0={t0} /> : <div key={k} className="cal-pad" />)}</div>)}
       </div>
       <div className="foot tiny soft">{JP_FOOT.map(([a, b]) => <div key={a}><b>{a}</b> {b}</div>)}<div>날짜를 누르면 그날 할 일이 순서대로 나와요. 체크는 아이폰 · 아이패드가 같이 써요.</div></div>

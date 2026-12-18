@@ -29,7 +29,7 @@ export default function Calendar() {
   const first = days[0]?.k, last = days[days.length - 1]?.k
   const byK = Object.fromEntries(days.map((d) => [d.k, d]))
   const weeks = []
-  if (first) for (let w = addDays(first, -((parseYmd(first).getDay() + 6) % 7)); w <= last; w = addDays(w, 7)) weeks.push(Array.from({ length: 7 }, (_, i) => addDays(w, i)))
+  if (first) for (let w = addDays(first, -parseYmd(first).getDay()); w <= last; w = addDays(w, 7)) weeks.push(Array.from({ length: 7 }, (_, i) => addDays(w, i)))
   const hasPast = days.some((d) => d.k < t0)
   // 아이폰: 오늘 칸으로
   useEffect(() => { if (window.innerWidth < 760) document.getElementById('d-' + t0)?.scrollIntoView({ block: 'start' }) }, []) // eslint-disable-line
@@ -42,7 +42,7 @@ export default function Calendar() {
         {hasPast && <button className="btn sm only-phone" onClick={() => setAll(!all)}>{all ? '지난 날짜 숨기기' : '지난 날짜 보기'}</button>}
       </div>
       <div className={'cal' + (all ? ' showall' : '')}>
-        <div className="cal-wk cal-wd" aria-hidden="true">{['월', '화', '수', '목', '금', '토', '일'].map((w) => <div key={w}>{w}</div>)}</div>
+        <div className="cal-wk cal-wd" aria-hidden="true">{['일', '월', '화', '수', '목', '금', '토'].map((w) => <div key={w}>{w}</div>)}</div>
         {weeks.map((W) => <div key={W[0]} className="cal-wk">{W.map((k) => byK[k] ? <Day key={k} d={byK[k]} done={!!checks[k]} t0={t0} /> : <div key={k} className="cal-pad" />)}</div>)}
       </div>
       <div className="foot tiny soft">날짜를 누르면 그날 상세 계획으로 가요. 체크는 아이폰 · 아이패드가 같이 써요. {BOOKS}이에요. 인쇄하면 A4 가로에 맞춰져요.</div>
