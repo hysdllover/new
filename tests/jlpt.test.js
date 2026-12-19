@@ -20,11 +20,12 @@ test('일본어 진도: 12/14까지 그대로 · 12/15 하루 2시간 → 12/18�
   assert.ok(n5.filter((e) => e.k < '2026-12-18').every((e) => (e.parts?.length || 1) <= 2))
   // 12/18부터: 반 나눈 것 셋 (= 원래 하루 분량 1개 반) 이하
   const units = (e) => (e.parts || [e]).reduce((n, p) => n + (p.hi !== undefined || p.sp || p.half ? 0.5 : 1), 0)
-  assert.ok(n5.filter((e) => e.k >= '2026-12-18' && !e.parts?.some((p) => p.kd === 'hm1')).every((e) => units(e) <= 1.5), '하루 1개 반')
+  assert.ok(n5.filter((e) => e.k >= '2026-12-18' && !e.parts?.some((p) => p.kd === 'hm1')).every((e) => units(e) <= (e.k < '2026-12-19' ? 1.5 : 1)), '12/18 하루 1개 반 · 12/19부터 1개')
+  assert.deepEqual(at('2026-12-19').parts.map((p) => p.tx), ['もんだい3 ① 後半', 'もんだい3 ② 前半'])
   assert.ok(n5.filter((e) => e.parts?.some((p) => p.kd === 'hm1')).every((e) => e.parts.map((p) => p.kd).join() === 'hm1,hm2')) // 모의 1 · 2부는 같은 날
   const flat = JP_DAYS.flatMap((e) => e.parts || [e]).filter((e) => !e.b)
   assert.deepEqual(nums(flat.filter((e) => e.kd === 'hg'), /(\d+)~(\d+)번/), Array.from({ length: 100 }, (_, i) => i + 1)) // N5 핵심문법 100개 빠짐 없이
-  assert.ok(n5.at(-1).k < '2027-02-05') // N5는 1월 말까지
+  assert.ok(n5.at(-1).k < '2027-03-01') // N5는 2월 중순까지
   // N4: 문자·어휘 → 문법(하루 6개, 120번까지) → 독해 → 청해 → 2 · 3회독 → 실전 → 시험
   const N4 = JP_DAYS.filter((e) => e.b === 'n')
   assert.equal(N4[0].k, addDays(n5.at(-1).k, 1))
@@ -33,7 +34,7 @@ test('일본어 진도: 12/14까지 그대로 · 12/15 하루 2시간 → 12/18�
   assert.equal(N4.filter((e) => e.kd === 'n4m').length, 5); assert.ok(N4.filter((e) => e.kd === 'n4m').every((e) => e.k >= '2027-06-01'))
   assert.equal(at('2027-07-03').kd, 'n4eve')
   assert.ok(jpSteps(at('2027-03-15')).some((x) => /접수/.test(x)))
-  for (const e of N4.filter((x) => ['n4v', 'n4g', 'n4r', 'n4l', 'n4w', 'n4gt'].includes(x.kd))) assert.equal(jpSteps(e).reduce((n, x) => n + (+(x.match(/^(\d+)분/) || [0, 0])[1]), 0), 90, e.k) // 하루 1시간 30분
+  for (const e of N4.filter((x) => ['n4v', 'n4g', 'n4r', 'n4l', 'n4w', 'n4gt'].includes(x.kd))) assert.equal(jpSteps(e).reduce((n, x) => n + (+(x.match(/^(\d+)분/) || [0, 0])[1]), 0), 75, e.k) // N4 하루 75분
   assert.ok(JP_DAYS.every((e) => e.kj >= 0 && e.w >= 0))
   assert.ok(!JP_DAYS.some((e) => /토스|토익스피킹/.test(e.tx + e.dt)))
   for (const e of JP_DAYS) { const st = jpSteps(e); assert.ok(st.length > 0, e.k); assert.ok(!st.some((x) => /착붙/.test(x)), e.k) }
