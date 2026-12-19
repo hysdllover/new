@@ -61,7 +61,7 @@ export default function Japanese() {
         <span className="grow" />
         {JP_DAYS.some((e) => e.k < t0) && <button className="btn sm only-phone" onClick={() => setAll(!all)}>{all ? '지난 날짜 숨기기' : '지난 날짜 보기'}</button>}
       </div>
-      <div className="legend jp-ph">{JP_PH.slice(1).map((p) => <span key={p.n}><b className="jp-phn">{p.n}</b>{p.r}</span>)}</div>
+      <div className="legend jp-ph">{JP_PH.slice(1).filter((p) => p.r).map((p) => <span key={p.n}><b className="jp-phn">{p.n}</b>{p.r}</span>)}</div>
       <div className="tiny soft jp-src">{JP_SRC}</div>
       <div className={'cal jp-cal' + (all ? ' showall' : '')}>
         <div className="cal-wk cal-wd" aria-hidden="true">{['日', '月', '火', '水', '木', '金', '土'].map((w) => <div key={w}>{w}</div>)}</div>

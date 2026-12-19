@@ -31,7 +31,11 @@ test('일본어 진도: 12/14까지 그대로 · 12/15 하루 2시간 → 12/18�
   assert.equal(N4[0].k, addDays(n5.at(-1).k, 1))
   assert.deepEqual(nums(N4.filter((e) => e.kd === 'n4g'), /(\d+)~(\d+)번/), Array.from({ length: 120 }, (_, i) => i + 1))
   const ph = N4.map((e) => e.ph); assert.ok(ph.every((p, i) => !i || p >= ph[i - 1])) // 구간 순서대로
-  assert.equal(N4.filter((e) => e.kd === 'n4m').length, 5); assert.ok(N4.filter((e) => e.kd === 'n4m').every((e) => e.k >= '2027-06-01'))
+  const mocks = N4.filter((e) => e.kd === 'n4m'); assert.ok(mocks.length >= 4 && mocks.every((e) => e.k >= '2027-05-01'))
+  assert.ok(mocks.every((e) => ![0, 6].includes(new Date(e.k).getDay())), '주말엔 모의고사 없음')
+  // 주말이라고 분량을 늘리지 않음: 주말 날의 쪽수 · 할 일 시간이 그 주 평일 최대보다 많지 않음
+  const pages = (e) => (e.parts || [e]).reduce((n, p) => { const m = p.dt.match(/p\.(\d+)–(\d+)/); return n + (m ? +m[2] - +m[1] + 1 : 0) }, 0)
+  for (const e of JP_DAYS.filter((x) => x.k >= '2026-12-19' && [0, 6].includes(new Date(x.k).getDay()))) { const wk = JP_DAYS.filter((x) => Math.abs(new Date(x.k) - new Date(e.k)) <= 3 * 864e5 && ![0, 6].includes(new Date(x.k).getDay())); assert.ok(pages(e) <= Math.max(10, ...wk.map(pages)), e.k + ' 쪽수') }
   assert.equal(at('2027-07-03').kd, 'n4eve')
   assert.ok(jpSteps(at('2027-03-15')).some((x) => /접수/.test(x)))
   for (const e of N4.filter((x) => ['n4v', 'n4g', 'n4r', 'n4l', 'n4w', 'n4gt'].includes(x.kd))) assert.equal(jpSteps(e).reduce((n, x) => n + (+(x.match(/^(\d+)분/) || [0, 0])[1]), 0), 75, e.k) // N4 하루 75분

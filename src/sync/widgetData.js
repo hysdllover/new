@@ -17,7 +17,7 @@ export function widgetPayload() {
     v: WIDGET_VER, at: Date.now(), theme: st.widgetTheme || 'basic', font: st.widgetFontMode === 'sys' ? '' : st.widgetFont || '',
     goal: { name: JP_EXAM.name, date: JP_EXAM.k },
     prog: { done: S.filter(isDone).length, total: S.length },
-    ph: JP_PH.slice(1).map((p, i) => { const P = S.filter((e) => e.ph === i + 1), ds = JP_DAYS.filter((e) => e.ph === i + 1); return { n: p.n, r: p.r, from: ds[0]?.k || '', to: ds.at(-1)?.k || '', done: P.filter(isDone).length, total: P.length } }),
+    ph: JP_PH.slice(1).map((p, i) => { const P = S.filter((e) => e.ph === i + 1), ds = JP_DAYS.filter((e) => e.ph === i + 1); return { n: p.n, r: p.r, from: ds[0]?.k || '', to: ds.at(-1)?.k || '', done: P.filter(isDone).length, total: P.length } }).filter((p) => p.from), // 빈 구간은 빼기
     days: JP_DAYS.filter((e) => e.k >= addDays(t0, -1) && e.k <= addDays(t0, 14)).map((e) => ({
       k: e.k, x: e.t === 'x' ? 1 : 0, e: e.t === 'e' ? 1 : 0, done: isDone(e), bk: BK[jpBook(e)] || '', tx: e.tx, dt: e.dt, ph: JP_PH[e.ph]?.n || '', st: [...jpSteps(e), ...(kjOf(e.k) ? ['한자 30분 · ' + kjOf(e.k).rg] : [])], wc: e.wc, kc: e.kc,
     })),
