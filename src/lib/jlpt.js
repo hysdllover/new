@@ -119,7 +119,11 @@ function halves(o) {
   if (o.kd === 'hm1') return two((i) => ({ ...o, tx: `${o.tx} ${H[i]}`, dt: i ? '문법·독해 40분' : '문자·어휘 20분 · ' + o.dt.split(LIST).pop(), mk: i + 1 }))
   if (o.kd === 'hm2') return byStep(1).map((x, i) => ({ ...x, dt: o.dt.split(LIST)[i] || o.dt }))
   if (!DT_KINDS.has(o.kd)) return byStep()
-  if (o.kd === 'hq' && o.dt.endsWith(' · 확인문제')) { const base = o.dt.slice(0, -' · 확인문제'.length); return [{ ...o, kd: 'hv', dt: base, half: 1 }, { ...o, tx: o.tx + ' 확인문제', dt: base + ' 확인문제', half: 1 }] }
+  if (o.kd === 'hq' && o.dt.endsWith(' · 확인문제')) { // 쪽을 반씩, 확인문제는 뒤쪽 반에 (한쪽에 몰리지 않게)
+    const base = o.dt.slice(0, -' · 확인문제'.length), q = base.match(/p\.(\d+)–(\d+)/)
+    if (q) { const a = +q[1], b = +q[2], m = a + Math.floor((b - a) / 2); return [{ ...o, kd: 'hv', tx: o.tx + ' 前半', dt: base.replace(q[0], `p.${a}–${m}`), half: 1 }, { ...o, tx: o.tx + ' 後半', dt: base.replace(q[0], `p.${m + 1}–${b}`) + ' · 확인문제', half: 1 }] }
+    return [{ ...o, kd: 'hv', dt: base, half: 1 }, { ...o, tx: o.tx + ' 확인문제', dt: base + ' 확인문제', half: 1 }]
+  }
   const g = o.dt.match(/(\d+)~(\d+)번/)
   if (g) { const a = +g[1], b = +g[2], m = a + Math.ceil((b - a + 1) / 2) - 1; return [[a, m], [m + 1, b]].map(([x, y]) => ({ ...o, tx: `문법 ${x}–${y}`, dt: o.dt.replace(g[0], `${x}~${y}번`) })) }
   const pg = o.dt.match(/p\.(\d+)–(\d+)/)
@@ -180,16 +184,24 @@ function n4Re(n) {
   }
   return out
 }
-// 마지막: 모의고사 5번 (치는 날 → 채점 · 오답 → 약점 보강 둘) + 마지막 주
-function n4Last() {
-  const out = []
-  for (const m of ['한권 N4 실전모의테스트 1회', '한권 N4 실전모의테스트 2회', '공식 문제집 1회', '공식 문제집 2회', '한권 N4 실전모의테스트 1회 (다시)']) {
-    out.push(n4(12, 'm', '모의고사', m, 'n4m'), n4(12, 'r', '모의 채점 · 오답', m, 'n4mo'), n4(12, 's', '약점 보강 ①', `${m}에서 약했던 영역`, 'n4fix'), n4(12, 's', '약점 보강 ②', '단어 · 문법 총복습 + 청해 한 파트', 'n4fix2'))
+// 마지막: 모의고사 주 (월 2회독 · 화 모의고사 · 수 채점 · 오답 · 목 · 금 약점 보강 · 토 2회독 · 일 주간 복습 — 주말엔 모의고사 없음, 평소 분량)
+// + 마지막 주 (6/28 월 ~ 7/3 · 7/4 시험). 앞에 남는 날은 2 · 3회독으로 채움
+const N4_MOCKS = ['한권 N4 실전모의테스트 1회', '한권 N4 실전모의테스트 2회', '공식 문제집 1회', '공식 문제집 2회', '한권 N4 실전모의테스트 1회 (다시)']
+function n4Tail(start) {
+  const fin = addDaysK(JP_EXAM.k, -6), D = diffD(start, fin) // 마지막 주 전까지 남은 날
+  if (D < 0) throw new Error('N4 계획이 시험 날까지 안 맞아요')
+  const W = Math.min(N4_MOCKS.length, Math.floor(D / 7)), pre = D - 7 * W
+  const re = n4Re(pre + W * 3), out = re.slice(0, pre).filter(Boolean), rv = re.slice(pre).filter((x) => x.kd === 'n4rv')
+  while (out.length < pre) out.push(rv.shift())
+  for (let w = 0; w < W; w++) {
+    const m = N4_MOCKS[w], r1 = rv.shift() || n4(12, 's', '단어 · 문법 복습', '단어장 · 문법 정리 노트 / 청해 한 파트', 'n4fix2'), r2 = rv.shift() || n4(12, 's', '단어 · 문법 복습', '단어장 · 문법 정리 노트 / 청해 한 파트', 'n4fix2')
+    out.push({ ...r1, ph: 12 }, n4(12, 'm', '모의고사', m, 'n4m'), n4(12, 'r', '모의 채점 · 오답', m, 'n4mo'), n4(12, 's', '약점 보강 ①', `${m}에서 약했던 영역`, 'n4fix'), n4(12, 's', '약점 보강 ②', '단어 · 문법 총복습 + 청해 한 파트', 'n4fix2'), { ...r2, ph: 12 }, n4(12, 'r', '주간 복습', '이번 주 모의고사 오답 · 단어 · 문법', 'n4wk'))
   }
   out.push(n4(12, 'r', '단어 총정리 ①', '1장 예상어휘 · 단어장 전체', 'n4end'), n4(12, 'r', '단어 총정리 ②', '틀린 단어만 다시', 'n4end'), n4(12, 'r', '문법 총정리', '핵심문법 정리 노트 · 비슷한 문법 비교', 'n4end'), n4(12, 'r', '청해 총정리', '모의고사 청해 다시 듣기', 'n4end'), n4(12, 'r', '가볍게 한 바퀴', '오답 노트 · 단어 · 문법 훑기', 'n4end'))
   out.push(n4(12, 'r', '시험 전날', '가볍게 훑기 · 준비물', 'n4eve'), n4(12, 'e', 'JLPT N4 시험', '시간 · 장소는 수험표 확인', 'n4exam'))
   return out
 }
+const addDaysK = (k, n) => { const d = new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8) + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 
 // 날마다: { k, ph, t, tx, dt, kd, w(단어 수), kj(한자 수), wc · kc(누적), ok(원래 날짜), half · sp(반으로 나눈 날), parts(두 개 묶은 날), b('n' = N4 교재) }
 const diffD = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5)
@@ -235,9 +247,8 @@ export const JP_DAYS = (() => {
   }
   flush()
   // N4: 1회독 → 2회독(남는 날 채움) → 모의 · 마지막 주, 시험 날에 꼭 맞게
-  const first = n4First(), last = n4Last(), fill = diffD(k, JP_EXAM.k) + 1 - first.length - last.length
-  if (fill < 0) throw new Error('N4 계획이 시험 날까지 안 맞아요')
-  for (const x of [...first, ...n4Re(fill), ...last]) { push(x, k); k = nextK(k) }
+  const first = n4First()
+  for (const x of [...first, ...n4Tail(addDaysK(k, first.length))]) { push(x, k); k = nextK(k) }
   return out
 })()
 // 구간마다 첫날〜끝날 ('12月7日〜12月31日')
