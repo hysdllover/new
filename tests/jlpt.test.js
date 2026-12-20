@@ -9,9 +9,9 @@ const nums = (L, re) => L.flatMap((e) => { const [a, b] = e.dt.match(re).slice(1
 test('일본어 진도: 12/14까지 그대로 · 12/15 하루 2시간 → 12/18부터 1시간 30분 · 2027.7.4 JLPT N4', () => {
   assert.equal(JP_DAYS[0].k, '2026-12-01'); assert.equal(JP_DAYS.at(-1).k, JP_EXAM.k); assert.equal(JP_EXAM.k, '2027-07-04')
   assert.ok(JP_DAYS.every((e, i) => !i || e.k === addDays(JP_DAYS[i - 1].k, 1))) // 매일 하루씩, 빠짐 · 겹침 없음
-  assert.deepEqual(JP_DAYS.filter((e) => e.t === 'x').map((e) => e.k), ['2026-12-10', '2026-12-11', '2026-12-12', '2026-12-17']) // 토익 시험 주간 쉼 · 12/17 못 함
-  assert.equal(at('2027-07-04').t, 'e'); assert.equal(jpStudyDays().length, JP_DAYS.length - 5)
-  assert.equal(at('2026-12-17').kd, 'miss'); assert.deepEqual(at('2026-12-18').parts.map((p) => p.tx), ['もんだい2 ③', 'もんだい3 ① 前半']) // 못 한 날 분량은 다음 날로 · 12/18부터 하루 1개 반
+  assert.deepEqual(JP_DAYS.filter((e) => e.t === 'x').map((e) => e.k), ['2026-12-10', '2026-12-11', '2026-12-12', '2026-12-17', '2026-12-18', '2026-12-19']) // 토익 시험 주간 쉼 · 12/17~19 못 함
+  assert.equal(at('2027-07-04').t, 'e'); assert.equal(jpStudyDays().length, JP_DAYS.length - 7)
+  assert.equal(at('2026-12-17').kd, 'miss'); assert.equal(at('2026-12-20').dt, '표기 p.64–72'); assert.equal(at('2026-12-21').tx, 'もんだい2 ③') // 12/20은 한 만큼(もんだい2 반), 12/21부터 이어서
   // 지난 날은 그대로 (12/13 분량은 12/13 · 12/14 이틀에 나눠 함)
   assert.equal(at('2026-12-13').dt, '한자읽기 p.32–36'); assert.equal(at('2026-12-14').dt, '한자읽기 p.37–41')
   // 12/15부터 N5 남은 것: 원래 하루(1시간) 분량을 두 개씩 → 하루 2시간
@@ -21,7 +21,6 @@ test('일본어 진도: 12/14까지 그대로 · 12/15 하루 2시간 → 12/18�
   // 12/18부터: 반 나눈 것 셋 (= 원래 하루 분량 1개 반) 이하
   const units = (e) => (e.parts || [e]).reduce((n, p) => n + (p.hi !== undefined || p.sp || p.half ? 0.5 : 1), 0)
   assert.ok(n5.filter((e) => e.k >= '2026-12-18' && !e.parts?.some((p) => p.kd === 'hm1')).every((e) => units(e) <= (e.k < '2026-12-19' ? 1.5 : 1)), '12/18 하루 1개 반 · 12/19부터 1개')
-  assert.deepEqual(at('2026-12-19').parts.map((p) => p.tx), ['もんだい3 ① 後半', 'もんだい3 ② 前半'])
   assert.ok(n5.filter((e) => e.parts?.some((p) => p.kd === 'hm1')).every((e) => e.parts.map((p) => p.kd).join() === 'hm1,hm2')) // 모의 1 · 2부는 같은 날
   const flat = JP_DAYS.flatMap((e) => e.parts || [e]).filter((e) => !e.b)
   assert.deepEqual(nums(flat.filter((e) => e.kd === 'hg'), /(\d+)~(\d+)번/), Array.from({ length: 100 }, (_, i) => i + 1)) // N5 핵심문법 100개 빠짐 없이
