@@ -432,7 +432,8 @@ input.input[type="date"]::-webkit-date-and-time-value { text-align: left; }
 .jp-dt { font-size: calc(11px * var(--ts, 1)); line-height: 1.45; color: var(--soft); }
 /* 한능검: 개념은 옅은 네이비 → 실전은 옅은 로즈 */
 .jp-bk.kh-p1 { background: color-mix(in srgb, #3f4f7a 18%, transparent); border-color: transparent; color: var(--text); }
-.jp-bk.kh-p2, .jp-bk.kh-e { background: color-mix(in srgb, #b98a95 20%, transparent); border-color: transparent; color: var(--text); }
+.jp-bk.kh-p2 { background: color-mix(in srgb, #8a9bc0 16%, transparent); border-color: transparent; color: var(--text); }
+.jp-bk.kh-p3, .jp-bk.kh-e { background: color-mix(in srgb, #b98a95 20%, transparent); border-color: transparent; color: var(--text); }
 .jp-bk.kh-r, .jp-bk.kh-f { background: transparent; border: 1px solid color-mix(in srgb, #b98a95 70%, transparent); color: var(--text); }
 .kh-task { font-family: var(--font); }
 .jp-sheet { display: flex; flex-direction: column; gap: 4px; }
