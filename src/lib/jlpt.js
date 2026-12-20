@@ -104,9 +104,9 @@ export const JP_HALVED = new Set(['2026-12-13'])
 // 12/15부터 하루 2시간: N5 남은 것은 원래 하루(1시간) 분량을 두 개씩 묶고, 끝나면 N4 → 2027.7.4 시험
 export const JP_TWO = '2026-12-15'
 // 못 한 날: 그날 분량은 다음 날로 밀고, 뒤 계획은 N4 2 · 3회독 날 수로 흡수 (시험 날 그대로)
-export const JP_MISSED = new Set(['2026-12-17', '2026-12-18', '2026-12-19'])
-// 계획과 다르게 한 날: 그날 실제로 한 것 (원래 날짜의 하루 분량) — 12/20은 もんだい2 ② 까지 (もんだい2 반), 12/21부터 もんだい2 ③
-export const JP_DID = { '2026-12-20': '2026-12-17' }
+export const JP_MISSED = new Set(['2026-12-17'])
+// 실제로 한 만큼 (날짜 → 원래 하루 분량 몇 개): 12/18 もんだい2 ③ · 12/19 もんだい3 ① · 12/20 もんだい3 ② 반 → 12/21부터 もんだい3 ② 後半
+export const JP_ACT = [['2026-12-18', 1], ['2026-12-19', 1], ['2026-12-20', 0.5]]
 // 12/18부터 하루 1시간 30분: N5 남은 것은 원래 하루 분량 1개 반씩 (반 나눈 것 셋), N4는 90분 · 문법 하루 5개
 export const JP_LIGHT = '2026-12-18'
 // 12/19부터 더 줄임: N5 남은 것은 원래 하루 분량 1개씩 (반 나눈 것 둘, 약 1시간), N4는 75분
@@ -226,8 +226,7 @@ export const JP_DAYS = (() => {
   // N5 남은 것: 원래 하루 분량 두 개씩 (모의 1부 · 2부는 같은 날)
   let k = JP_TWO, i = 0
   const day = (P) => ({ ph: P[0].ph, t: P.some((x) => x.t === 'm') ? 'm' : P.some((x) => x.t === 's') ? 's' : 'r', tx: P.map((x) => x.tx).join(' · '), dt: P.map((x) => x.dt).join(' / '), kd: 'pair', ok: P[0].ok, parts: P })
-  const byOk = Object.fromEntries(rest.map((o) => [o.ok, o]))
-  const skip = () => { for (;;) { if (JP_MISSED.has(k)) push({ ph: 0, t: 'x', tx: '못 함', dt: '이 날 분량은 다음 날로', kd: 'miss' }, k); else if (JP_DID[k]) push({ ...byOk[JP_DID[k]] }, k); else break; k = nextK(k) } }
+  const skip = () => { while (JP_MISSED.has(k)) { push({ ph: 0, t: 'x', tx: '못 함', dt: '이 날 분량은 다음 날로', kd: 'miss' }, k); k = nextK(k) } }
   for (; i < rest.length && (skip(), k < JP_LIGHT);) {
     const a = rest[i], b = rest[i + 1]
     if (b && !(b.kd === 'hm1' && a.kd !== 'hm1')) { push({ ph: a.ph, t: [a.t, b.t].includes('m') ? 'm' : [a.t, b.t].includes('s') ? 's' : 'r', tx: `${a.tx} · ${b.tx}`, dt: `${a.dt} / ${b.dt}`, kd: 'pair', ok: a.ok, parts: [a, b] }, k); i += 2 }
@@ -236,6 +235,10 @@ export const JP_DAYS = (() => {
   }
   // 12/18부터: 원래 하루 분량을 반씩 나눠 하루 반 개 셋 (= 1시간 30분), 같은 날 같은 과 두 반은 다시 하나로 · 모의 1 · 2부는 그날만
   const H = []
+  // 실제로 한 날 (JP_ACT): 하루 1개 또는 반 개, 남은 반은 다음 날 앞에
+  let carry = null
+  for (const [d, amt] of JP_ACT) { skip(); if (k !== d || i >= rest.length) continue; if (amt === 1) push(rest[i++], k); else { const u = rest[i++], hs = halves(u); push({ ...hs[0], hi: 0 }, k); carry = { u, h: { ...hs[1], hi: 1 }, w: 1 } } k = nextK(k) }
+  if (carry) H.push(carry)
   const pgs = (u) => { const m = u.dt.match(/p\.(\d+)–(\d+)/); return m ? +m[2] - +m[1] + 1 : 0 }
   // 12쪽 넘는 과는 반씩 따로 하루 (한 날에 몰리지 않게)
   for (const u of rest.slice(i)) if (u.kd === 'hm1' || u.kd === 'hm2') H.push({ u, w: 3 }); else halves(u).forEach((h, j) => H.push({ u, h: { ...h, hi: j }, w: pgs(u) > 12 ? 2 : 1 }))
