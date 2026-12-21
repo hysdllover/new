@@ -106,6 +106,8 @@ export const JP_TWO = '2026-12-15'
 // 못 한 날: 그날 분량은 다음 날로 밀고, 뒤 계획은 N4 2 · 3회독 날 수로 흡수 (시험 날 그대로)
 export const JP_MISSED = new Set(['2026-12-17', '2026-12-19'])
 // 실제로 한 만큼 (날짜 → 원래 하루 분량 몇 개): 12/18 もんだい2 ③ · 12/20 もんだい3 ① → 12/21부터 もんだい3 ②
+// 하루에 반만 하는 과 (반씩 따로 하루): もんだい3 (문맥구성)
+export const JP_HALF_DAY = /^もんだい3 /
 export const JP_ACT = [['2026-12-18', 1], ['2026-12-20', 1]]
 // 12/18부터 하루 1시간 30분: N5 남은 것은 원래 하루 분량 1개 반씩 (반 나눈 것 셋), N4는 90분 · 문법 하루 5개
 export const JP_LIGHT = '2026-12-18'
@@ -241,7 +243,7 @@ export const JP_DAYS = (() => {
   if (carry) H.push(carry)
   const pgs = (u) => { const m = u.dt.match(/p\.(\d+)–(\d+)/); return m ? +m[2] - +m[1] + 1 : 0 }
   // 12쪽 넘는 과는 반씩 따로 하루 (한 날에 몰리지 않게)
-  for (const u of rest.slice(i)) if (u.kd === 'hm1' || u.kd === 'hm2') H.push({ u, w: 3 }); else halves(u).forEach((h, j) => H.push({ u, h: { ...h, hi: j }, w: pgs(u) > 12 ? 2 : 1 }))
+  for (const u of rest.slice(i)) if (u.kd === 'hm1' || u.kd === 'hm2') H.push({ u, w: 3 }); else halves(u).forEach((h, j) => H.push({ u, h: { ...h, hi: j }, w: pgs(u) > 12 || JP_HALF_DAY.test(u.tx) ? 2 : 1 }))
   let cur = [], cw = 0
   const flush = () => {
     if (!cur.length) return
