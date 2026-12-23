@@ -105,6 +105,8 @@ export const JP_HALVED = new Set(['2026-12-13'])
 export const JP_TWO = '2026-12-15'
 // 못 한 날: 그날 분량은 다음 날로 밀고, 뒤 계획은 N4 2 · 3회독 날 수로 흡수 (시험 날 그대로)
 export const JP_MISSED = new Set(['2026-12-17', '2026-12-19', '2026-12-22'])
+// 진도 대신 다른 걸 한 날 (진도는 다음 날로): 12/23 문맥구성 ① 오답노트
+export const JP_INSTEAD = { '2026-12-23': { ph: 2, t: 'r', tx: 'もんだい3 ① 오답노트', dt: '문맥구성 ① 틀린 문제 오답노트', kd: 'note' } }
 // 실제로 한 만큼 (날짜 → 원래 하루 분량 몇 개): 12/18 もんだい2 ③ · 12/20 もんだい3 ① → 12/21부터 もんだい3 ②
 // 하루에 반만 하는 과 (반씩 따로 하루): もんだい3 (문맥구성)
 export const JP_HALF_DAY = /^もんだい3 /
@@ -228,7 +230,7 @@ export const JP_DAYS = (() => {
   // N5 남은 것: 원래 하루 분량 두 개씩 (모의 1부 · 2부는 같은 날)
   let k = JP_TWO, i = 0
   const day = (P) => ({ ph: P[0].ph, t: P.some((x) => x.t === 'm') ? 'm' : P.some((x) => x.t === 's') ? 's' : 'r', tx: P.map((x) => x.tx).join(' · '), dt: P.map((x) => x.dt).join(' / '), kd: 'pair', ok: P[0].ok, parts: P })
-  const skip = () => { while (JP_MISSED.has(k)) { push({ ph: 0, t: 'x', tx: '못 함', dt: '이 날 분량은 다음 날로', kd: 'miss' }, k); k = nextK(k) } }
+  const skip = () => { for (;;) { if (JP_MISSED.has(k)) push({ ph: 0, t: 'x', tx: '못 함', dt: '이 날 분량은 다음 날로', kd: 'miss' }, k); else if (JP_INSTEAD[k]) push({ ...JP_INSTEAD[k] }, k); else break; k = nextK(k) } }
   for (; i < rest.length && (skip(), k < JP_LIGHT);) {
     const a = rest[i], b = rest[i + 1]
     if (b && !(b.kd === 'hm1' && a.kd !== 'hm1')) { push({ ph: a.ph, t: [a.t, b.t].includes('m') ? 'm' : [a.t, b.t].includes('s') ? 's' : 'r', tx: `${a.tx} · ${b.tx}`, dt: `${a.dt} / ${b.dt}`, kd: 'pair', ok: a.ok, parts: [a, b] }, k); i += 2 }
@@ -304,6 +306,7 @@ export function jpSteps(e) {
     hw2: ['지금까지 틀린 확인문제 다시 풀기', '별책 1 해설집으로 확인', 'Claude에게 "오답" 요청'],
     x: ['쉬는 날이에요. 시험 잘 봐요.'],
     miss: ['이 날 분량은 다음 날로 밀었어요'],
+    note: [`${e.dt} 작성 (진도는 다음 날로)`, '틀린 이유 · 헷갈린 단어 표시'],
   }
   let st = (S[e.kd] || []).filter(Boolean)
   if (e.half) st = st.map((x) => x.replace(/^10분 · /, '5분 · ').replace(/^35분 · /, '20분 · ').replace(/^15분 · /, '5분 · '))
