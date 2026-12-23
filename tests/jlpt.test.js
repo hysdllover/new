@@ -11,7 +11,7 @@ test('일본어 진도: 12/14까지 그대로 · 12/15 하루 2시간 → 12/18�
   assert.ok(JP_DAYS.every((e, i) => !i || e.k === addDays(JP_DAYS[i - 1].k, 1))) // 매일 하루씩, 빠짐 · 겹침 없음
   assert.deepEqual(JP_DAYS.filter((e) => e.t === 'x').map((e) => e.k), ['2026-12-10', '2026-12-11', '2026-12-12', '2026-12-17', '2026-12-19', '2026-12-22']) // 토익 시험 주간 쉼 · 12/17 · 12/19 · 12/22 못 함
   assert.equal(at('2027-07-04').t, 'e'); assert.equal(jpStudyDays().length, JP_DAYS.length - 7)
-  assert.equal(at('2026-12-17').kd, 'miss'); assert.equal(at('2026-12-18').tx, 'もんだい2 ③'); assert.equal(at('2026-12-20').tx, 'もんだい3 ①'); assert.equal(at('2026-12-21').tx, 'もんだい3 ② 前半'); assert.equal(at('2026-12-23').tx, 'もんだい3 ② 後半'); assert.equal(at('2026-12-25').dt, '문맥구성 p.107–111 · 확인문제') // 12/21부터 もんだい3 ② · ③ 하루 반씩
+  assert.equal(at('2026-12-17').kd, 'miss'); assert.equal(at('2026-12-18').tx, 'もんだい2 ③'); assert.equal(at('2026-12-20').tx, 'もんだい3 ①'); assert.equal(at('2026-12-21').tx, 'もんだい3 ② 前半'); assert.equal(at('2026-12-23').kd, 'note'); assert.equal(at('2026-12-24').tx, 'もんだい3 ② 後半'); assert.equal(at('2026-12-26').dt, '문맥구성 p.107–111 · 확인문제') // 12/23은 오답노트, 진도는 하루씩 // 12/21부터 もんだい3 ② · ③ 하루 반씩
   // 지난 날은 그대로 (12/13 분량은 12/13 · 12/14 이틀에 나눠 함)
   assert.equal(at('2026-12-13').dt, '한자읽기 p.32–36'); assert.equal(at('2026-12-14').dt, '한자읽기 p.37–41')
   // 12/15부터 N5 남은 것: 원래 하루(1시간) 분량을 두 개씩 → 하루 2시간
