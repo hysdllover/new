@@ -5,6 +5,8 @@
 import { JP_EXAM } from './jlpt.js'
 
 export const KJ_START = '2026-12-17'
+// 못 한 날: 그날 분량은 다음 날로 (뒤 일정이 하루씩 밀리고 끝은 7/3 그대로 — 퀴즈 날이 줄어듦)
+export const KJ_MISSED = new Set(['2026-12-22'])
 export const KJ_BOOK = '상용한자 교재 (1214자)'
 // [마당 · 마디, 과 번호, 과 이름, 시작 쪽] — 끝 쪽은 다음 과 시작 - 1
 const L = [
@@ -41,7 +43,7 @@ const N4 = 'N4 · N5 한자만'
 export const KJ_DAYS = (() => {
   const out = [], end = '2027-07-03' // 시험 전날까지
   let k = KJ_START, c = 0
-  const add = (x) => { out.push({ k, ...x }); k = nextK(k); c++ }
+  const add = (x) => { while (KJ_MISSED.has(k)) { out.push({ k, t: 'x', sh: '못 함', tx: '못 함', rg: '못 함', st: ['이 날 분량은 다음 날로 밀었어요'] }); k = nextK(k) } out.push({ k, ...x }); k = nextK(k); c++ }
   const review = (what) => { add({ t: 'r', tx: '한자 순환 복습', sh: '순환 복습', rg: `${what} · ${N4}`, st: [`15분 · ${what}: N4 · N5 한자 핵심정리 소책자로 다시 보기 (음독 1순위 위주)`, '10분 · 뜻 가리고 읽기 → 틀린 한자만 본문', '5분 · 헷갈리는 한자 짝 표시'] }); c = 0 }
   let since = []
   for (const u of firstPass()) {
@@ -65,6 +67,6 @@ export const KJ_DAYS = (() => {
   return out.filter((d) => d.k < JP_EXAM.k)
 })()
 const byK = Object.fromEntries(KJ_DAYS.map((d) => [d.k, d]))
-export const kjOf = (k) => byK[k] || null
+export const kjOf = (k) => (byK[k]?.t === 'x' ? null : byK[k] || null) // 못 한 날은 없음으로
 export const kjId = (k) => 'kj:' + k // 끝냄 체크 (checks 컬렉션, 한끝 체크와 따로)
 export const KJ_FIRST_END = [...KJ_DAYS].reverse().find((d) => d.t === 's').k // 1회독 끝나는 날
