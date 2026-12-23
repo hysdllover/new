@@ -56,11 +56,20 @@ const RAW = `12-21|1|P1. 1~2|선사 시대, 고조선과 여러 나라
 const pad = (n) => String(n).padStart(2, '0')
 // 날마다: { k, ph, rg(범위), tx(내용), t: s(교재) · m(실전) · r(정리) · f(최종 정리) · e(시험) · x(쉼) }
 const nextK = (k) => { const d = new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8) + 1); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` }
+// 못 한 날: 그날 분량은 다음 날로 — 개념 · 2회독은 하루씩 밀리고, 2회독 끝(1/15)을 넘으면 '오답 · 약점' 날부터 빼서 맞춤
+export const KH_MISSED = new Set(['2026-12-22'])
 export const KH_DAYS = (() => {
-  const out = []
-  for (const l of RAW.split('\n')) {
-    const [md, ph, rg, c] = l.split('|'), [m, d] = md.split('-').map(Number)
-    const k = `${m === 12 ? 2026 : 2027}-${pad(m)}-${pad(d)}`
+  const out = [], kOf = (md) => { const [m, d] = md.split('-').map(Number); return `${m === 12 ? 2026 : 2027}-${pad(m)}-${pad(d)}` }
+  const rows = RAW.split('\n').map((l) => l.split('|')), early = rows.filter((r) => +r[1] === 1 || +r[1] === 2), end = kOf(early.at(-1)[0])
+  const days = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5) + 1
+  let miss = [...KH_MISSED].filter((k) => k >= kOf(early[0][0]) && k <= end).length
+  for (let j = early.length - 1; miss > 0 && j >= 0; j--) if (+early[j][1] === 2 && early[j][2] === '오답 · 약점') { early.splice(j, 1); miss-- }
+  let g = kOf(early[0][0]); const fixed = []
+  for (const r of early) { while (KH_MISSED.has(g)) { fixed.push([g, '0', '못 함', '이 날 분량은 다음 날로', 'x']); g = nextK(g) } fixed.push([g, ...r.slice(1)]); g = nextK(g) }
+  if (days(kOf(early[0][0]), end) < fixed.length) throw new Error('한능검 2회독이 1/15를 넘어요')
+  for (const r of [...fixed, ...rows.filter((x) => +x[1] !== 1 && +x[1] !== 2).map((x) => [kOf(x[0]), ...x.slice(1)])]) {
+    const [k, ph, rg, c, tx0] = r
+    if (tx0 === 'x') { out.push({ k, ph: 0, rg, tx: c, t: 'x' }); continue }
     for (let g = out.length ? nextK(out.at(-1).k) : k; g < k; g = nextK(g)) out.push({ k: g, ph: 0, rg: '쉼', tx: '2/1부터 다시', t: 'x' }) // 1월 중순 ~ 2월 초 쉼
     out.push({ k, ph: +ph, rg, tx: c, t: +ph === 0 ? 'e' : rg === '최종 정리' ? 'f' : /모의고사$|^기출/.test(rg) ? 'm' : +ph <= 2 && /^P|특강/.test(rg) ? 's' : 'r' })
   }
@@ -77,7 +86,7 @@ export const khTag = (e) => (e.t === 'x' ? '쉼' : e.t === 'e' ? '시험' : e.t 
 export function khSteps(e) {
   if (e.t === 'e') return ['시작 전 시대흐름 연표 · 오답노트 훑어보기', '신분증 · 수험표 · 컴퓨터용 사인펜']
   if (e.t === 'f') return KH_FINAL
-  if (e.t === 'x') return ['한능검은 쉬는 기간이에요 (2/1에 연표로 다시 시작)']
+  if (e.t === 'x') return e.rg === '못 함' ? ['이 날 분량은 다음 날로 밀었어요'] : ['한능검은 쉬는 기간이에요 (2/1에 연표로 다시 시작)']
   if (e.rg === '개념 다시 깨우기') return ['시대흐름 연표로 선사 ~ 현대 흐름 다시 잡기', '1월에 표시한 개념만 교재에서 다시 보기', '빈출테마 요약집 빠르게 훑기']
   if (e.ph === 1) {
     const R = e.rg.split(' · '), T = e.tx.split(' / ')

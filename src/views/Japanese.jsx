@@ -7,6 +7,7 @@ import { Card, Check, Line } from '../components/ui.jsx'
 import { openSheet } from '../components/toast.js'
 import { today, addDays, parseYmd } from '../lib/date.js'
 
+const KJ_N = KJ_DAYS.filter((d) => d.t !== 'x').length
 const BK = Object.fromEntries(JP_BOOKS.map(([c, l]) => [c, l]))
 const md = (k) => jpDate(k), WD = JWD // 날짜는 일본식 (12月13日 · 日)
 const byK = Object.fromEntries(JP_DAYS.map((e) => [e.k, e]))
@@ -32,7 +33,7 @@ const openJp = (k) => openSheet(() => <DaySheet k={k} />, { title: '일본어 ' 
 
 export default function Japanese() {
   const checks = useChecks(), t0 = today(), [all, setAll] = useState(false)
-  const S = jpStudyDays(), n = S.filter((e) => checks[jpId(e.k)]).length, kn = KJ_DAYS.filter((d) => checks[kjId(d.k)]).length
+  const S = jpStudyDays(), n = S.filter((e) => checks[jpId(e.k)]).length, kn = KJ_DAYS.filter((d) => d.t !== 'x' && checks[kjId(d.k)]).length
   const cur = byK[t0] || JP_DAYS.find((e) => e.k > t0), upto = [...JP_DAYS].reverse().find((e) => e.k <= t0)
   const first = JP_DAYS[0].k, last = JP_DAYS[JP_DAYS.length - 1].k, weeks = []
   for (let w = addDays(first, -parseYmd(first).getDay()); w <= last; w = addDays(w, 7)) weeks.push(Array.from({ length: 7 }, (_, i) => addDays(w, i)))
@@ -42,7 +43,7 @@ export default function Japanese() {
         <div className="grow"><h1>일본어 진도 달력</h1><div className="sub">{JP_HEAD}</div></div>
         <div className="cal-stat">
           <div className="prog"><div className="lab">한끝 끝낸 날 {n} / {S.length}</div><Line value={S.length ? n / S.length : 0} /></div>
-          <div className="prog"><div className="lab">한자 끝낸 날 {kn} / {KJ_DAYS.length}</div><Line value={kn / KJ_DAYS.length} /></div>
+          <div className="prog"><div className="lab">한자 끝낸 날 {kn} / {KJ_N}</div><Line value={kn / KJ_N} /></div>
           <div><div className="lab">누적 단어 · 한자</div><div className="num jp-cnt">{upto ? upto.wc : 0} · {upto ? upto.kc : 0}</div></div>
         </div>
       </header>
