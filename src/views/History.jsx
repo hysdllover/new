@@ -49,7 +49,7 @@ export default function History() {
         </Card>
       )}
       <div className="legend jp-legend">
-        {KH_PH.slice(1).map((p, i) => <span key={p.n}><em className={'jp-bk kh-p' + (i + 1)}>{p.n}</em>{p.r}</span>)}
+        {KH_PH.slice(1).map((p, i) => p.r && <span key={p.n}><em className={'jp-bk kh-p' + (i + 1)}>{p.n}</em>{p.r}</span>)}
         <span className="grow" />
         {KH_DAYS.some((e) => e.k < t0) && <button className="btn sm only-phone" onClick={() => setAll(!all)}>{all ? '지난 날짜 숨기기' : '지난 날짜 보기'}</button>}
       </div>
