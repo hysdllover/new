@@ -38,6 +38,7 @@ test('일본어 진도: 12/14까지 그대로 · 12/15 하루 2시간 → 12/18�
   assert.equal(at('2027-07-03').kd, 'n4eve')
   assert.ok(jpSteps(at('2027-03-15')).some((x) => /접수/.test(x)))
   for (const e of N4.filter((x) => ['n4v', 'n4g', 'n4r', 'n4l', 'n4w', 'n4gt'].includes(x.kd))) assert.equal(jpSteps(e).reduce((n, x) => n + (+(x.match(/^(\d+)분/) || [0, 0])[1]), 0), 75, e.k) // N4 하루 75분
+  assert.ok(!JP_DAYS.some((e) => e.k >= '2026-12-23' && (e.parts || [e]).some((p) => p.tx === '주간 복습')), '일본어 주간 복습 없음')
   assert.ok(JP_DAYS.every((e) => e.kj >= 0 && e.w >= 0))
   assert.ok(!JP_DAYS.some((e) => /토스|토익스피킹/.test(e.tx + e.dt)))
   for (const e of JP_DAYS) { const st = jpSteps(e); assert.ok(st.length > 0, e.k); assert.ok(!st.some((x) => /착붙/.test(x)), e.k) }
