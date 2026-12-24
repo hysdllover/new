@@ -147,7 +147,7 @@ function halves(o) {
 
 // ── N4: 하루 75분 한 덩어리씩 (교재는 JLPT 한권으로 끝내기 N4, 순서는 시험 문제 유형 기준) ──
 const n4 = (ph, t, tx, dt, kd) => ({ ph, t, tx, dt, kd, b: 'n' })
-// 1회독: 6일 공부 + 1일 주간 복습
+// 1회독 (주간 복습 없음)
 function n4First() {
   const U = []
   const V = [['もんだい1 한자읽기', 4], ['もんだい2 표기', 4], ['もんだい3 문맥규정', 5], ['もんだい4 유의표현', 4], ['もんだい5 용법', 4]]
@@ -163,7 +163,7 @@ function n4First() {
   for (const [n, c] of [['もんだい1 과제 이해', 3], ['もんだい2 포인트 이해', 3], ['もんだい3 발화 표현', 2], ['もんだい4 즉시 응답', 2]]) for (let i = 1; i <= c; i++) U.push(n4(10, 's', `청해 ${n.split(' ')[0]} ${'①②③'[i - 1]}`, `${n} ${i}/${c}`, 'n4l'))
   U.push(n4(10, 'r', '청해 오답', '청해 확인문제 오답 · 다시 듣기', 'n4wk'))
   const out = []
-  U.forEach((u, i) => { out.push(u); if ((i + 1) % 6 === 0 && u.kd !== 'n4wk' && U[i + 1]?.kd !== 'n4wk') out.push(n4(u.ph, 'r', '주간 복습', '이번 주 틀린 문제 · 단어 · 문법', 'n4wk')) })
+  U.forEach((u) => out.push(u)) // 주간 복습 없음
   return out
 }
 // 2회독: 어휘 · 문법 다시 + 독해 · 청해 실전 한 덩어리씩 (남는 날만큼 돌림)
@@ -182,7 +182,6 @@ const N4_RE = [
 function n4Re(n) {
   const out = []; let i = 0, c = 0
   while (out.length < n) {
-    if (c === 6) { out.push(n4(out.at(-1).ph, 'r', '주간 복습', '이번 주 틀린 문제 · 단어 · 문법', 'n4wk')); c = 0; continue }
     const round = Math.floor(i / N4_RE.length)
     if (round < 2) { const [tx, a, b2] = N4_RE[i % N4_RE.length]; out.push({ ...n4(11, 's', round ? tx.replace('2회독', '3회독') : tx, `${a} / ${b2}`, 'n4rv'), pa: a, pb: b2 }) }
     else { const j = i - 2 * N4_RE.length, a = ['문자 · 어휘 실전 1세트 (もんだい1~5)', '문법 실전 1세트 (もんだい1~3)'][j % 2], b2 = ['독해 실전 2지문 (もんだい4~6)', '청해 실전 1세트 (もんだい1~4)'][Math.floor(j / 2) % 2]; out.push({ ...n4(12, 's', `실전 연습 ${'①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳'[j] || j + 1}`, `${a} / ${b2}`, 'n4rv'), pa: 'Claude에게 N4 ' + a + ' 요청 → 풀고 채점', pb: b2.startsWith('청해') ? '한권 N4 청해 MP3 · 모의고사 청해 중 한 세트 다시 듣기' : 'Claude에게 N4 ' + b2 + ' 요청 → 풀고 근거 찾기' }) }
@@ -190,7 +189,7 @@ function n4Re(n) {
   }
   return out
 }
-// 마지막: 모의고사 주 (월 2회독 · 화 모의고사 · 수 채점 · 오답 · 목 · 금 약점 보강 · 토 2회독 · 일 주간 복습 — 주말엔 모의고사 없음, 평소 분량)
+// 마지막: 모의고사 주 (월 2회독 · 화 모의고사 · 수 채점 · 오답 · 목 · 금 약점 보강 · 토 · 일 2회독 — 주말엔 모의고사 없음, 평소 분량)
 // + 마지막 주 (6/28 월 ~ 7/3 · 7/4 시험). 앞에 남는 날은 2 · 3회독으로 채움
 const N4_MOCKS = ['한권 N4 실전모의테스트 1회', '한권 N4 실전모의테스트 2회', '공식 문제집 1회', '공식 문제집 2회', '한권 N4 실전모의테스트 1회 (다시)']
 function n4Tail(start) {
@@ -201,7 +200,7 @@ function n4Tail(start) {
   while (out.length < pre) out.push(rv.shift())
   for (let w = 0; w < W; w++) {
     const m = N4_MOCKS[w], r1 = rv.shift() || n4(12, 's', '단어 · 문법 복습', '단어장 · 문법 정리 노트 / 청해 한 파트', 'n4fix2'), r2 = rv.shift() || n4(12, 's', '단어 · 문법 복습', '단어장 · 문법 정리 노트 / 청해 한 파트', 'n4fix2')
-    out.push({ ...r1, ph: 12 }, n4(12, 'm', '모의고사', m, 'n4m'), n4(12, 'r', '모의 채점 · 오답', m, 'n4mo'), n4(12, 's', '약점 보강 ①', `${m}에서 약했던 영역`, 'n4fix'), n4(12, 's', '약점 보강 ②', '단어 · 문법 총복습 + 청해 한 파트', 'n4fix2'), { ...r2, ph: 12 }, n4(12, 'r', '주간 복습', '이번 주 모의고사 오답 · 단어 · 문법', 'n4wk'))
+    out.push({ ...r1, ph: 12 }, n4(12, 'm', '모의고사', m, 'n4m'), n4(12, 'r', '모의 채점 · 오답', m, 'n4mo'), n4(12, 's', '약점 보강 ①', `${m}에서 약했던 영역`, 'n4fix'), n4(12, 's', '약점 보강 ②', '단어 · 문법 총복습 + 청해 한 파트', 'n4fix2'), { ...r2, ph: 12 }, { ...(rv.shift() || n4(12, 's', '단어 · 문법 복습', '단어장 · 문법 정리 노트 / 청해 한 파트', 'n4fix2')), ph: 12 })
   }
   out.push(n4(12, 'r', '단어 총정리 ①', '1장 예상어휘 · 단어장 전체', 'n4end'), n4(12, 'r', '단어 총정리 ②', '틀린 단어만 다시', 'n4end'), n4(12, 'r', '문법 총정리', '핵심문법 정리 노트 · 비슷한 문법 비교', 'n4end'), n4(12, 'r', '청해 총정리', '모의고사 청해 다시 듣기', 'n4end'), n4(12, 'r', '가볍게 한 바퀴', '오답 노트 · 단어 · 문법 훑기', 'n4end'))
   out.push(n4(12, 'r', '시험 전날', '가볍게 훑기 · 준비물', 'n4eve'), n4(12, 'e', 'JLPT N4 시험', '시간 · 장소는 수험표 확인', 'n4exam'))
@@ -225,7 +224,7 @@ export const JP_DAYS = (() => {
     const [md, ph, t, tx, dt, kd] = l.split('|'), ok = kOf(md), o = { ph: +ph, t, tx, dt, kd, ok }
     if (JP_HALVED.has(ok)) halves(o).forEach((x, i) => push(x, i ? nextK(ok) : ok))
     else if (ok < JP_SPLIT) push(o, ok)
-    else rest.push(o)
+    else if (o.tx !== '주간 복습') rest.push(o) // 주간 복습은 뺌 (12/22~)
   }
   // N5 남은 것: 원래 하루 분량 두 개씩 (모의 1부 · 2부는 같은 날)
   let k = JP_TWO, i = 0
