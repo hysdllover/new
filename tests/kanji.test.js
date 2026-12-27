@@ -6,7 +6,7 @@ import { KJ_DAYS, KJ_START, KJ_FIRST_END, kjOf } from '../src/lib/kanji.js'
 test('상용한자: 12/17부터 매일 · N4 · N5 한자만 하루 한 과 (51과 빠짐 없이) · 7/3까지', () => {
   assert.equal(KJ_START, '2026-12-17'); assert.equal(KJ_DAYS[0].k, KJ_START); assert.equal(KJ_DAYS.at(-1).k, '2027-07-03')
   assert.ok(KJ_DAYS.every((d, i) => !i || d.k === addDays(KJ_DAYS[i - 1].k, 1)))
-  assert.deepEqual(KJ_DAYS.filter((d) => d.t === 'x').map((d) => d.k), ['2026-12-22', '2026-12-25', '2026-12-26']); assert.equal(kjOf('2026-12-25'), null) // 못 한 날
+  assert.deepEqual(KJ_DAYS.filter((d) => d.t === 'x').map((d) => d.k), ['2026-12-22', '2026-12-26', '2026-12-27']); assert.equal(kjOf('2026-12-27'), null) // 못 한 날
   // 1회독: p.13 ~ p.488 쪽이 이어짐 (특별 보너스는 뺌), 과는 하루 한 과, 과 진도는 N4 · N5 한자만
   const S = KJ_DAYS.filter((d) => d.t === 's'), pg = S.map((d) => d.rg.match(/p\.(\d+)–(\d+)/).slice(1).map(Number))
   assert.equal(pg[0][0], 13); assert.equal(pg.at(-1)[1], 488)
