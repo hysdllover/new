@@ -6,7 +6,7 @@ import { JP_EXAM } from './jlpt.js'
 
 export const KJ_START = '2026-12-17'
 // 못 한 날: 그날 분량은 다음 날로 (뒤 일정이 하루씩 밀리고 끝은 7/3 그대로 — 퀴즈 날이 줄어듦)
-export const KJ_MISSED = new Set(['2026-12-22'])
+export const KJ_MISSED = new Set(['2026-12-22', '2026-12-26'])
 export const KJ_BOOK = '상용한자 교재 (1214자)'
 // [마당 · 마디, 과 번호, 과 이름, 시작 쪽] — 끝 쪽은 다음 과 시작 - 1
 const L = [
