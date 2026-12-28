@@ -23,6 +23,7 @@ const P = {
   chart: 'M5 19.5h14M7.5 16v-4M12 16V8M16.5 16v-6',
   book: 'M5 5.5h6a2 2 0 0 1 1 1.7V19a2 2 0 0 0-1-1.5H5zM19 5.5h-6a2 2 0 0 0-1 1.7V19a2 2 0 0 1 1-1.5h6z',
   widget: 'M5 5h6v6H5zM13 5h6v6h-6zM5 13h6v6H5zM13 13h6v6h-6z',
+  code: 'M9 7.5 4.5 12 9 16.5M15 7.5l4.5 4.5-4.5 4.5',
   info: 'M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 11v5M12 8h.01',
 }
 export function Icon({ name, size = 18 }) {
