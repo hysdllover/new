@@ -436,6 +436,13 @@ input.input[type="date"]::-webkit-date-and-time-value { text-align: left; }
 .jp-bk.kh-p3, .jp-bk.kh-e { background: color-mix(in srgb, #b98a95 20%, transparent); border-color: transparent; color: var(--text); }
 .jp-bk.kh-r, .jp-bk.kh-f { background: transparent; border: 1px solid color-mix(in srgb, #b98a95 70%, transparent); color: var(--text); }
 .kh-task { font-family: var(--font); }
+/* 파이썬: 구간 색 (네이비 · 블루그레이 · 올리브 · 바이올렛 · 로즈) */
+.jp-bk.py-p1 { background: color-mix(in srgb, #3f4f7a 18%, transparent); border-color: transparent; color: var(--text); }
+.jp-bk.py-p2 { background: color-mix(in srgb, #8a9bc0 18%, transparent); border-color: transparent; color: var(--text); }
+.jp-bk.py-p3 { background: color-mix(in srgb, #7d8a5a 20%, transparent); border-color: transparent; color: var(--text); }
+.jp-bk.py-p4 { background: color-mix(in srgb, #9a8cc0 20%, transparent); border-color: transparent; color: var(--text); }
+.jp-bk.py-p5, .jp-bk.py-e { background: color-mix(in srgb, #b98a95 20%, transparent); border-color: transparent; color: var(--text); }
+.jp-bk.py-p, .jp-bk.py-r { background: transparent; border: 1px solid color-mix(in srgb, #7d8a5a 70%, transparent); color: var(--text); }
 .jp-sheet { display: flex; flex-direction: column; gap: 4px; }
 .jp-sheet .btn { align-self: flex-start; margin-top: 4px; }
 @media (max-width: 759px) {
