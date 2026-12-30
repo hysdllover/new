@@ -46,3 +46,22 @@ test('일본어 진도: 12/14까지 그대로 · 12/15 하루 2시간 → 12/18�
   assert.equal(jpBook(at('2026-12-15')), 'h'); assert.equal(jpBook(N4[0]), 'n')
   assert.equal(jpId('2026-12-07'), 'jp:2026-12-07')
 })
+
+test('일본어 체크 반영: 지난 날 체크가 없으면 그 분량부터 다음 날로, 체크하면 원래대로 (시험 날은 그대로)', async () => {
+  const { jpPlan, JP_DAYS, JP_EXAM } = await import('../src/lib/jlpt.js')
+  const { kjPlan, kjOf } = await import('../src/lib/kanji.js')
+  const at = (days, k) => days.find((e) => e.k === k)
+  const none = jpPlan({}, '2026-12-31')
+  assert.deepEqual(none.miss, ['2026-12-28', '2026-12-29', '2026-12-30'])
+  assert.ok(none.miss.every((k) => at(none.days, k).t === 'x' && at(none.days, k).auto))
+  assert.equal(at(none.days, '2026-12-31').tx, at(JP_DAYS, '2026-12-28').tx) // 안 한 것부터
+  assert.equal(none.days.at(-1).k, JP_EXAM.k)
+  const one = jpPlan({ 'jp:2026-12-28': true }, '2026-12-31')
+  assert.deepEqual(one.miss, ['2026-12-29', '2026-12-30']); assert.equal(at(one.days, '2026-12-28').tx, at(JP_DAYS, '2026-12-28').tx); assert.equal(at(one.days, '2026-12-31').tx, at(JP_DAYS, '2026-12-29').tx)
+  const all = jpPlan({ 'jp:2026-12-28': true, 'jp:2026-12-29': true, 'jp:2026-12-30': true }, '2026-12-31')
+  assert.deepEqual(all.miss, []); assert.equal(all.days, JP_DAYS)
+  assert.deepEqual(jpPlan({}, '2026-12-28').miss, []) // 오늘은 아직 못 한 날이 아님
+  const kj = kjPlan({}, '2026-12-30')
+  assert.deepEqual(kj.miss, ['2026-12-28', '2026-12-29']); assert.equal(kj.of('2026-12-30').sh, kjOf('2026-12-28').sh); assert.ok(kj.of('2026-12-28').auto)
+  assert.deepEqual(kjPlan({ 'kj:2026-12-28': true, 'kj:2026-12-29': true }, '2026-12-30').miss, [])
+})

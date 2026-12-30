@@ -40,10 +40,10 @@ const nextK = (k) => { const d = new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k
 const N4 = 'N4 · N5 한자만'
 
 // 날마다: { k, t: s(진도) · r(복습) · v(2 · 3회독) · n(퀴즈), tx(짧게), rg(범위), st(할 일, 합 30분) }
-export const KJ_DAYS = (() => {
+const buildKj = (MISS) => {
   const out = [], end = '2027-07-03' // 시험 전날까지
   let k = KJ_START, c = 0
-  const add = (x) => { while (KJ_MISSED.has(k)) { out.push({ k, t: 'x', sh: '못 함', tx: '못 함', rg: '못 함', st: ['이 날 분량은 다음 날로 밀었어요'] }); k = nextK(k) } out.push({ k, ...x }); k = nextK(k); c++ }
+  const add = (x) => { while (MISS.has(k)) { out.push({ k, t: 'x', sh: '못 함', tx: '못 함', rg: '못 함', st: ['이 날 분량은 다음 날로 밀었어요'] }); k = nextK(k) } out.push({ k, ...x }); k = nextK(k); c++ }
   const review = (what) => { add({ t: 'r', tx: '한자 순환 복습', sh: '순환 복습', rg: `${what} · ${N4}`, st: [`15분 · ${what}: N4 · N5 한자 핵심정리 소책자로 다시 보기 (음독 1순위 위주)`, '10분 · 뜻 가리고 읽기 → 틀린 한자만 본문', '5분 · 헷갈리는 한자 짝 표시'] }); c = 0 }
   let since = []
   for (const u of firstPass()) {
@@ -65,8 +65,27 @@ export const KJ_DAYS = (() => {
     i++
   }
   return out.filter((d) => d.k < JP_EXAM.k)
-})()
-const byK = Object.fromEntries(KJ_DAYS.map((d) => [d.k, d]))
-export const kjOf = (k) => (byK[k]?.t === 'x' ? null : byK[k] || null) // 못 한 날은 없음으로
+}
+export const KJ_DAYS = buildKj(KJ_MISSED)
+const ofDays = (days) => { const by = Object.fromEntries(days.map((d) => [d.k, d])); return (k) => (by[k]?.t === 'x' && !by[k].auto ? null : by[k] || null) } // 못 한 날은 없음으로 (체크 없어서 밀린 날은 체크할 수 있게 둠)
+export const kjOf = ofDays(KJ_DAYS)
+// 체크 반영 (KJ_AUTO 부터): 지난 날에 한자 끝냄 체크가 없으면 못 한 날로 보고 그 과부터 다음 날로
+export const KJ_AUTO = '2026-12-28'
+const memo = new Map()
+export function kjPlan(done, t0) {
+  const key = t0 + '|' + Object.keys(done).filter((id) => id.startsWith('kj:') && id.slice(3) >= KJ_AUTO && id.slice(3) < t0).sort().join()
+  if (memo.has(key)) return memo.get(key)
+  const M = new Set(KJ_MISSED)
+  let days = KJ_DAYS
+  for (let k = KJ_AUTO; k < t0; k = nextK(k)) {
+    const d = days.find((x) => x.k === k)
+    if (d && d.t !== 'x' && !done['kj:' + k]) { M.add(k); days = buildKj(M) }
+  }
+  const miss = new Set([...M].filter((k) => !KJ_MISSED.has(k)))
+  if (miss.size) days = days.map((d) => (miss.has(d.k) ? { ...d, auto: 1, sh: '못 함 (체크 없음)', rg: '못 함 (체크 없음)', st: ['끝냄 체크가 없어서 이 날 과는 다음 날로 — 했으면 체크하면 원래대로'] } : d))
+  const r = { days, of: days === KJ_DAYS ? kjOf : ofDays(days), miss: [...miss] }
+  if (memo.size > 20) memo.clear()
+  memo.set(key, r); return r
+}
 export const kjId = (k) => 'kj:' + k // 끝냄 체크 (checks 컬렉션, 한끝 체크와 따로)
 export const KJ_FIRST_END = [...KJ_DAYS].reverse().find((d) => d.t === 's').k // 1회독 끝나는 날

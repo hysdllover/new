@@ -210,7 +210,7 @@ const addDaysK = (k, n) => { const d = new Date(+k.slice(0, 4), +k.slice(5, 7) -
 
 // 날마다: { k, ph, t, tx, dt, kd, w(단어 수), kj(한자 수), wc · kc(누적), ok(원래 날짜), half · sp(반으로 나눈 날), parts(두 개 묶은 날), b('n' = N4 교재) }
 const diffD = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5)
-export const JP_DAYS = (() => {
+const buildJp = (MISS) => {
   let wc = 0, kc = 0
   const out = [], push = (x, k) => {
     const sub = x.parts || [x]
@@ -229,7 +229,7 @@ export const JP_DAYS = (() => {
   // N5 남은 것: 원래 하루 분량 두 개씩 (모의 1부 · 2부는 같은 날)
   let k = JP_TWO, i = 0
   const day = (P) => ({ ph: P[0].ph, t: P.some((x) => x.t === 'm') ? 'm' : P.some((x) => x.t === 's') ? 's' : 'r', tx: P.map((x) => x.tx).join(' · '), dt: P.map((x) => x.dt).join(' / '), kd: 'pair', ok: P[0].ok, parts: P })
-  const skip = () => { for (;;) { if (JP_MISSED.has(k)) push({ ph: 0, t: 'x', tx: '못 함', dt: '이 날 분량은 다음 날로', kd: 'miss' }, k); else if (JP_INSTEAD[k]) push({ ...JP_INSTEAD[k] }, k); else break; k = nextK(k) } }
+  const skip = () => { for (;;) { if (MISS.has(k)) push({ ph: 0, t: 'x', tx: '못 함', dt: '이 날 분량은 다음 날로', kd: 'miss' }, k); else if (JP_INSTEAD[k]) push({ ...JP_INSTEAD[k] }, k); else break; k = nextK(k) } }
   for (; i < rest.length && (skip(), k < JP_LIGHT);) {
     const a = rest[i], b = rest[i + 1]
     if (b && !(b.kd === 'hm1' && a.kd !== 'hm1')) { push({ ph: a.ph, t: [a.t, b.t].includes('m') ? 'm' : [a.t, b.t].includes('s') ? 's' : 'r', tx: `${a.tx} · ${b.tx}`, dt: `${a.dt} / ${b.dt}`, kd: 'pair', ok: a.ok, parts: [a, b] }, k); i += 2 }
@@ -261,11 +261,31 @@ export const JP_DAYS = (() => {
   const first = n4First()
   for (const x of [...first, ...n4Tail(addDaysK(k, first.length))]) { push(x, k); k = nextK(k) }
   return out
-})()
+}
+export const JP_DAYS = buildJp(JP_MISSED)
 // 구간마다 첫날〜끝날 ('12月7日〜12月31日')
-for (let ph = 1; ph < JP_PH.length; ph++) { const ds = JP_DAYS.filter((e) => e.ph === ph).map((e) => e.k); JP_PH[ph].r = ds.length ? `${jpDate(ds[0])}〜${jpDate(ds[ds.length - 1])}` : '' }
+const phR = (days) => JP_PH.map((p, ph) => { if (!p) return p; const ds = days.filter((e) => e.ph === ph).map((e) => e.k); return { ...p, r: ds.length ? `${jpDate(ds[0])}〜${jpDate(ds[ds.length - 1])}` : '' } })
+JP_PH.splice(0, JP_PH.length, ...phR(JP_DAYS))
+// 체크 반영 (JP_AUTO 부터): 지난 날에 끝냄 체크가 없으면 못 한 날로 보고 그 분량부터 다음 날로 — 체크하면 다시 원래대로
+export const JP_AUTO = '2026-12-28'
+const memo = new Map()
+export function jpPlan(done, t0) {
+  const key = t0 + '|' + Object.keys(done).filter((id) => id.startsWith('jp:') && id.slice(3) >= JP_AUTO && id.slice(3) < t0).sort().join()
+  if (memo.has(key)) return memo.get(key)
+  const M = new Set(JP_MISSED)
+  let days = JP_DAYS
+  for (let k = JP_AUTO; k < t0; k = nextK(k)) {
+    const e = days.find((x) => x.k === k)
+    if (e && e.t !== 'x' && e.t !== 'e' && !done['jp:' + k]) { M.add(k); days = buildJp(M) }
+  }
+  const miss = new Set([...M].filter((k) => !JP_MISSED.has(k)))
+  if (miss.size) days = days.map((e) => (miss.has(e.k) ? { ...e, auto: 1, tx: '못 함 (체크 없음)', dt: '끝냄 체크가 없어서 이 날 분량은 다음 날로 — 했으면 체크하면 원래대로' } : e))
+  const r = { days, ph: phR(days), miss: [...miss] }
+  if (memo.size > 20) memo.clear()
+  memo.set(key, r); return r
+}
 export const JP_HEAD = `2026年12月1日〜2027年${jpDate(JP_EXAM.k)} JLPT N4 · 12月19日부터 하루 1시간 안팎 · 한권으로 끝내기 N5 남은 것 → N4 (문자·어휘 → 문법 → 독해 → 청해 → 2회독 → 모의고사)`
-export const jpStudyDays = () => JP_DAYS.filter((e) => e.t !== 'x' && e.t !== 'e')
+export const jpStudyDays = (days = JP_DAYS) => days.filter((e) => e.t !== 'x' && e.t !== 'e')
 
 // 교재 표시: 한권 · 퀴즈 (가나 · 발음 주간과 Claude 퀴즈 날은 '퀴즈')
 export function jpBook(e) {
